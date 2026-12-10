@@ -16,9 +16,9 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 
 | Plugin | Version | Plugin API | Adds | Transport |
 |---|---|---|---|---|
-| [`example-hello`](plugins/example-hello/) | 1.0.0 | >= 1.0 | `hello_ping` reference action, load/unload greetings | none — pure reference skeleton |
-| [`telegram-approval`](plugins/telegram-approval/) | 1.0.0 | >= 1.1 | HITL approvals in Telegram + `telegram_send` tree action | long polling, **no webhook** |
-| [`discord-approval`](plugins/discord-approval/) | 1.0.0 | >= 1.1 | HITL approvals in Discord + `discord_send` tree action | REST polling, **no gateway** |
+| [`example-hello`](plugins/example-hello/) | 1.1.0 | >= 1.2 | `hello_ping` reference action, config + tooltip pattern, load/unload greetings | none — pure reference skeleton |
+| [`telegram-approval`](plugins/telegram-approval/) | 1.1.0 | >= 1.2 | HITL approvals in Telegram + `telegram_send` tree action | long polling, **no webhook** |
+| [`discord-approval`](plugins/discord-approval/) | 1.1.0 | >= 1.2 | HITL approvals in Discord + `discord_send` tree action | REST polling, **no gateway** |
 
 Each plugin folder carries its own `README.md` with setup steps, security
 notes and expected load. Nothing here phones home: every plugin declares a
@@ -35,8 +35,11 @@ in AIA's Fernet-encrypted namespace.
 4. Enable the approvals capability by adding the plugin's transport action
    to your trees, or wire `wait_approval` verdicts through chat.
 
-Compatibility: **TarelGo AIA >= v0.3.1**, Plugin API >= 1.1. A plugin never
-brings its own dependencies — transports use Python stdlib only.
+Compatibility: **TarelGo AIA >= v0.3.5**, Plugin API >= 1.2 (v1.1.0 of the
+pack adds `tip:` hover tooltips on every config field of the Plugins page;
+older cores reject the manifests with a clear message — upgrade the kernel
+first). A plugin never brings its own dependencies — transports use Python
+stdlib only.
 
 ## Write your own
 
@@ -51,6 +54,15 @@ forms, HITL transports.
 House rules for a plugin PR: manifest-driven only, stdlib-only
 dependencies, empty-or-minimal network allowlist, every user-visible string
 attributed in the journal, README in international English.
+
+## Changelog
+
+- **1.1.0** — Plugin API 1.2: every config key in `plugin.yaml` now carries
+  a `tip:` shown as a hover tooltip next to its field on the Plugins page
+  (61 fields across both packs); `example-hello` demonstrates the config +
+  tip pattern; requires TarelGo AIA >= v0.3.5.
+- **1.0.0** — initial free pack: reference plugin + Telegram/Discord
+  approval transports (Plugin API 1.1).
 
 ## Roadmap
 
