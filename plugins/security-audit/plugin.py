@@ -1,0 +1,170 @@
+"""TarelGo AIA — security-audit v1.0 (Plugin API 2.0, default ON).
+
+The flight recorder of the security wave (Wave S2). Vulnerability class:
+not an attack itself but the BLINDNESS around attacks — without a journal
+there is no way to answer "what did the agent do, who allowed it, which
+guard fired" after an incident (and nothing to feed a future
+compliance-evidence-chain).
+
+What it does — subscribe and record, decide nothing:
+
+  - Subscribes to the kernel event bus (only events declared in the
+    manifest) and appends one JSON line per event into its private data
+    dir: data/plugins/security-audit/audit.jsonl.
+  - Line shape: {"ts", "seq", "event", "data"} — the stable v1 bus
+    envelope fields plus a per-process sequence number. `data` is already
+    capped at ~8 KB by the bus, so one line can never blow the disk.
+  - `scope` config: `security` (default) records blocked/failed calls,
+    approvals, plugin failures and every custom.* finding of the bundled
+    security plugins; `all` additionally records started/finished calls
+    and agent messages (apply after a plugin reload).
+  - Rotation: when audit.jsonl grows past `max_mb` it is renamed to
+    audit-<timestamp>.jsonl, a fresh file starts, and the oldest rotations
+    beyond `keep_rotations` are deleted. The journal stays bounded on a
+    small VPS disk.
+
+Deliberate limits (honest scope for v1.0):
+  - Plain JSONL, no cryptographic hash-chaining — tamper-evident evidence
+    bundles are the compliance-evidence-chain plugin (Wave S4), not this.
+  - The journal records what the bus saw. Decisions that never became
+    events (e.g. a hook verdict modified silently) are out of reach here.
+  - seq is per-process: after a restart the sequence restarts from zero.
+    Timestamps + rotation names keep global ordering unambiguous.
+"""
+import json
+import pathlib
+import threading
+import time
+
+CTX = None
+
+# The security-scope subset (the manifest declares the superset; the
+# subscription list is chosen by the `scope` config at load time).
+EVENTS_SECURITY = [
+    "llm.call.blocked", "llm.call.failed",
+    "tool.call.blocked", "tool.call.failed",
+    "approval.requested", "approval.granted", "approval.denied",
+    "plugin.failed",
+    "custom.security.injection", "custom.dlp.finding",
+    "custom.limiter.exceeded",
+]
+EVENTS_EXTRA = [   # added in `all` scope
+    "llm.call.started", "llm.call.finished",
+    "tool.call.started", "tool.call.finished",
+    "plugin.loaded", "plugin.unloaded",
+    "agent.message.received", "agent.message.sent",
+]
+
+_ROTATE_CHECK_EVERY = 64   # lines written between size checks
+
+
+class _Journal:
+    """Append-only JSONL writer with size rotation. One instance per
+    loaded plugin; the file lock serializes appends across event-bus
+    threads (handlers run inline in the emitter's thread)."""
+
+    def __init__(self, path: pathlib.Path, max_bytes: int, keep: int):
+        self.path = path
+        self.max_bytes = max_bytes
+        self.keep = max(0, keep)
+        self._lock = threading.Lock()
+        self._since_check = 0
+        self.seq = 0
+
+    def append(self, event: str, data: dict) -> None:
+        line = json.dumps(
+            {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+             "seq": self.seq, "event": event, "data": data},
+            ensure_ascii=False, default=str)
+        self.seq += 1
+        with self._lock:
+            try:
+                with open(self.path, "a", encoding="utf-8") as f:
+                    f.write(line + "\n")
+            except OSError:
+                return   # a fallen recorder must never break the emitter
+            self._since_check += 1
+            if self._since_check >= _ROTATE_CHECK_EVERY:
+                self._since_check = 0
+                self._rotate_if_big()
+
+    def _rotate_if_big(self) -> None:
+        try:
+            if not self.path.exists() or \
+                    self.path.stat().st_size < self.max_bytes:
+                return
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            rotated = self.path.with_name(f"audit-{stamp}.jsonl")
+            self.path.replace(rotated)
+            self._prune()
+        except OSError:
+            pass   # rotation trouble is logged by the caller's next append
+
+    def _prune(self) -> None:
+        if self.keep <= 0:
+            return
+        base = self.path.parent
+        rotations = sorted(base.glob("audit-*.jsonl"))
+        for old in rotations[:-self.keep] if len(rotations) > self.keep else []:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+
+
+_journal: _Journal | None = None
+
+
+def _record(envelope: dict) -> None:
+    """The one handler subscribed for every event: append, never decide,
+    never raise (the bus would just log it, but a recorder crashing on
+    every line is useless)."""
+    try:
+        _journal.append(str(envelope.get("event", "?")),
+                        envelope.get("data") or {})
+    except Exception:  # noqa: BLE001 — the recorder must stay invisible
+        pass
+
+
+def on_load(ctx):
+    global CTX, _journal
+    CTX = ctx
+    scope_raw = ""
+    try:
+        scope_raw = (ctx.config("scope") or "").strip().lower()
+    except Exception:  # noqa: BLE001 — config trouble falls back to security
+        scope_raw = ""
+    scope = scope_raw if scope_raw in ("security", "all") else "security"
+    try:
+        max_mb = max(1, int(float(ctx.config("max_mb") or 20)))
+    except (TypeError, ValueError):
+        max_mb = 20
+    try:
+        keep = max(0, int(float(ctx.config("keep_rotations") or 5)))
+    except (TypeError, ValueError):
+        keep = 5
+    try:
+        path = ctx.data_path("audit.jsonl")
+    except Exception:  # noqa: BLE001 — no fs permission: stay loud but alive
+        ctx.log("error", "security-audit has no fs permission — "
+                         "the journal cannot be written")
+        return
+    _journal = _Journal(path, max_mb * 1024 * 1024, keep)
+    try:
+        path.touch(exist_ok=True)   # the journal exists from the first load
+    except OSError:
+        pass
+    subscribed = 0
+    for name in EVENTS_SECURITY + (EVENTS_EXTRA if scope == "all" else []):
+        if ctx.on_event(name, _record):
+            subscribed += 1
+    ctx.log("info", f"security-audit active — journal {path} "
+                    f"(scope {scope}, {subscribed} events, "
+                    f"rotate at {max_mb} MB, keep {keep})")
+
+
+def on_unload(ctx):
+    global CTX, _journal
+    CTX = None
+    _journal = None
+    ctx.log("info", "security-audit unloaded — the journal is closed")

@@ -1,0 +1,48 @@
+name: security-audit
+version: 1.0.0
+api: ">=2.0"
+description: >
+  The free, default-on flight recorder of TarelGo AIA. Subscribes to the
+  kernel event bus and writes an append-only JSONL journal of every
+  security-relevant decision: blocked/failed LLM and tool calls, HITL
+  approvals (requested/granted/denied), plugin failures, and the custom.*
+  findings of the bundled security plugins (prompt-injection-guard,
+  dlp-redaction, resource-limiter). Rotation by size, bounded retention.
+  Zero network, zero new dependencies, zero ports.
+entry: plugin.py
+priority: 900
+hooks: []
+events:
+  - llm.call.blocked
+  - llm.call.failed
+  - llm.call.started
+  - llm.call.finished
+  - tool.call.blocked
+  - tool.call.failed
+  - tool.call.started
+  - tool.call.finished
+  - approval.requested
+  - approval.granted
+  - approval.denied
+  - plugin.failed
+  - plugin.loaded
+  - plugin.unloaded
+  - agent.message.received
+  - agent.message.sent
+  - custom.security.injection
+  - custom.dlp.finding
+  - custom.limiter.exceeded
+on_failure: fail-closed
+default_on: true
+provides_ui_config: true
+permissions:
+  network: []
+  secrets: []
+  fs: true
+  config:
+    - {key: scope, title: "Journal scope", default: "security",
+       tip: "security — blocked/failed calls, approvals, plugin failures and custom.* security findings; all — additionally every started/finished call and message (bigger journal). Apply with a plugin reload"}
+    - {key: max_mb, title: "Rotate journal at (MB)", default: "20",
+       tip: "when audit.jsonl exceeds this size it is renamed to audit-<timestamp>.jsonl and a fresh file starts"}
+    - {key: keep_rotations, title: "Rotated files to keep", default: "5",
+       tip: "oldest rotated files beyond this count are deleted; 0 keeps every rotation"}
