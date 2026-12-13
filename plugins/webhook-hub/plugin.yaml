@@ -1,0 +1,14 @@
+name: webhook-hub
+version: 1.0.0
+api: ">=1.4"
+description: Universal inbound webhook receiver — HMAC verification, IP allowlists, dedupe, and webhook-to-task triggering
+entry: plugin.py
+permissions:
+  ingest: true
+  fs: true
+  tasks: true
+  secrets:
+    - hooks_json
+actions:
+  - name: hub_tail
+    description: Read back recent ingested webhook events into {hub.events}

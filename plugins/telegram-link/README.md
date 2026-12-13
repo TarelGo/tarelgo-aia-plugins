@@ -1,0 +1,67 @@
+# telegram-link — the full assistant bot
+
+The pride in your pocket: everything the transport plugins do, plus the
+API 1.3 task/pride hooks as chat commands. Long polling (`getUpdates`,
+15 s hold) — no webhook, no public endpoint, no open ports.
+
+## Commands
+
+| Command | What happens |
+|---|---|
+| `/help`, `/start` | the menu |
+| `/status` | pending approvals + the pride roster (role, state, active task count) |
+| `/approvals` | the pending HITL queue with full drafts |
+| `approve <id>` / `reject <id>` (`ok` / `no`) | resolve a verdict through the kernel — attributed `telegram:<uid>` in the journal |
+| `/task <id>` | the last runs of one task |
+| `/ask <question>` | submits a REAL kernel task for `ask_agent_id`; the answer lands in THIS chat |
+| `/remind HH:MM <text>` | reminder (today, or tomorrow when the time is past) |
+| `/remind +30m <text>`, `/remind +2h <text>` | relative reminders |
+| `/remind` | list pending reminders |
+
+Reminders persist in the fs jail (`reminders.json`), survive restarts and
+fire from the poller loop.
+
+## Setup (2 minutes)
+
+1. Enable the plugin on the Plugins page.
+2. Paste the BotFather token into the `bot_token` secret.
+3. Write any message to the bot — it replies with the exact
+   `chat_id` / `allowed_users` values to paste into the config.
+4. Optional: set `ask_agent_id` (any active agent) to unlock `/ask`.
+
+The built-in `/ask` chain is `generate_text` → `tl_send` (`{text}` lands
+in the chat). Advanced: `ask_tree_json` replaces it with any tree —
+e.g. search + think + answer.
+
+## Action
+
+| Action | Params | Result |
+|---|---|---|
+| `tl_send` | `message` (`{text}` supported), `chat_id?` override | posts to the configured chat |
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| `approvals: true` | announces + resolves HITL verdicts |
+| `tasks: true` | `/ask` and future command tasks are REAL kernel tasks |
+| `pride: true` | `/status` reads the roster |
+| `fs: true` | reminders file in the data dir |
+| `secrets: [bot_token]` | Fernet at rest, scrubbed from every error |
+| network: none declared | the Bot API base is runtime-configurable (`AIA_TG_API_BASE` — self-hosted Bot API servers supported); own httpx connections (net-doctor trust model) |
+
+## One token, one poller
+
+Telegram serves `getUpdates` to a single consumer. Enable EITHER
+`telegram-link` OR `telegram-approval` per bot token — a 409 Conflict is
+detected and explained in the event bell, and the kernel stays healthy
+either way (both plugins just degrade). Want two bots? Create a second bot
+in BotFather and give each plugin its own token.
+
+## Security model
+
+Only the configured `chat_id` is served; messages from any other chat are
+dropped silently. Only `allowed_users` may issue commands — everyone else
+gets one polite refusal and a bell entry. Verdicts are attributed
+`telegram:<uid>`. The poller is a daemon thread: the kernel is never
+blocked, and disabling the plugin stops it within one poll cycle.
