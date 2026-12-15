@@ -1,75 +1,169 @@
-# TarelGo AIA Plugins — free pack
+# TarelGo AIA Plugins — Free Pack
 
-**Free, MIT-licensed plugins for the TarelGo AIA orchestrator.** Thin
-kernel, thick plugins: every extension here is a self-contained folder with
-a `plugin.yaml` manifest and a single `plugin.py`, dropped into your
-`plugins/` directory and switched on from the admin panel.
+**Free, MIT-licensed plugins for the TarelGo AIA orchestrator.**
 
-Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com).
+Thin kernel, thick plugins: every extension here is a self-contained folder with a `plugin.yaml` manifest and a single `plugin.py`, dropped into your `plugins/` directory and switched on from the admin panel.
+
+Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com).  
 Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 
-> **AIA thinks. NEURO reason. AIKI act. Plugins extend.**
+> **AIA thinks. NEURO reasons. AIKI acts. Plugins extend.**
 
 ---
 
 ## The pack
 
-| Plugin | Version | Plugin API | Adds | Transport |
-|---|---|---|---|---|
-| [`example-hello`](plugins/example-hello/) | 1.1.0 | >= 1.2 | `hello_ping` reference action, config + tooltip pattern, load/unload greetings | none — pure reference skeleton |
-| [`telegram-approval`](plugins/telegram-approval/) | 1.1.0 | >= 1.2 | HITL approvals in Telegram + `telegram_send` tree action | long polling, **no webhook** |
-| [`discord-approval`](plugins/discord-approval/) | 1.1.0 | >= 1.2 | HITL approvals in Discord + `discord_send` tree action | REST polling, **no gateway** |
+### Transports & approvals
 
-Each plugin folder carries its own `README.md` with setup steps, security
-notes and expected load. Nothing here phones home: every plugin declares a
-hard network allowlist (most ship with an **empty** one) and keeps secrets
-in AIA's Fernet-encrypted namespace.
+| Plugin | Adds | Transport |
+|---|---|---|
+| `telegram-approval` | HITL approvals in Telegram + `telegram_send` tree action | long polling, **no webhook** |
+| `discord-approval` | HITL approvals in Discord + `discord_send` tree action | REST polling, **no gateway** |
+| `telegram-link` | Full assistant bot: `/status`, `/task`, `/ask`, `/remind`, `/approvals`, `approve` / `reject` | long polling, no open ports |
+| `email-link` | Email HITL transport + inbox watcher (`approve` / `reject` by reply) | stdlib sockets (smtplib/imaplib) |
+| `notify-hub` | One queued dispatcher for Telegram, Discord, email, Discourse PM; `notify_send` / `notify_status` | worker thread, SQLite queue |
+| `webhook-hub` | Universal inbound receiver with HMAC, allowlists, caps; `hub_tail` | token-gated `/ingest` door |
+
+### Publishers
+
+| Plugin | Action | Platform |
+|---|---|---|
+| `wordpress-publisher` | `wordpress_post` | REST + Application Passwords, draft-first |
+| `ghost-publisher` | `ghost_post` | Admin API, stdlib JWT |
+| `medium-publisher` | `medium_post` | Medium API |
+| `devto-publisher` | `devto_post` | Forem API |
+| `hashnode-publisher` | `hashnode_post` | GraphQL `publishPost` |
+| `telegram-publisher` | `tg_post` | Bot API channel posts |
+| `discord-publisher` | `discord_post` | Incoming webhook |
+| `mastodon-publisher` | `mastodon_post` | Statuses with visibility/CW |
+| `bluesky-publisher` | `bluesky_post` | ATProto with app password |
+| `vk-publisher` | `vk_post` | Wall posts, attachments |
+| `x-publisher` | `x_post` | X API v2, OAuth 2.0 |
+| `reddit-publisher` | `reddit_post` | Script-app OAuth |
+| `linkedin-publisher` | `linkedin_post` | Versioned Posts API |
+| `utm-link-builder` | `utm_build` | Deterministic UTM tagging, no network |
+
+### Commenters
+
+| Plugin | Action | What it does |
+|---|---|---|
+| `x-commenter` | `x_comment` | Replies via `in_reply_to_tweet_id` |
+| `reddit-commenter` | `reddit_comment` | `/api/comment` with `thing_id` targeting |
+| `telegram-comments` | `tg_comment` | Replies in linked discussion group |
+| `discord-comments` | `discord_comment` | Bot-token replies with `message_reference` |
+
+### Listeners & research
+
+| Plugin | Action | What it does |
+|---|---|---|
+| `brand-mention-listener` | `mentions_check` | Keyword ears over configured feeds, digest into `{mentions.text}` |
+| `hashtag-tracker` | `hashtag_check` | Mastodon hashtag timelines + Bluesky `searchPosts` |
+| `discourse-lead-tracker` | `discourse_leads` | Topic authors counted, new participants journaled as lead rows |
+| `rss-reader` | `rss_poll`, `rss_tail` | RSS/Atom parsed with stdlib, per-feed hourly caps |
+| `page-watch` | `page_check`, `page_tail` | SHA-256 over normalized text, triggers task on change |
+| `searxng-search` | `searxng_search` | Web research through your self-hosted SearXNG (no API keys) |
+| `net-doctor` | `net_probe`, `net_dns_check`, `llm_ping`, `net_report` | DNS/TCP/TLS probes, LLM API liveness |
+| `files-io` | `files_read`, `files_write`, `files_list` | UTF-8 files inside kernel-jailed sandbox |
+
+### Forum bridge
+
+| Plugin | What it does |
+|---|---|
+| `discourse-bridge` | Verified webhooks IN (HMAC, dedupe, watch filters, reaction tasks) and reads OUT (`discourse_latest`, `discourse_search`, `discourse_topic`, `discourse_digest`) |
+
+### Security (default ON, fail-closed)
+
+| Plugin | What it does |
+|---|---|
+| `prompt-injection-guard` | Spotlights untrusted chunks, canary tokens, pattern detectors, optional LLM judge |
+| `security-audit` | Append-only JSONL decision journal with rotation |
+| `dlp-redaction` | Secret/PII detectors across input, output, tool params, tool results |
+| `resource-limiter` | OWASP LLM10 governor: per-run budgets, global daily token cap, HITL overflow |
+| `tool-call-policy-enforcer` | Deterministic pre-execution rules, baseline metadata/traversal blocks, param cleaning |
+| `behavioral-anomaly-detector` | Per-agent behavioral fingerprint drift sensor |
+| `security-regression-runner` | Replays known attacks against live chains via `sec_regress` |
+| `memory-guard` | Screens `store` writes for poisoned memory, provenance + `mem_restore` |
+| `plugin-supply-chain-guard` | SHA-256 pinning of manifests/entries, risky permission combos |
+| `multimodal-preprocessor` | Extracts/screens hidden text in media & docs |
+| `compliance-evidence-chain` | Hash-chained JSONL with OWASP Agentic labels, `evidence_verify`, `evidence_bundle` |
+| `session-isolation-guard` | Cross-session leak detection: `observe` / `isolate` |
+| `text-guard` | Local zero-network filter (banned words/domains/regexes, links, CAPS, length) |
+
+### Onboarding & composition
+
+| Plugin | What it does |
+|---|---|
+| `service-onboarder` | Registration checklists for GitHub, Telegram, Discord, Notion, Google Cloud, SMTP, Mastodon, Bluesky, OpenAI, Anthropic, Discourse; `onboard_verify` against official whoami endpoints |
+| `task-composer` | `compose_guide` → LLM drafts plan → `compose_validate` against frozen kernel contract → `compose_submit` turns approved plan into real task |
+
+### Observability
+
+| Plugin | What it does |
+|---|---|
+| `tarelgo-logs` | Flight recorder: one rotated JSONL stream with kernel event bus capture (`log_event`, `log_mark`, `log_tail`, `log_search`, `log_stats`, `log_digest`, `log_export`, `log_health`, `log_wipe`) |
+
+### Protocol
+
+| Plugin | What it does |
+|---|---|
+| `mcp-bridge` | **MCP native**: connect any Model Context Protocol server over Streamable HTTP or local stdio (`mcp_ping`, `mcp_tools`, `mcp_call`) |
+
+### Reference
+
+| Plugin | What it does |
+|---|---|
+| `example-hello` | Minimal reference skeleton: `hello_ping` action, config + tooltip pattern, load/unload greetings |
+
+---
+
+Each plugin folder carries its own `README.md` with setup steps, security notes and expected load.  
+Nothing here phones home: every plugin declares a hard network allowlist (most ship with an **empty** one) and keeps secrets in AIA's Fernet-encrypted namespace.
+
+---
 
 ## Install
 
-1. Copy the plugin folder into your AIA installation's `plugins/`
-   directory (same place where `example-hello` lives out of the box).
+1. Copy the plugin folder into your AIA installation's `plugins/` directory (same place where `example-hello` lives out of the box).
 2. AIA admin panel → **Settings → Plugins** → enable the plugin.
-3. Fill the fields the manifest renders (bot token, chat / channel id,
-   allowed user ids) and hit save — secrets are encrypted at rest.
-4. Enable the approvals capability by adding the plugin's transport action
-   to your trees, or wire `wait_approval` verdicts through chat.
+3. Fill the fields the manifest renders (bot token, chat / channel id, allowed user ids) and hit save — secrets are encrypted at rest.
+4. Enable the approvals capability by adding the plugin's transport action to your trees, or wire `wait_approval` verdicts through chat.
 
-Compatibility: **TarelGo AIA >= v0.3.5**, Plugin API >= 1.2 (v1.1.0 of the
-pack adds `tip:` hover tooltips on every config field of the Plugins page;
-older cores reject the manifests with a clear message — upgrade the kernel
-first). A plugin never brings its own dependencies — transports use Python
-stdlib only.
+**Compatibility:** TarelGo AIA >= v0.3.5, Plugin API >= 1.2  
+*(v1.1.0 of the pack adds `tip:` hover tooltips on every config field of the Plugins page; older cores reject the manifests with a clear message — upgrade the kernel first).*
+
+A plugin never brings its own dependencies — transports use Python stdlib only.
+
+---
 
 ## Write your own
 
-The full contract — capability scopes, hook lifecycle, action registration,
-timeouts, the *degraded* flag — is specified in
-[PLUGIN_API.md](https://github.com/TarelGo/tarelgo-aia/blob/main/docs/PLUGIN_API.md).
-The smallest complete example is
-[`example-hello`](plugins/example-hello/); the approval plugins show the
-full free tier in action: network allowlist, encrypted secrets, config
-forms, HITL transports.
+The full contract — capability scopes, hook lifecycle, action registration, timeouts, the *degraded* flag — is specified in [PLUGIN_API.md](PLUGIN_API.md).
 
-House rules for a plugin PR: manifest-driven only, stdlib-only
-dependencies, empty-or-minimal network allowlist, every user-visible string
-attributed in the journal, README in international English.
+The smallest complete example is [`example-hello`](plugins/example-hello); the approval plugins show the full free tier in action: network allowlist, encrypted secrets, config forms, HITL transports.
+
+House rules for a plugin PR:
+
+- manifest-driven only,
+- stdlib-only dependencies,
+- empty-or-minimal network allowlist,
+- every user-visible string attributed in the journal,
+- README in international English.
+
+---
 
 ## Changelog
 
-- **1.1.0** — Plugin API 1.2: every config key in `plugin.yaml` now carries
-  a `tip:` shown as a hover tooltip next to its field on the Plugins page
-  (61 fields across both packs); `example-hello` demonstrates the config +
-  tip pattern; requires TarelGo AIA >= v0.3.5.
-- **1.0.0** — initial free pack: reference plugin + Telegram/Discord
-  approval transports (Plugin API 1.1).
+- **1.1.0** — Plugin API 1.2: every config key in `plugin.yaml` now carries a `tip:` shown as a hover tooltip next to its field on the Plugins page (61 fields across both packs); `example-hello` demonstrates the config + tip pattern; requires TarelGo AIA >= v0.3.5.
+- **1.0.0** — initial free pack: reference plugin + Telegram/Discord approval transports (Plugin API 1.1).
+
+---
 
 ## Roadmap
 
 - **Free pack** (this repo) — grows by community PRs and Architect needs.
-- **Pro pack** — closed-source paid plugins (longer transports, premium
-  integrations), distributed separately. Watch the main repo and
-  [tarelgo.com](https://tarelgo.com) for the announcement.
+- **Pro pack** — closed-source paid plugins (longer transports, premium integrations), distributed separately. Watch the main repo and [tarelgo.com](https://tarelgo.com) for the announcement.
+
+---
 
 ## License
 
