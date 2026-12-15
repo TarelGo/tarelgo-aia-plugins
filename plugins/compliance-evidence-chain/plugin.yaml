@@ -1,0 +1,45 @@
+name: compliance-evidence-chain
+version: 1.0.0
+api: ">=2.0"
+description: >
+  Wave S4 (security finale): the regulator-grade journal (part2 spec
+  2.1). Where security-audit records incidents, this plugin records ALL
+  of it: every tool call and every LLM call lands in an append-only,
+  HASH-CHAINED JSONL journal in the fs jail — each line {ts, seq, kind,
+  data, prev_hash, hash} where hash = SHA-256(prev_hash + body): any
+  later edit or deletion breaks the chain and evidence_verify names the
+  exact line where it broke. evidence_bundle exports a slice as an
+  offline-verifiable bundle (chain head + lines); evidence_verify
+  re-walks the whole chain in-process. Optionally maps each entry to
+  its OWASP Agentic Top 10 slot. Ships all-observing: fail-open (the
+  evidence must never block real traffic), size-rotated journal.
+entry: plugin.py
+priority: 950
+hooks:
+  - before_tool_call
+  - after_tool_call
+  - before_llm_call
+  - after_llm_call
+events: []
+on_failure: fail-open
+default_on: true
+provides_ui_config: false
+permissions:
+  network: []
+  secrets: []
+  fs: true
+  approvals: false
+  tasks: false
+  pride: false
+  ingest: false
+  config:
+    - {key: max_mb, title: "Journal rotation size, MB (1-50)", default: "20", tip: "The evidence journal rotates past this size (older rotations are kept, the chain continues across rotations via the carried prev_hash)."}
+    - {key: keep_rotations, title: "Keep N rotations", default: "5", tip: "How many rotated journal files stay in the fs jail."}
+    - {key: owasp_map, title: "Tag entries with their OWASP Agentic slot (1/0)", default: "1", tip: "When 1, each entry carries a coarse owasp label (LLM01 injection traffic, LLM02 output handling, LLM05 improper tool use, LLM07 prompt leakage, LLM10 consumption)."}
+actions:
+  - name: evidence_verify
+    description: "Re-walk the whole hash chain and report: lines, head hash, and the exact seq where the chain breaks (or 'intact') -> facts.evidence."
+    function: action_evidence_verify
+  - name: evidence_bundle
+    description: "Export the last N lines as an offline-verifiable bundle (lines + chain head) in the fs jail -> facts.evidence_bundle."
+    function: action_evidence_bundle

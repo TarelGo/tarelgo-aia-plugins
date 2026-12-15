@@ -1,12 +1,13 @@
-"""TarelGo AIA — telegram-link: the full assistant bot (Plugin API 1.3).
+"""TarelGo AIA — telegram-link: the full assistant bot (Plugin API 2.2).
 
 The pride in your pocket. One Telegram bot that does everything the
-transport did — and everything the API 1.3 task/pride hooks unlocked:
+transport did — and everything the task/pride hooks unlocked:
 
   /help /start          this menu
   /status               pending approvals + the pride roster (roles, states,
-                        active task counts) — via ctx.approvals_pending()
-                        and ctx.pride_list()
+                        active task counts) + the run state (kill switch,
+                        paused squads) — via ctx.approvals_pending(),
+                        ctx.pride_control("state") and ctx.pride_list()
   /task <id>            last runs of one task — via ctx.tasks_status()
   /ask <question>       submits a REAL kernel task for the configured agent:
                         generate_text -> tl_send, the answer lands in THIS
@@ -17,6 +18,12 @@ transport did — and everything the API 1.3 task/pride hooks unlocked:
   /approvals            the pending queue with full drafts (v0.4.2 style)
   approve <id> / reject <id> / ok / no — HITL verdicts through
                         ctx.approval_resolve(), attributed telegram:<uid>
+  /stop                 v0.8.0: KILL SWITCH from the phone — the whole
+                        pride stops (ctx.pride_control, pride permission)
+  /go                   release the kill switch
+  /squads               squad list with pause state
+  /squad <name> off|on  pause/release ONE squad — the forum swarm rests,
+                        the hunter team keeps working
   plain text            polite pointer to /help (or an announce of pending
                         work if the user has never seen the menu)
 
@@ -62,8 +69,14 @@ HELP_TEXT = (
     "/remind — list pending reminders\n"
     "/approvals — pending human verdicts (full drafts)\n"
     "approve <id> / reject <id> — resolve a verdict\n"
-    "Every verdict is recorded in the kernel journal with your user id. "
-    "Silence never approves: unanswered approvals expire as REJECT.")
+    "/stop — KILL SWITCH: the whole pride stops (v0.8.0)\n"
+    "/go — release the kill switch\n"
+    "/squads — squad list with pause state\n"
+    "/squad <name> off|on — pause/release ONE squad (the forum swarm rests,\n"
+    "the hunters keep working); bare /squad <name> shows its state\n"
+    "Every verdict and every pride lever is recorded in the kernel journal "
+    "with your user id. Silence never approves: unanswered approvals expire "
+    "as REJECT.")
 
 # ------------------------------------------------------------ module state
 CTX = None
@@ -236,13 +249,62 @@ def _status_text() -> str:
             out.append(f"  ... and {len(rows) - 5} more (/approvals)")
     else:
         out.append("No pending approvals — the pride is resting quietly.")
+    # v0.8.0: the pride's run state rides /status too — a stopped pride is
+    # visible BEFORE the admin starts wondering why nothing runs.
+    try:
+        st = CTX.pride_control("state")
+        if st["kill_switch"]:
+            out.append("KILL SWITCH ON — nothing runs until /go")
+        if st["paused_squads"]:
+            out.append("Paused squads: " + ", ".join(st["paused_squads"]))
+    except Exception as exc:  # noqa: BLE001 — status must survive an old kernel
+        out.append(f"(pride state unavailable: {type(exc).__name__})")
     roster = CTX.pride_list()
     role_of = {"aia": "Prime", "aiki": "Hunter", "neuro": "Advisor"}
     out.append(f"Pride ({len(roster)}):")
     for ag in roster[:12]:
+        squad = f" · {ag['squad']}" if ag.get("squad") else ""
         out.append(f"  {ag['name']} [{role_of.get(ag['breed'], ag['breed'])}] "
-                   f"{ag['status']} · {ag['active_tasks']} active")
+                   f"{ag['status']}{squad} · {ag['active_tasks']} active")
     return "\n".join(out)
+
+
+# --------------------------------------------------- pride levers (v0.8.0)
+def _levers_text() -> str:
+    st = CTX.pride_control("state")
+    out = ["Kill switch: " + ("ON (nothing runs — /go releases it)"
+                              if st["kill_switch"] else "off")]
+    out.append("Paused squads: " + (", ".join(st["paused_squads"]) if st["paused_squads"]
+                                    else "none"))
+    squads = sorted({(ag.get("squad") or "").strip() for ag in CTX.pride_list()
+                     if (ag.get("squad") or "").strip()})
+    out.append("Squads: " + (", ".join(squads) if squads
+                             else "none yet — label agents in the Pride form"))
+    out.append("Levers: /stop · /go · /squad <name> off|on")
+    return "\n".join(out)
+
+
+def _squad_cmd(args: list[str], uid: int) -> str:
+    if not args:
+        return ("usage: /squad <name> off|on — pause/release ONE squad; "
+                "bare /squad <name> shows its state; /squads lists all")
+    name = args[0]
+    action = args[1].lower() if len(args) > 1 else ""
+    if action in ("off", "pause"):
+        st = CTX.pride_control("squad_pause", squad=name, by=f"telegram:{uid}")
+        return (f"Squad '{name}' PAUSED — its agents skip the schedule. "
+                f"Paused now: {', '.join(st['paused_squads']) or 'none'}")
+    if action in ("on", "resume", "go"):
+        st = CTX.pride_control("squad_resume", squad=name, by=f"telegram:{uid}")
+        return (f"Squad '{name}' RELEASED — the team follows its schedule again. "
+                f"Paused now: {', '.join(st['paused_squads']) or 'none'}")
+    if not action:
+        st = CTX.pride_control("state")
+        paused = name.lower() in [s.lower() for s in st["paused_squads"]]
+        return (f"Squad '{name}': " + ("PAUSED — /squad " + name + " on releases it"
+                                       if paused else
+                                       "running — /squad " + name + " off pauses it"))
+    return "usage: /squad <name> off|on"
 
 
 def _task_text(args: list[str]) -> str:
@@ -407,6 +469,25 @@ def _handle_message(msg: dict) -> None:
             _send(_ask(q[1].strip(), uid), chat_id=chat_id)
     elif cmd == "remind":
         _send(_remind_cmd(args, chat_id), chat_id=chat_id)
+    elif cmd == "stop":
+        # v0.8.0: the kill switch from the phone. The allowlist above is the
+        # gate — only the admin's user ids ever get here; the flip lands in
+        # the event bell and the audit trail with the actor.
+        st = CTX.pride_control("stop_all", by=f"telegram:{uid}")
+        _send("KILL SWITCH ENGAGED — the whole pride stops. "
+              "Runs in flight finish; nothing new starts. /go releases it."
+              + ("" if not st["paused_squads"] else
+                 f"\nPaused squads: {', '.join(st['paused_squads'])}"), chat_id=chat_id)
+    elif cmd == "go":
+        st = CTX.pride_control("resume_all", by=f"telegram:{uid}")
+        _send("Kill switch released — the pride may run again."
+              + ("" if not st["paused_squads"] else
+                 f"\nStill paused squads: {', '.join(st['paused_squads'])} "
+                 "(/squad <name> on, or the Patrol page)"), chat_id=chat_id)
+    elif cmd in ("squads", "levers"):
+        _send(_levers_text(), chat_id=chat_id)
+    elif cmd == "squad":
+        _send(_squad_cmd(args, uid), chat_id=chat_id)
     elif cmd in ("approve", "ok", "yes"):
         _send(_verdict_cmd(args, True, uid), chat_id=chat_id)
     elif cmd in ("reject", "no"):

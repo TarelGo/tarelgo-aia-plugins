@@ -1,47 +1,89 @@
 name: tarelgo-logs
-version: 1.1.0
-api: ">=1.2"
+version: 1.2.0
+api: ">=2.0"
 description: >
-  TarelGo Logs — extended structured logging for the pride and the TarelGo
-  ecosystem. Trees append JSONL events (level, tag, agent, run, message)
-  into a rotated log file inside the plugin's private data dir; log_tail
-  returns the last entries for NEURO summaries or Telegram alerts, log_stats
-  counts by level and tag, log_digest composes a compact human-readable
-  digest of the last N hours — pair it with the kernel's discourse_post_reply
-  in a scheduled patrol tree and the pride posts its own daily report to
-  Discourse. Perfect for testing and debugging: milestones, counters,
-  checkpoints — greppable on the VPS with plain jq/grep, readable from
-  Action Trees. No network, no secrets, no new dependencies.
+  TarelGo Logs v1.2 — the pride's flight recorder. Everything in ONE
+  greppable JSONL place: explicit tree events (level/tag/message) AND the
+  full kernel event bus capture (v1.2) — every LLM call (provider, tokens,
+  duration, failures, blocks), every tool/action call, every HITL
+  approval, NEURO chat messages and the plugin lifecycle, each as a
+  regular record (tag 'bus', event name in 'ev', capped payload in
+  'data'). Read it back from trees: log_tail, log_search (substring +
+  filters + context), log_stats, log_digest (the daily self-report),
+  log_export (a snapshot file you keep), log_health (one-glance
+  self-check), log_wipe (archive and start clean). Perfect for testing:
+  run a tree, then log_search the whole story of that run. No network, no
+  secrets, no new dependencies.
 entry: plugin.py
+priority: 850
+hooks: []
+events:
+  - llm.call.started
+  - llm.call.finished
+  - llm.call.failed
+  - llm.call.blocked
+  - tool.call.started
+  - tool.call.finished
+  - tool.call.failed
+  - tool.call.blocked
+  - approval.requested
+  - approval.granted
+  - approval.denied
+  - plugin.loaded
+  - plugin.unloaded
+  - plugin.failed
+  - agent.message.received
+  - agent.message.sent
+  - memory.write
+  - memory.read
+  - rag.index.write
+  - rag.query
+default_on: true
+provides_ui_config: true
 permissions:
   network: []
   secrets: []
   fs: true
-  approvals: false
   config:
     - {key: level, title: "Minimum level to write (debug/info/warn/error)", default: "info",
-       tip: "Events below this level are dropped (debug < info < warn < error). Set debug while testing, info in production."}
+       tip: "Filters what is WRITTEN — explicit records AND bus records alike. Set debug while testing, info in production, warn when you only care about trouble."}
+    - {key: capture, title: "Kernel event capture (off/errors/all)", default: "all",
+       tip: "all = every LLM/tool call, approval, message and plugin event lands in the log (recommended while testing); errors = only failed/blocked calls and plugin failures; off = only what trees write explicitly. Apply with a plugin reload."}
+    - {key: capture_max_chars, title: "Cap per captured field, chars (80-4000)", default: "400",
+       tip: "Each field of a captured kernel event is truncated to this length before it lands in the log — big prompts and payloads stay bounded, the file stays greppable."}
     - {key: source, title: "Default tag when a tree passes none", default: "aia",
-       tip: "Default event tag (1-32 chars: letters, digits, _ . -). Tags make tailing selective: payments, discourse, mcp, patrol."}
+       tip: "Default event tag (1-32 chars: letters, digits, _ . -). Tags make tailing selective: payments, discourse, mcp, patrol. Bus records are tagged 'bus'."}
     - {key: max_file_mb, title: "Rotate the log past this size, MB (1-50)", default: "5",
        tip: "events.jsonl rotates to events.1.jsonl ... when it grows past this size. Weak-VPS friendly: the newest file always stays bounded."}
     - {key: max_files, title: "Rotated files to keep (1-9)", default: "3",
        tip: "How many rotated files (events.N.jsonl) survive before the oldest is dropped."}
-    - {key: echo_bell, title: "Mirror events into the event bell (0/1)", default: "0",
-       tip: "1 = every written event also goes through ctx.log() so it shows on the dashboard event bell. Off by default — the bell is for surprises, the file is for history."}
+    - {key: echo_bell, title: "Mirror explicit events into the event bell (0/1)", default: "0",
+       tip: "1 = every explicit tree event also goes through ctx.log() so it shows on the dashboard event bell. Bus records never ring the bell: the bell is for surprises, the file is for history."}
 actions:
   - name: log_event
-    description: "Append one structured event (level/tag/message, {text} interpolated) to the rotated JSONL log."
+    description: "Append one explicit structured record (level/tag/message, {text} interpolated) to the rotated JSONL log."
     function: action_log_event
   - name: log_mark
-    description: "Convenience milestone: info-level event tagged 'mark' — checkpoints between tree steps."
+    description: "Convenience milestone: info-level record tagged 'mark' — checkpoints between tree steps."
     function: action_log_mark
   - name: log_tail
-    description: "Last N events, optionally filtered by minimum level and tag -> {logs.text} / {logs.count}."
+    description: "Last N records (explicit + captured), optionally filtered by minimum level and tag -> {logs.text} / {logs.count}."
     function: action_log_tail
+  - name: log_search
+    description: "Substring search with filters (hours/min_level/tag/agent/run_id) and optional neighbouring lines per hit -> {logs.hits}; 'the whole story of run 42' in one action."
+    function: action_log_search
   - name: log_stats
     description: "Counts by level and top tags across all log files + file sizes -> {logs.stats}."
     function: action_log_stats
   - name: log_digest
     description: "Compact digest of the last N hours (counts by level, top tags, latest warn/error lines) -> {logs.digest}; pair with discourse_post_reply for the daily pride report."
     function: action_log_digest
+  - name: log_export
+    description: "Copy the selected records into export-<name>.jsonl (outside the rotation, yours to download) -> {logs.export}."
+    function: action_log_export
+  - name: log_health
+    description: "One-glance self-check: files/sizes, errors and warns in the last 24h, the last error record, bus counters, capture settings -> {logs.health}."
+    function: action_log_health
+  - name: log_wipe
+    description: "Archive the whole event log into archive-<ts>.jsonl and start clean; refuses without confirm='yes' -> {logs.wipe}."
+    function: action_log_wipe
