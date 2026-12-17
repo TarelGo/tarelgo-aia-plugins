@@ -1,4 +1,4 @@
-"""TarelGo AIA — whatsapp-adapter (free community plugin).
+"""TarelGo AIA — whatsapp-adapter (official TarelGo Development plugin).
 
 TarelGo AIA adapter for the WhatsApp Cloud API. Implements the kernel
 transport contract:
@@ -42,7 +42,7 @@ LIST_ROW_TITLE_MAX = 24                # list row title limit
 MEDIA_TYPES = ("image", "document", "video", "audio", "sticker")
 
 VERDICT_RE = re.compile(r"^tarelgo:(approve|reject|custom):(.+)$", re.IGNORECASE)
-COMMAND_RE = re.compile(r"^(approve|reject|одобрить|отклонить)\s+(\d+)$", re.IGNORECASE)
+COMMAND_RE = re.compile(r"^(approve|reject)\s+(\d+)$", re.IGNORECASE)
 
 BACKOFF_S = (1.0, 2.0, 4.0, 8.0)       # exponential ladder for 429/5xx
 
@@ -306,7 +306,7 @@ def build_template_payload(to: str, tpl, reply_to=None):
 def hitl_card(ap: dict):
     """HITL card body + tarelgo-prefixed Approve/Reject buttons."""
     aid = ap.get("id")
-    body = (f"{BRAND} AIA · требуется решение\n"
+    body = (f"{BRAND} AIA · decision required\n"
             f"#{aid} | {ap.get('agent_name') or '?'} | run #{ap.get('run_id') or '-'}\n\n"
             f"{(ap.get('prompt') or '')[:1500]}\n\n"
             f"expires: {ap.get('expires_at') or '-'}")
@@ -347,12 +347,12 @@ def parse_verdict_payload(payload: str):
 
 
 def parse_command_text(text: str):
-    """"approve 12" / "reject 13" / "одобрить 12" -> verdict tuple."""
+    """"approve 12" / "reject 13" -> verdict tuple."""
     match = COMMAND_RE.match((text or "").strip())
     if not match:
         return None
     word = match.group(1).lower()
-    kind = "approve" if word in ("approve", "одобрить") else "reject"
+    kind = "approve" if word == "approve" else "reject"
     return kind, match.group(2)
 
 

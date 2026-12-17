@@ -1,101 +1,237 @@
-# task-composer
+# task-composer v3 — turn a task in words into a Trail (TarelGo AIA)
 
-The **prompt-plugin**: complex tasks from a fuzzy goal. Plugins do one
-deterministic thing each; a *complex* task is a PLAN over many actions —
-and a plan needs both a thinker and a verifier. This plugin is the pair:
+Official TarelGo Development plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
 
-- **the prompt half** — `compose_guide` emits the versioned house
-  prompt (the *composer contract*): the tree schema, the operator
-  semantics, the HITL-before-side-effects rule, draft-first, no inline
-  secrets. The LLM reads it with the goal and drafts the plan as ONE
-  JSON action tree. The prompt is data inside the plugin — versioned,
-  tested, changeable only by a plugin release, like every skill
-  contract.
-- **the code half** — `compose_validate` parses the draft (markdown
-  fences and surrounding prose tolerated) and checks it against the
-  FROZEN kernel tree contract (executor ops THEN/AND/OR/XOR, guard ops
-  IF/NOT/NOR/NAND over conditions only, the eight kernel conditions,
-  depth and step caps, `wait_approval` required before side effects).
-  `compose_submit` resolves the target agent from the pride roster and
-  hands the tree to `ctx.tasks_submit` — a REAL kernel task with every
-  kernel guard in force (full validator, daily submission caps, the
-  kill switch, HITL pauses inside the tree).
+The PROMPT-PLUGIN: a fuzzy goal goes in, a validated Trail (the kernel's
+JSON action tree) comes out, and a real kernel task runs it — with a human
+approval before every side effect. v3 adds the **planning board**: every
+composed plan is a draggable card, and every plan step is a small rectangle
+you can drag around **before** the task runs — the best traditions of
+Trello / Asana / Linear, applied to agent plans.
 
-The LLM proposes; the plugin disposes. A hallucinated action name, a
-guard with executors inside, a side effect without a human gate — every
-one of them dies in validation, not in production.
-
-## The intended chat loop
-
-```json
-{"op": "THEN", "items": [
-  {"act": "compose_guide", "params": {}},
-  {"act": "generate_text", "params": {"prompt":
-      "{composer_prompt}\n\nGOAL: {{text}}"}},
-  {"act": "compose_validate", "params": {}},
-  {"act": "wait_approval", "params": {"prompt": "Submit this plan?\n{composer_tree_json}", "via": "telegram", "timeout_hours": 24}},
-  {"act": "compose_submit", "params": {"name": "composed from chat"}}
-]}
+```
+compose_skills → compose_guide (skill=watch-page-changes)
+→ generate_text ({composer_prompt}) → compose_validate
+→ [the board: drag step rectangles until the plan reads right]
+→ wait_approval → compose_submit (gate for side effects)
+→ compose_status
 ```
 
-Walkthrough: `compose_guide` puts the composer prompt into
-`{composer_prompt}`; `generate_text` drafts the plan (the goal is the
-run's `{text}`); `compose_validate` reads the draft from
-`{llm_output}`; the human sees the exact tree in the approval;
-`compose_submit` resubmits nothing — it reads the validated
-`{composer_tree}` and asks the kernel to run it. An approval silence
-REJECTS; a rejected plan never becomes a task.
+**LLM proposes; plugin disposes.** The prompt is data (versioned, tested,
+ships inside the plugin); the code half never trusts the draft.
 
-Save the loop as a run template ("Compose a task") and complex-task
-creation becomes a one-click habit.
+## What is inside
 
-## Actions
+| Action | What it does |
+| --- | --- |
+| `compose_guide` | The versioned composer prompt → `composer_prompt`. With `params.skill` it injects that SKILL.md body as the plan template. |
+| `compose_skills` | The bundled SKILL catalog (47 skills + admin-added) → `composer_skills`. |
+| `compose_validate` | Parse + validate the draft against the frozen kernel tree contract → `composer_tree`; a Draft card lands on the board. |
+| `compose_submit` | Validated plan → a REAL kernel task (`ctx.tasks_submit`): resolves the agent from the pride roster, journals `plans.jsonl`, moves the board card to Queued. **Execute-on-approve gate** for dangerous plans. |
+| `compose_status` | Poll the runs of a composed task via `ctx.tasks_status`. |
+| `compose_board` | The planning board: read it (`op=get`) or apply one delta op — the same ops the drag & drop UI speaks. |
 
-| Action | Params | Result |
-|---|---|---|
-| `compose_guide` | `goal` (optional — embedded into the prompt) | prompt into `{composer_prompt}`, version + caps into facts |
-| `compose_validate` | `plan` (optional; default `{llm_output}`) | validated tree into `{composer_tree}` / `{composer_tree_json}`; facts `composer_steps`, `composer_depth`, `composer_hitl`, `composer_side_effects`, `composer_acts` |
-| `compose_submit` | `plan` (optional), `agent` (name or id), `name`, `goal` | kernel task detail into `{composer_task}`; facts `composer_agent`, `composer_task_name`; one JSONL line in the plan journal |
+## The two halves, and the board
 
-## Permissions
+**The PROMPT half** (`compose_guide`) emits a strict output contract: ONE
+JSON action tree, kernel operators (THEN/AND/OR/XOR + IF/NOT/NOR/NAND
+guards over the eight frozen conditions), `wait_approval` before every
+`_post`/`_send`/`_grant`..., no secrets in the tree. The SKILL catalog
+(47 kebab-case skills: top-10 must-have, content, forums, monitoring,
+leadgen, reports, devops, Solana, meta) wires the prompt to real actions of
+this install. Admin skills: drop `<name>/SKILL.md` into
+`data/plugins/task-composer/skills/` — data wins over bundled.
 
-| Permission | Value | Why |
-|---|---|---|
-| tasks | true | `ctx.tasks_submit` — the composed plan becomes a REAL kernel task |
-| pride | true | agent resolution by name from the roster |
-| fs | true | the plan journal `plans.jsonl` inside the data-dir jail |
-| network | — | the composer never leaves the VPS |
-| secrets | — | a tree must never carry secrets, so the composer never touches them |
+**The CODE half** (`compose_validate`, `compose_submit`, `compose_status`)
+mirrors the kernel's own validator (depth/step caps, guard purity, action
+name grammar) and adds the house rule in code: side effects without
+`wait_approval` are refused (`require_hitl=true` — the default;
+`warn` accepts and flags; announcement channels to the owner —
+`notify_send`, `notify_admin`, `tl_send` — are never side effects).
 
-## Config
+**The GATE** (execute-on-approve, v2): when the plan has side effects and
+no in-tree `wait_approval` (`submit_gate=auto`), or always
+(`submit_gate=true`), the submission defers to a kernel approval card
+stamped `tarelgo:composer:v3`. The `tarelgo-composer-hitl` thread submits
+the stored plan the moment a human says approve — **silence before the TTL
+is a REJECT**.
+
+**The BOARD** (v3) mirrors the flow onto four lanes:
+
+```
+Draft ──(compose_validate)──> [Draft]
+Queued ─(compose_submit)───> [Queued]  (gated: approval #N · direct: task #N)
+Running ─(gate verdict: approved)──> [Running]
+Done ───(you drag it, or the Trail does)──> [Done]
+```
+
+- Drag a **card** across lanes to queue, retire or resurrect a plan.
+- Drag the **step rectangles** inside a card to reorder the plan's
+  top-level THEN sequence before the task runs — `steps.set` rewrites the
+  tree; nested branches travel with their parent item (only THEN-roots are
+  reorderable; anything else is view-only).
+- A ⚠ on a step means a side effect: it needs `wait_approval` or the gate.
+- A rejected gate drops the card back to Draft with a `rejected` badge —
+  edit, reorder, resubmit.
+
+Everything the UI can do, `compose_board` can do from a Trail:
+
+```json
+{"act": "compose_board", "params": {"op": "steps.set", "card": "c-ab12cd",
+                                    "steps": ["s3", "s1", "s2"]}}
+```
+
+Ops: `card.add` · `card.move` · `card.rename` · `card.delete` ·
+`steps.set` · `board.clear_done` · `board.reset` (plus read-only
+`get`). See `examples/trail.board.json` for the whole wiring.
+
+## The drag & drop UI — board.py
+
+```bash
+python3 board.py serve --data-dir /path/to/data/plugins/task-composer
+# → http://127.0.0.1:8747/
+```
+
+A stdlib-only sidecar (no pip install, nothing to build) that serves
+`ui/board.html` — one self-contained file, zero dependencies, no CDN — and
+a tiny JSON API over the same board document the plugin writes. The op
+contract is **imported from the plugin module**, so the two writers cannot
+drift apart.
+
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /` | The board page; static, `ETag` + `Cache-Control`, 304 aware. |
+| `GET /api/state` | The board document; `If-None-Match` → 304 (no body); `?rev=<n>&wait=<s>` long-poll (bounded at 25 s). |
+| `POST /api/op` | One delta op `{"op": ..., "rev": <n>, ...}`; a stale `rev` → `409` with the current document (optimistic-concurrency CAS). |
+| `GET /api/health` | `{"ok": true, ...}` for monitors. |
+
+Security: binds `127.0.0.1` by default; `--token` (or `TARELGO_BOARD_TOKEN`)
+requires `Authorization: Bearer <token>` / `X-Board-Token: <token>` on
+`/api/*` — the page asks for the token once and keeps it in localStorage.
+Nothing outside the data dir is ever written.
+
+## Resource profile (the point of v3)
+
+The board was designed to spend **almost nothing** on the server side,
+without starving the browser:
+
+- **Zero dependencies, zero build** — stdlib `http.server`, one small JSON
+  document (`board.json`), no database, no templates, no timers, no extra
+  threads. The plugin's own mirror rides the existing gate-poll loop.
+- **Delta ops, not document saves** — a drag costs one POST of ~100-300
+  bytes (the op), never the whole board; writes are atomic (`os.replace`)
+  so a reader never sees half a file.
+- **Disk is touched only on change** — the document is cached in memory
+  keyed by `mtime`; unchanged polls never read the file.
+- **304 replies** — the browser polls with `If-None-Match`; unchanged
+  boards answer with 0 bytes.
+- **One held long-poll per visible tab** — `GET /api/state?rev=<n>&wait=25`
+  sleeps on the server at ~zero CPU (a stat every 250 ms) and returns the
+  instant anything changes; a hidden tab falls back to one 45-second check.
+- **All rendering is client-side** — the page (28 KB, cached for a day)
+  renders, reorders and reconciles locally; nothing hits the network
+  during a drag, only one op at drop time.
+
+Idle cost per open tab: about one request per 25 s, mostly 304s. Idle cost
+with no tabs open: exactly zero.
+
+## The execute-on-approve gate in practice
+
+`compose_submit` for a plan with side effects (`_post`, `_send`, ...):
+
+- **`require_hitl=true` (default)** — a plan without `wait_approval` before
+  a side effect is refused at validate; with `warn` it is accepted and
+  flagged.
+- **`submit_gate=auto` (default)** — side effects + no in-tree HITL → the
+  plan is stored in `gates.json`, an approval card goes out
+  (`ctx.approval_request`), and the `tarelgo-composer-hitl` thread submits
+  it on approve. Silence before `gate_ttl_hours` (24 h default) = REJECT;
+  the board card goes back to Draft with the `rejected` badge.
+- **`submit_gate=true`** — every plan waits for a human verdict;
+  **`false`** — submit immediately (journaled loudly; not recommended).
+
+The gate card is stamped `tarelgo:composer:v3` — greppable across the
+panel, the journals and the chat.
+
+## Configuration
 
 | Key | Default | Meaning |
-|---|---|---|
-| `default_agent` | empty | agent NAME receiving composed tasks; empty = first ACTIVE `aia`-breed agent (then aiki, then neuro, then any active) |
-| `max_steps` | `12` | executor actions per plan (1..30) — keeps a draft inside the kernel's `AIA_TREE_MAX_ACTIONS` fuse |
-| `max_depth` | `3` | operator nesting (1..5); keep it <= the kernel's `AIA_TREE_MAX_DEPTH` or the kernel refuses the submitted tree |
-| `require_hitl` | `true` | `true` = refuse side-effect plans without `wait_approval`; `warn` = accept and flag; `off` = accept silently (not recommended) |
+| --- | --- | --- |
+| `default_agent` | *(empty)* | Agent NAME that receives composed tasks; empty = first ACTIVE agent (aia → aiki → neuro). |
+| `max_steps` | `12` | Executor-action cap per plan (1..30). |
+| `max_depth` | `3` | Composer nesting cap (1..5; must not exceed the kernel's `AIA_TREE_MAX_DEPTH`). |
+| `require_hitl` | `true` | `true`/`warn`/`off` — the HITL house rule. |
+| `submit_gate` | `auto` | `auto`/`true`/`false` — the execute-on-approve gate. |
+| `gate_ttl_hours` | `24` | How long a gated plan waits; silence = REJECT. |
+| `gate_poll_interval` | `20` | Gate-thread poll interval, seconds (min 5). |
+| `skills_enabled` | `true` | Use the bundled SKILL catalog. |
+| `skills_max` | `40` | Catalog lines fed into the prompt (10..60). |
+| `skills_body_max` | `4000` | Max chars of an injected skill body. |
+| `board_enabled` | `true` | Mirror composed plans onto the board; `false` freezes the board and refuses `compose_board`. |
+| `board_auto_draft` | `true` | `compose_validate` upserts a Draft card (dedup by title). |
 
-## What counts as a side effect
+Secrets: none. Network: none (`permissions.network: []`). The plugin is
+stdlib-only and needs no bridge; the board sidecar is stdlib-only too.
 
-Substring match on the action name: `_post`, `_comment`, `_send`,
-`_publish`, `publish`, `_grant`, `_revoke`, `_issue`, `_create`,
-`_delete`, `_wipe`, `_mint`, `_submit`, `_resolve`, `_restore`,
-`_import`. Reading, drafting, listing, searching — no gate needed.
+## Journals, events, privacy
 
-## Security posture
+- `plans.jsonl` — every submitted plan (signature, name, agent, steps,
+  depth, acts, via). Never the parameters — a composed task is auditable
+  without leaking its payload.
+- `audit.jsonl` — gate pending/executed/rejected, board card additions.
+- Event bus (`custom.tarelgo.composer.*`): `plan_validated`,
+  `plan_refused`, `gate_pending`, `gate_executed`, `gate_rejected`,
+  `task_submitted`, `task_refused`. Board drag ops deliberately stay OFF
+  the bus — UI noise does not belong in the kernel event stream.
+- The board document holds plan TREES (never secrets — the composer prompt
+  forbids them) and card metadata; nothing else is persisted.
 
-- The kernel stays the sole authority: the plugin's validation is a
-  courtesy filter, the kernel re-validates every submitted tree with
-  the real validator (unknown actions, depth fuses, disabled plugins).
-- The plan journal records WHEN, WHO, HOW MANY STEPS and the ACTION
-  NAMES — never the parameters (no secrets, no drafts on disk).
-- Stdlib only; no background threads; no open ports; ships disabled.
+## Installation
 
-## Notes for Pro sellers
+1. The plugin rides the main repo's `plugins/` folder (or copy the folder
+   into `AIA_PLUGINS_DIR`). Plugins page → **Rescan**.
+2. **Enable** task-composer (it ships disabled — `default_on: false`).
+3. Set `default_agent` (or rely on the pride-roster fallback) and tune the
+   caps if you want.
+4. For the drag & drop UI: `python3 board.py serve --data-dir
+   <the plugin data dir>` — the same directory the plugin already uses
+   (`data/plugins/task-composer`).
+5. Try the Trails in `examples/`: `compose.trail.json` (the classic loop)
+   and `trail.board.json` (driving the board from a Trail).
 
-The composer is the chat-side sales desk: "sell smtp-mailer to
-buyer@example.com" in NEURO drafts the whole flow —
-`wait_approval` -> `access_grant` -> `email_send` — as one reviewed
-plan. See `PRO_KIT_RU.md` section 7.1 in the private kit for the
-ready-made template.
+Keep `goal` in both `compose_validate` and `compose_submit` params so the
+Draft card follows the plan through Queued (cards are matched by title,
+approval id or plan fingerprint).
+
+## Files
+
+```
+task-composer/
+├── plugin.yaml        manifest (v3.0.0, 6 actions)
+├── plugin.py          the plugin: prompt, validator, gate, board store
+├── board.py           optional stdlib sidecar: the drag & drop board HTTP
+├── ui/board.html       the single-file board page (no deps, no CDN)
+├── skills/            47 bundled SKILL.md + catalog README
+├── examples/          compose.trail.json · trail.board.json
+└── tests/             59 offline tests (fake kernel ctx; the HTTP surface
+                       is tested against the REAL sidecar on an ephemeral port)
+```
+
+## Tests
+
+`python -m pytest tests/ -q` — fully offline, no network, no kernel. 59
+tests: the prompt contract, the SKILL catalog, the frozen-tree mirror
+validation, the HITL house rule, the gate (pending/executed/rejected/
+expired/missing), the journal privacy rule, the event bus, agent
+resolution, the board delta-op contract (permutations, nested refusals,
+full-board guard), the auto-mirror lifecycle (validate → Draft → Queued →
+Running → rejected-Draft), and the sidecar HTTP surface (page caching,
+ETag/304, CAS 409, token guard, long-poll wake-up).
+
+## Status
+
+- task-composer **v3.0.0** on Plugin API 2.x. Signature: `tarelgo:composer:v3`.
+- The board contract is single-sourced in `plugin.py`; `board.py` imports
+  it — the action surface and the HTTP surface are the same code path.
+- Live-kernel checks (rescan, real approvals, board sync against a running
+  pride) are the next step after enabling the plugin on a test kernel.

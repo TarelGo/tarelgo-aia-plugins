@@ -37,12 +37,15 @@ import email.header
 import html
 import imaplib
 import json
+import os
 import re
 import smtplib
 import threading
 import time
 from email.mime.text import MIMEText
 from pathlib import Path
+
+from aia import crypto as _kcrypto
 
 CTX = None
 
@@ -111,11 +114,20 @@ def _rules() -> list[dict]:
 
 # ------------------------------------------------------------------ journal
 def _journal(entry: dict) -> None:
+    """Append one processed-mail record to the journal, encrypted at rest.
+
+    Journal rows carry personal data (sender address, subject, body
+    snippet), so every line is Fernet-encrypted with the kernel master key
+    (data/master.key, 0600) and the file itself is created with 0600
+    permissions. Legacy plaintext rows written before v0.9.6 stay readable
+    in `email_tail`."""
     path = Path(CTX.data_path("inbox.jsonl"))
     line = dict(entry)
     line["snippet"] = str(line.get("snippet") or "")[:SNIPPET_CAP]
-    with open(path, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(line, ensure_ascii=False)[:JOURNAL_LINE_CAP] + "\n")
+    payload = json.dumps(line, ensure_ascii=False)[:JOURNAL_LINE_CAP]
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    with os.fdopen(fd, "a", encoding="utf-8") as fh:
+        fh.write(_kcrypto.encrypt(payload) + "\n")
 
 
 # ------------------------------------------------------------------- mime
@@ -508,8 +520,19 @@ def action_email_tail(params: dict, run_ctx: dict) -> tuple[bool, str]:
         with open(Path(CTX.data_path("inbox.jsonl")), "r",
                   encoding="utf-8") as fh:
             for ln in fh:
+                line = ln.strip()
+                if not line:
+                    continue
                 try:
-                    rows.append(json.loads(ln))
+                    rows.append(json.loads(line))  # legacy plaintext row
+                    continue
+                except ValueError:
+                    pass
+                plain = _kcrypto.decrypt(line)     # v0.9.6 encrypted row
+                if not plain:
+                    continue
+                try:
+                    rows.append(json.loads(plain))
                 except ValueError:
                     continue
     except FileNotFoundError:

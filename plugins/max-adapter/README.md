@@ -1,6 +1,6 @@
 # max-adapter — MAX messenger Bot API transport for TarelGo AIA
 
-Free community plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
+Official TarelGo Development plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
 Thin kernel, thick plugins: this adapter implements the kernel transport
 contract without touching the kernel.
 
@@ -29,7 +29,7 @@ TTL is a REJECT (kernel fail-safe).
 ## Setup (webhook — production)
 
 1. Copy the folder into `AIA_PLUGINS_DIR`, press **Rescan**, then **Enable**.
-2. Set the secrets: `MAX_BOT_TOKEN` (platform > Чат-боты → token),
+2. Set the secrets: `MAX_BOT_TOKEN` (platform > Chatbots → token),
    `MAX_WEBHOOK_SECRET` (invent 5–256 chars `A-Z a-z 0-9 -`).
 3. Config: `transport=webhook` (default), `max_hitl_chat_id`,
    `max_admin_user_ids` (empty = nobody verdicts), `ingest_url` = the full
@@ -86,19 +86,20 @@ Offline against a fake kernel context: secret check, callback payload mapping,
 allowlist, 429 backoff, `attachment.not.ready` retry, keyboard limits, marker
 persistence, subscription self-heal, native chat.read formatting.
 
-## Быстрый старт (RU)
+## Quick start
 
-1. Скопируй папку в `plugins/`, **Rescan** → **Enable**.
+1. Copy the folder into `plugins/`, **Rescan** → **Enable**.
 2. Secrets: `MAX_BOT_TOKEN`, `MAX_WEBHOOK_SECRET`.
 3. Config: `max_hitl_chat_id`, `max_admin_user_ids`, `ingest_url`.
-4. Для dev без публичного HTTPS: `transport=long_polling`.
-5. В Тропах: `{"act": "wait_approval", "params": {"prompt": "...", "via": "max"}}` —
-   карточка с кнопками придёт в MAX, payload `tarelgo:approve:<id>` вернёт
-   вердикт, Тропа резюмируется.
+4. For dev without public HTTPS: `transport=long_polling`.
+5. In Trails: `{"act": "wait_approval", "params": {"prompt": "...", "via": "max"}}` —
+   the card with buttons arrives in MAX, the `tarelgo:approve:<id>` payload returns
+   the verdict, and the Trail resumes.
 
-## Verification / верификация
+## Verification
 
-Бот создаётся в платформе dev.max.ru без верификации (токен сразу, тест в
-личном диалоге; бот в группах должен быть администратором). Публикация и
-продакшен — верифицированное юрлицо/ИП РФ (до 5 ботов на организацию;
-самозанятые и нерезиденты не верифицируются).
+A bot is created on the dev.max.ru platform without verification (the token is
+issued right away, test it in a personal dialog; the bot must be an administrator
+in groups). Publishing and production require a verified Russian legal entity or
+sole proprietor (up to 5 bots per organization; self-employed individuals and
+non-residents cannot be verified).

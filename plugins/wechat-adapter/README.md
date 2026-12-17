@@ -1,12 +1,12 @@
 # wechat-adapter — WeChat Official Account transport for TarelGo AIA
 
-Free community plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
+Official TarelGo Development plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
 Thin kernel, thick plugins: this adapter implements the kernel transport
 contract without touching the kernel.
 
 | Contract | Action node | What it does |
 | --- | --- | --- |
-| `message.send` | `wx_send` | 客服 text / msgmenu / template message |
+| `message.send` | `wx_send` | customer-service text / msgmenu / template message |
 | `hitl.request` | `wx_hitl` | creates a standalone kernel approval and announces it as a msgmenu |
 | `chat.read` | `wx_chat_read` | returns cached inbound traffic (WeChat has no history API) |
 
@@ -19,7 +19,7 @@ TTL is a REJECT (kernel fail-safe).
 
 | Permission | Value | Why |
 | --- | --- | --- |
-| network | `api.weixin.qq.com` | token + 客服 + template API (ctx.http, host-allowlisted) |
+| network | `api.weixin.qq.com` | token + customer-service + template API (ctx.http, host-allowlisted) |
 | secrets | `WX_APPID` | AppID (step 1 of the two-step auth) |
 | secrets | `WX_APPSECRET` | AppSecret -> access_token (TTL 7200 s, cached) |
 | secrets | `WX_TOKEN` | server-config token for the sha1 signature check |
@@ -43,19 +43,19 @@ TTL is a REJECT (kernel fail-safe).
      python main.py serve --host 127.0.0.1 --port 8078
    ```
 
-5. In the WeChat console (服务器配置) set the URL to
-   `https://<bridge-host>/webhook/wechat`, token = `WX_TOKEN`, plain mode
-   (明文模式). The bridge echoes the GET verification and forwards every XML
+5. In the WeChat console (server configuration) set the URL to
+   `https://<bridge-host>/webhook/wechat`, token = `WX_TOKEN`, plaintext mode.
+   The bridge echoes the GET verification and forwards every XML
    POST to the kernel ingest door.
 
-## Quotas (important — from the ТЗ)
+## Quotas (important — from the spec)
 
 - `access_token` API: 2000 calls/day (200 on test accounts) — the adapter
   caches the token and refreshes it at 90% of its 7200 s TTL;
-- 客服 messages: 500 000/day (50 000 on test accounts);
+- customer-service messages: 500,000/day (50,000 on test accounts);
 - `errcode 45009` and friends are surfaced as explicit errors and audited;
   HTTP-level 429/5xx get an exponential backoff ladder (1s, 2s, 4s, 8s);
-- 客服 messages work only inside the 48h window after the user messaged the
+- customer-service messages work only inside the 48h window after the user messaged the
   account; outside it use template messages (pre-configured in the console).
 
 ## Security
@@ -77,19 +77,19 @@ python -m pytest tests/ -q
 Offline against a fake kernel context: signature, XML parsing, msgmenu
 registry, verdict mapping, token cache, quota errcodes.
 
-## Быстрый старт (RU)
+## Quick start
 
-1. Скопируй папку в `plugins/`, **Rescan** → **Enable**.
+1. Copy the folder into `plugins/`, **Rescan** → **Enable**.
 2. Secrets: `WX_APPID`, `WX_APPSECRET`, `WX_TOKEN`.
 3. Config: `wx_hitl_openid`, `wx_admin_openids`.
-4. Запусти мост: `python main.py serve` (env `TARELGO_BRIDGE_WX_TOKEN`,
-   `TARELGO_BRIDGE_INGEST_URL` — полный ingest-URL из Plugins page).
-5. В консоли WeChat пропиши URL `https://<host>/webhook/wechat`, режим 明文.
-6. В Тропах: `{"act": "wait_approval", "params": {"prompt": "...", "via": "wechat"}}` —
-   карточка-меню придёт в WeChat, клик (EventKey) вернёт вердикт в Тропу.
+4. Start the bridge: `python main.py serve` (env `TARELGO_BRIDGE_WX_TOKEN`,
+   `TARELGO_BRIDGE_INGEST_URL` — the full ingest URL from the Plugins page).
+5. In the WeChat console set the URL to `https://<host>/webhook/wechat`, plaintext mode.
+6. In Trails: `{"act": "wait_approval", "params": {"prompt": "...", "via": "wechat"}}` —
+   the menu card arrives in WeChat, and a click (EventKey) returns the verdict to the Trail.
 
-## Тестовый контур
+## Test environment
 
-Тестовый Official Account (до 100 подписчиков): квоты 200/день на token и
-50 000/день на 客服. Для продакшена требуется верифицированное китайское
-юрлицо (Service Account).
+Test Official Account (up to 100 followers): quotas 200/day on the token API and
+50,000/day on customer-service messages. Production requires a verified Chinese
+legal entity (Service Account).

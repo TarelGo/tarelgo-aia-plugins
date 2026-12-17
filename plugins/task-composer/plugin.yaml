@@ -1,40 +1,72 @@
 name: task-composer
-version: 1.0.0
-api: ">=1.3"
+version: 3.0.0
+api: ">=2.0"
 description: >
-  The PROMPT-PLUGIN: complex tasks from a fuzzy goal, in two halves.
-  The prompt half — compose_guide emits the versioned house prompt
-  (the composer contract: tree schema, ops semantics, HITL-before-side-
-  effects, draft-first, no inline secrets); the LLM drafts the plan as
-  ONE JSON tree. The code half — compose_validate parses that draft
-  (fences and prose tolerated) and checks it against the frozen tree
-  contract (ops, guards vs executors, the eight kernel conditions,
-  depth cap, step cap, wait_approval required before side effects);
-  compose_submit resolves the target agent from the pride roster and
-  hands the tree to ctx.tasks_submit — the kernel keeps every guard
-  (full validator, daily caps, kill switch, HITL pauses). A plan
-  journal (JSONL, fs jail) records who composed what; parameters are
-  never journaled. Stdlib only. Ships disabled — see README.md.
+  The PROMPT-PLUGIN v3 — "turn a task in words into a Trail", rewritten for
+  Plugin API 2.x. Fuzzy goal -> skill-aware composer prompt (compose_guide,
+  with the bundled kebab-case SKILL.md catalog) -> ONE JSON action tree ->
+  compose_validate against the frozen kernel tree contract (ops, guards,
+  conditions, depth/step caps, wait_approval REQUIRED before side effects)
+  -> compose_submit with the execute-on-approve gate (a plan with side
+  effects defers to a kernel approval and the tarelgo-composer-hitl thread
+  submits it the moment a human says approve — silence is a REJECT) ->
+  compose_status polls the submitted task runs. v3 adds the PLANNING BOARD:
+  validated/gated/submitted plans are mirrored as draggable cards (Draft ->
+  Queued -> Running -> Done) and every plan's step sequence renders as
+  rectangles a human can reorder BEFORE the task runs — via the compose_board
+  action or the zero-dependency drag & drop UI (board.py sidecar, one small
+  JSON document, delta ops only). Every hop lands on the event bus as
+  custom.tarelgo.composer.*. LLM proposes; plugin disposes. Stdlib only,
+  ships disabled — see README.md inside for setup.
 entry: plugin.py
+priority: 400
+on_failure: fail-closed
+default_on: false
+provides_ui_config: false
 permissions:
   network: []
   secrets: []
   fs: true
-  approvals: false
+  approvals: true
   tasks: true
   pride: true
   config:
-    - {key: default_agent, title: "Default target agent (name)", default: "", tip: "Agent NAME that receives composed tasks when the call passes no agent. Empty = the first ACTIVE aia-breed agent in the pride roster."}
+    - {key: default_agent, title: "Default target agent (name)", default: "", tip: "Agent NAME that receives composed tasks when the call passes no agent. Empty = the first ACTIVE agent in the pride roster (aia breed first, then aiki, then neuro)."}
     - {key: max_steps, title: "Step cap per plan", default: "12", tip: "Maximum executor actions in one composed tree (1..30). Keeps an ambitious draft inside the kernel's AIA_TREE_MAX_ACTIONS fuse and inside the time budget."}
     - {key: max_depth, title: "Operator nesting cap", default: "3", tip: "Composer's own nesting cap (1..5). Must not exceed the kernel's AIA_TREE_MAX_DEPTH (default 3, hard cap 5) — the kernel would refuse the submitted tree otherwise."}
     - {key: require_hitl, title: "HITL before side effects", default: "true", tip: "true = refuse a plan whose side-effect actions (_post, _send, _grant...) have no wait_approval node; warn = accept and flag; off = accept silently (not recommended)."}
+    - {key: submit_gate, title: "Execute-on-approve submit gate", default: "auto", tip: "auto = compose_submit defers to a kernel approval when the plan has side effects and no in-tree wait_approval; true = ALWAYS defer (every plan waits for a human verdict); false = submit immediately (journaled loudly — not recommended)."}
+    - {key: gate_ttl_hours, title: "TTL hours for gate approvals", default: "24", tip: "How long a gated plan waits for the human verdict. Silence before the TTL is a REJECT (kernel fail-safe): the stored plan is dropped with a gate.rejected journal line."}
+    - {key: gate_poll_interval, title: "Gate poll interval, seconds", default: "20", tip: "How often the tarelgo-composer-hitl background thread checks approval verdicts for gated plans. Minimum 5 s."}
+    - {key: skills_enabled, title: "Use the bundled SKILL catalog", default: "true", tip: "false = compose_guide/compose_skills work blind, without the bundled kebab-case SKILL.md catalog (the v1 behavior)."}
+    - {key: skills_max, title: "Skills listed in the composer prompt", default: "40", tip: "Cap on catalog lines fed into the prompt (10..60). Every line costs prompt tokens; the catalog itself can be listed any time via compose_skills."}
+    - {key: skills_body_max, title: "Max chars of a skill body injected as a plan template", default: "4000", tip: "compose_guide with params.skill injects the SKILL.md body as the PLAN TEMPLATE for the LLM; larger bodies are clipped with a [TRUNCATED] marker."}
+    - {key: board_enabled, title: "Planning board mirror", default: "true", tip: "true = validated/gated/submitted plans are mirrored onto the planning board (board.json) as draggable cards; false = the board stays frozen and compose_board refuses."}
+    - {key: board_auto_draft, title: "Draft cards from validated plans", default: "true", tip: "true = every compose_validate success upserts a Draft card (dedup by title); the card follows the plan through Queued/Running when compose_submit fires."}
+events:
+  - custom.tarelgo.composer.plan_validated
+  - custom.tarelgo.composer.plan_refused
+  - custom.tarelgo.composer.gate_pending
+  - custom.tarelgo.composer.gate_executed
+  - custom.tarelgo.composer.gate_rejected
+  - custom.tarelgo.composer.task_submitted
+  - custom.tarelgo.composer.task_refused
 actions:
   - name: compose_guide
-    description: Emit the versioned composer prompt into composer_prompt — feed it to generate_text together with the goal.
+    description: Emit the versioned composer prompt (with the SKILL catalog, or one skill body as the plan template when params.skill is set) -> composer_prompt — feed it to generate_text together with the goal.
     function: action_compose_guide
+  - name: compose_skills
+    description: List the SKILL catalog (bundled + admin-added, filters by params.filter / params.category) into composer_skills — names + one-line descriptions for the LLM.
+    function: action_compose_skills
   - name: compose_validate
-    description: Parse the drafted plan (params.plan, or the run's llm_output, fences tolerated) and validate it against the frozen tree contract into composer_tree.
+    description: Parse the drafted plan (params.plan, or the run's llm_output, fences tolerated) and validate it against the frozen tree contract into composer_tree; with board_auto_draft=true a Draft card lands on the planning board.
     function: action_compose_validate
   - name: compose_submit
-    description: Resolve the target agent from the pride roster and submit the validated plan as a REAL kernel task (ctx.tasks_submit); journal the plan.
+    description: Resolve the target agent from the pride roster and submit the validated plan as a REAL kernel task (ctx.tasks_submit) — through the execute-on-approve gate when the plan has side effects; journal the plan; move the board card to Queued.
     function: action_compose_submit
+  - name: compose_status
+    description: Poll the runs of a composed task (params.task = kernel task id) via ctx.tasks_status — what happened after the submit.
+    function: action_compose_status
+  - name: compose_board
+    description: The planning board — read it (params.op=get) or apply one delta op (card.add/card.move/card.rename/card.delete/steps.set/board.clear_done/board.reset); the same ops power the drag & drop UI served by board.py.
+    function: action_compose_board

@@ -1,9 +1,9 @@
-"""TarelGo AIA — wechat-adapter (free community plugin).
+"""TarelGo AIA — wechat-adapter (official TarelGo Development plugin).
 
 TarelGo AIA adapter for the WeChat Official / Service Account API. Implements
 the kernel transport contract:
 
-    message.send  ->  wx_send        (客服 text / msgmenu / template message)
+    message.send  ->  wx_send        (customer-service text / msgmenu / template message)
     hitl.request  ->  wx_hitl        (standalone approval, announced as msgmenu)
     chat.read     ->  wx_chat_read   (cached inbound traffic; no history API in WeChat)
 
@@ -14,8 +14,8 @@ kernel journal as ``tarelgo:wechat:<openid>``.
 
 Auth: two-step — WX_APPID + WX_APPSECRET -> access_token (TTL 7200 s, cached,
 refreshed at 90% lifetime), passed as a query parameter on every call.
-Quotas: access_token API 2000/day (200 on test accounts), 客服 messages
-500 000/day (50 000 on test accounts) — errcode 45009 is surfaced explicitly
+Quotas: access_token API 2000/day (200 on test accounts), customer-service messages
+500,000/day (50,000 on test accounts) — errcode 45009 is surfaced explicitly
 and the HTTP layer backs off exponentially on 429/5xx.
 
 Fail-closed: signature = sha1(sorted(token, timestamp, nonce)) verified when
@@ -41,11 +41,11 @@ API_BASE_DEFAULT = "https://api.weixin.qq.com"
 
 TOKEN_TTL_S = 7200                      # access_token TTL (refresh at 90%)
 TOKEN_REFRESH_MARGIN = 0.9
-QUOTA_ERRCODES = {45009, 45011, 45002}  # ТЗ: errcode 45009 и родственные квоты
+QUOTA_ERRCODES = {45009, 45011, 45002}  # spec: errcode 45009 and related quotas
 TOKEN_ERRCODES = {40001, 42001}         # invalid/expired access_token -> refresh once
 
 VERDICT_RE = re.compile(r"^tarelgo:(approve|reject|custom):(.+)$", re.IGNORECASE)
-COMMAND_RE = re.compile(r"^(approve|reject|одобрить|отклонить)\s+(\d+)$", re.IGNORECASE)
+COMMAND_RE = re.compile(r"^(approve|reject)\s+(\d+)$", re.IGNORECASE)
 
 BACKOFF_S = (1.0, 2.0, 4.0, 8.0)        # exponential ladder for 429/5xx
 
@@ -201,10 +201,17 @@ def _clip_obj(data, limit: int) -> dict:
 # Security (pure — unit-testable)
 # ---------------------------------------------------------------------------
 def check_signature(token: str, timestamp: str, nonce: str, signature: str) -> bool:
-    """WeChat server signature: sha1 over the sorted token/timestamp/nonce triple."""
+    """WeChat server signature: sha1 over the sorted token/timestamp/nonce triple.
+
+    SHA1 is fixed by the WeChat MP server-verification wire protocol (the
+    official servers send exactly this digest) and cannot be upgraded to a
+    stronger hash. usedforsecurity=False marks it as a protocol-mandated
+    wire digest, not a password/KDF choice; the result is compared in
+    constant time against the signature WeChat itself supplied."""
     if not (token and timestamp and nonce and signature):
         return False
-    digest = hashlib.sha1("".join(sorted([token, timestamp, nonce])).encode()).hexdigest()
+    raw = "".join(sorted([token, timestamp, nonce])).encode()
+    digest = hashlib.sha1(raw, usedforsecurity=False).hexdigest()
     return hmac.compare_digest(digest, str(signature).strip())
 
 
@@ -226,12 +233,12 @@ def parse_verdict_payload(payload: str):
 
 
 def parse_command_text(text: str):
-    """"approve 12" / "reject 13" / "одобрить 12" -> verdict tuple."""
+    """"approve 12" / "reject 13" -> verdict tuple."""
     match = COMMAND_RE.match((text or "").strip())
     if not match:
         return None
     word = match.group(1).lower()
-    kind = "approve" if word in ("approve", "одобрить") else "reject"
+    kind = "approve" if word == "approve" else "reject"
     return kind, match.group(2)
 
 
@@ -270,7 +277,7 @@ def build_text_payload(touser: str, text: str) -> tuple:
 
 
 def build_msgmenu_payload(touser: str, head: str, items, tail: str = "") -> tuple:
-    """客服 msgmenu: items = [{'id': int>0, 'content': str}] — clicks arrive as
+    """Customer-service msgmenu: items = [{'id': int>0, 'content': str}] — clicks arrive as
     an event with EventKey == str(id)."""
     lst = []
     for item in items or []:
@@ -304,7 +311,7 @@ def build_template_payload(touser: str, tpl) -> tuple:
 
 
 def hitl_head(ap: dict) -> str:
-    return (f"{BRAND} AIA · требуется решение\n"
+    return (f"{BRAND} AIA · decision required\n"
             f"#{ap.get('id')} | {ap.get('agent_name') or '?'} | run #{ap.get('run_id') or '-'}\n"
             f"{(ap.get('prompt') or '')[:600]}\n"
             f"expires: {ap.get('expires_at') or '-'}")
@@ -344,7 +351,7 @@ class MenuRegistry:
     def register(self, approval_id) -> list:
         """Allocate Approve/Reject menu ids for one approval; returns msgmenu items."""
         items = []
-        for kind, label in (("approve", "✅ Одобрить"), ("reject", "❌ Отклонить")):
+        for kind, label in (("approve", "✅ Approve"), ("reject", "❌ Reject")):
             iid = self.next_id
             self.next_id += 1
             self.map[iid] = {"approval_id": int(approval_id), "kind": kind, "ts": time.time()}
@@ -370,8 +377,8 @@ REGISTRY = MenuRegistry(TARELGO)
 # Sending (custom service messages / templates)
 # ---------------------------------------------------------------------------
 def wx_post(path: str, payload: dict):
-    """POST one 客服/template call with token handling: 40001/42001 -> one forced
-    refresh + retry; quota errcodes (45009 и др.) surface as explicit errors."""
+    """POST one customer-service/template call with token handling: 40001/42001 -> one forced
+    refresh + retry; quota errcodes (45009 and friends) surface as explicit errors."""
     token, err = get_access_token()
     if err:
         return None, err
@@ -402,7 +409,7 @@ def _post_once(path: str, token: str, payload: dict) -> dict:
 
 
 def send_payload(payload: dict, action: str = "message.send"):
-    """Send via the 客服/template API. Returns (api_result, error)."""
+    """Send via the customer-service/template API. Returns (api_result, error)."""
     if not isinstance(payload, dict) or not payload.get("touser"):
         return None, "payload needs touser"
     started = time.monotonic()
@@ -577,7 +584,7 @@ def on_error(ctx, info) -> None:
 def action_send(params, run_ctx):
     """Action node: wx_send — the message.send contract.
     Passive replies (<=5s) are not possible out-of-band; everything goes through
-    the 客服 API (48h window) or template messages (pre-configured in console)."""
+    the customer-service API (48h window) or template messages (pre-configured in console)."""
     try:
         p = dict(params or {})
         touser = _clip(str(p.get("to") or TARELGO.cfg("wx_hitl_openid")), 64)
@@ -655,7 +662,7 @@ def action_chat_read(params, run_ctx):
 #   TARELGO_BRIDGE_WX_TOKEN=... TARELGO_BRIDGE_INGEST_URL=... \
 #       python main.py serve --host 127.0.0.1 --port 8078
 #
-# Point the WeChat console 服务器配置 URL at http://<host>:8078/webhook/wechat.
+# Point the WeChat console server-configuration URL at http://<host>:8078/webhook/wechat.
 # ---------------------------------------------------------------------------
 def verify_echostr(query: dict, token: str):
     """Pure helper: WeChat GET verification -> (ok, echostr | error)."""
