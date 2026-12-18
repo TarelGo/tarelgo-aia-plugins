@@ -31,5 +31,5 @@ A reply draft is never sent without wait_approval. Spam goes quietly into the re
 - generate_text + notify_send + wait_approval
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

@@ -31,5 +31,5 @@ The application and any solution go only through wait_approval; the list of cand
 - generate_text + notify_send + wait_approval
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

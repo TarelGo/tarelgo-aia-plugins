@@ -20,8 +20,8 @@ TTL is a REJECT (kernel fail-safe).
 | Permission | Value | Why |
 | --- | --- | --- |
 | network | `platform-api2.max.ru` | Bot API sends/subscriptions/updates (ctx.http, host-allowlisted) |
-| secrets | `MAX_BOT_TOKEN` | bot access_token (header `Authorization`, query params are dead) |
-| secrets | `MAX_WEBHOOK_SECRET` | 5–256 chars, checked against `X-Max-Bot-Api-Secret` (fail-closed) |
+| secrets | `max_bot_token` | bot access_token (header `Authorization`, query params are dead) |
+| secrets | `max_webhook_secret` | 5–256 chars, checked against `X-Max-Bot-Api-Secret` (fail-closed) |
 | fs | true | audit JSONL + inbound cache + long-polling `marker` |
 | approvals | true | `approvals_pending()` polling + `approval_resolve()` |
 | ingest | true | receives MAX webhook deliveries on `/ingest/max-adapter` |
@@ -29,8 +29,8 @@ TTL is a REJECT (kernel fail-safe).
 ## Setup (webhook — production)
 
 1. Copy the folder into `AIA_PLUGINS_DIR`, press **Rescan**, then **Enable**.
-2. Set the secrets: `MAX_BOT_TOKEN` (platform > Chatbots → token),
-   `MAX_WEBHOOK_SECRET` (invent 5–256 chars `A-Z a-z 0-9 -`).
+2. Set the secrets: `max_bot_token` (platform > Chatbots → token),
+   `max_webhook_secret` (invent 5–256 chars `A-Z a-z 0-9 -`).
 3. Config: `transport=webhook` (default), `max_hitl_chat_id`,
    `max_admin_user_ids` (empty = nobody verdicts), `ingest_url` = the full
    kernel ingest URL with the key (`https://<host>/ingest/max-adapter?key=...`).
@@ -89,7 +89,7 @@ persistence, subscription self-heal, native chat.read formatting.
 ## Quick start
 
 1. Copy the folder into `plugins/`, **Rescan** → **Enable**.
-2. Secrets: `MAX_BOT_TOKEN`, `MAX_WEBHOOK_SECRET`.
+2. Secrets: `max_bot_token`, `max_webhook_secret`.
 3. Config: `max_hitl_chat_id`, `max_admin_user_ids`, `ingest_url`.
 4. For dev without public HTTPS: `transport=long_polling`.
 5. In Trails: `{"act": "wait_approval", "params": {"prompt": "...", "via": "max"}}` —

@@ -30,5 +30,5 @@ Both the question and the review publication go through wait_approval; the revie
 - generate_text + wait_approval + notify_send
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

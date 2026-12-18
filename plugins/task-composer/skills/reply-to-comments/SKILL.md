@@ -30,5 +30,5 @@ wait_approval as a batch: the human flips through the drafts on one screen, not 
 - x_comment (x-commenter) / reddit_comment (reddit-commenter) / tg_comment (telegram-comments) / discord_comment (discord-comments)
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

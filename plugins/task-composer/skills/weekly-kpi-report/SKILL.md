@@ -29,5 +29,5 @@ Publishing the report goes through wait_approval; into DMs — straight away.
 - generate_text + wait_approval + notify_send / discourse_post_topic
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

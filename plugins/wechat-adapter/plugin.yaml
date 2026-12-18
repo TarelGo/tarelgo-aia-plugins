@@ -17,9 +17,9 @@ permissions:
   network:
     - api.weixin.qq.com
   secrets:
-    - WX_APPID
-    - WX_APPSECRET
-    - WX_TOKEN
+    - wx_appid
+    - wx_appsecret
+    - wx_token
   fs: true
   approvals: true
   ingest: true

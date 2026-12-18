@@ -33,7 +33,7 @@ def test_meta_signature_check(wa):
 
 def test_ingest_signature_fail_closed(wa, ctx):
     wa.TARELGO.bind(ctx)
-    ctx._secrets["WABA_APP_SECRET"] = "s"
+    ctx._secrets["waba_app_secret"] = "s"
     raw = json.dumps({"entry": []})
     with pytest.raises(PermissionError):
         wa.on_ingest(ctx, {"raw_text": raw,
@@ -90,7 +90,7 @@ def test_template_payload_required_fields(wa):
 # ---------------------------------------------------------------------------
 def test_send_action_calls_cloud_api(wa, ctx):
     wa.TARELGO.bind(ctx)
-    ctx._secrets["WABA_ACCESS_TOKEN"] = "tok"
+    ctx._secrets["waba_access_token"] = "tok"
     ctx._cfg["waba_number_id"] = "12345"
     ctx._cfg["waba_api_version"] = "v21.0"
     ok, detail = wa.action_send({"to": "+79001234567", "text": "hi"}, {})
@@ -111,7 +111,7 @@ def test_send_action_calls_cloud_api(wa, ctx):
 def test_send_without_secret_fails_clean(wa, ctx):
     wa.TARELGO.bind(ctx)
     ok, detail = wa.action_send({"to": "79001234567", "text": "hi"}, {})
-    assert not ok and "WABA_ACCESS_TOKEN" in detail
+    assert not ok and "waba_access_token" in detail
     assert ctx.http_calls == []
 
 
@@ -119,7 +119,7 @@ def test_429_5xx_exponential_backoff(wa, ctx, monkeypatch):
     sleeps = []
     monkeypatch.setattr(wa.time, "sleep", lambda s: sleeps.append(s))
     wa.TARELGO.bind(ctx)
-    ctx._secrets["WABA_ACCESS_TOKEN"] = "tok"
+    ctx._secrets["waba_access_token"] = "tok"
     ctx._cfg["waba_number_id"] = "1"
     ctx.http_responses = [
         {"ok": False, "status": 429, "text": "{}"},
@@ -181,7 +181,7 @@ def test_custom_verdict_emits_event_only(wa, ctx):
 def test_hitl_action_creates_and_announces(wa, ctx, monkeypatch):
     monkeypatch.setattr(wa.time, "sleep", lambda s: None)
     wa.TARELGO.bind(ctx)
-    ctx._secrets["WABA_ACCESS_TOKEN"] = "tok"
+    ctx._secrets["waba_access_token"] = "tok"
     ctx._cfg["waba_number_id"] = "1"
     ctx._cfg["waba_hitl_chat_id"] = "79001234567"
     ok, detail = wa.action_hitl({"prompt": "Deploy to prod?"}, {})
@@ -195,7 +195,7 @@ def test_hitl_action_creates_and_announces(wa, ctx, monkeypatch):
 def test_transport_announces_and_prunes(wa, ctx, monkeypatch):
     monkeypatch.setattr(wa.time, "sleep", lambda s: None)
     wa.TARELGO.bind(ctx)
-    ctx._secrets["WABA_ACCESS_TOKEN"] = "tok"
+    ctx._secrets["waba_access_token"] = "tok"
     ctx._cfg["waba_number_id"] = "1"
     ctx._cfg["waba_hitl_chat_id"] = "79001234567"
     ctx.pending_approvals = [{"id": 7, "prompt": "P?", "agent_name": "aiki-1",

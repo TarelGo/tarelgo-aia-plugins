@@ -27,10 +27,7 @@ XML_CLICK = """<xml>
 
 
 def _sig(token, ts, nonce):
-    # Same protocol-mandated digest the adapter must reproduce (see
-    # check_signature in main.py for the SHA1 rationale).
-    raw = "".join(sorted([token, ts, nonce])).encode()
-    return hashlib.sha1(raw, usedforsecurity=False).hexdigest()
+    return hashlib.sha1("".join(sorted([token, ts, nonce])).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -63,8 +60,8 @@ def test_xml_parse(wx):
 # ---------------------------------------------------------------------------
 def test_token_cache(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_APPID"] = "wxid"
-    ctx._secrets["WX_APPSECRET"] = "sec"
+    ctx._secrets["wx_appid"] = "wxid"
+    ctx._secrets["wx_appsecret"] = "sec"
     ctx.http_responses = [{"ok": True, "status": 200,
                            "text": json.dumps({"access_token": "T1", "expires_in": 7200})}]
     tok, err = wx.get_access_token()
@@ -83,8 +80,8 @@ def test_token_cache(wx, ctx):
 # ---------------------------------------------------------------------------
 def test_send_text_action(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_APPID"] = "wxid"
-    ctx._secrets["WX_APPSECRET"] = "sec"
+    ctx._secrets["wx_appid"] = "wxid"
+    ctx._secrets["wx_appsecret"] = "sec"
     ctx._cfg["wx_hitl_openid"] = "oU1"
     ok, detail = wa_or_wx_send(wx, {"to": "oU2", "text": "hello"})
     assert ok
@@ -121,8 +118,8 @@ def test_template_requires_template_id(wx):
 # ---------------------------------------------------------------------------
 def test_token_errorcode_triggers_refresh_retry(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_APPID"] = "wxid"
-    ctx._secrets["WX_APPSECRET"] = "sec"
+    ctx._secrets["wx_appid"] = "wxid"
+    ctx._secrets["wx_appsecret"] = "sec"
     ctx.http_responses = [
         {"ok": True, "status": 200, "text": json.dumps({"access_token": "OLD", "expires_in": 7200})},
         # first custom/send with OLD token -> 40001
@@ -139,8 +136,8 @@ def test_token_errorcode_triggers_refresh_retry(wx, ctx):
 
 def test_quota_errcode_45009_surfaces(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_APPID"] = "wxid"
-    ctx._secrets["WX_APPSECRET"] = "sec"
+    ctx._secrets["wx_appid"] = "wxid"
+    ctx._secrets["wx_appsecret"] = "sec"
     ctx.http_responses = [
         {"ok": True, "status": 200, "text": json.dumps({"access_token": "T", "expires_in": 7200})},
         {"ok": True, "status": 200, "text": json.dumps({"errcode": 45009, "errmsg": "api freq out of limit"})},
@@ -193,7 +190,7 @@ def test_non_allowlisted_refused(wx, ctx):
 
 def test_ingest_signature_fail_closed(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_TOKEN"] = "tok"
+    ctx._secrets["wx_token"] = "tok"
     with pytest.raises(PermissionError):
         wx.on_ingest(ctx, {"query": {"timestamp": "1", "nonce": "n", "signature": "bad"},
                            "raw_text": XML_MSG, "json": None})
@@ -202,7 +199,7 @@ def test_ingest_signature_fail_closed(wx, ctx):
 
 def test_ingest_ok_stores_cache(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_TOKEN"] = "tok"
+    ctx._secrets["wx_token"] = "tok"
     sig = _sig("tok", "1", "n")
     wx.on_ingest(ctx, {"query": {"timestamp": "1", "nonce": "n", "signature": sig},
                        "raw_text": XML_MSG, "json": None})
@@ -214,8 +211,8 @@ def test_ingest_ok_stores_cache(wx, ctx):
 # ---------------------------------------------------------------------------
 def test_hitl_action_creates_and_announces(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_APPID"] = "wxid"
-    ctx._secrets["WX_APPSECRET"] = "sec"
+    ctx._secrets["wx_appid"] = "wxid"
+    ctx._secrets["wx_appsecret"] = "sec"
     ctx._cfg["wx_hitl_openid"] = "oADMIN123"
     wx.REGISTRY.map.clear()
     wx.REGISTRY.next_id = 1
@@ -228,8 +225,8 @@ def test_hitl_action_creates_and_announces(wx, ctx):
 
 def test_transport_announces_and_prunes(wx, ctx):
     wx.TARELGO.bind(ctx)
-    ctx._secrets["WX_APPID"] = "wxid"
-    ctx._secrets["WX_APPSECRET"] = "sec"
+    ctx._secrets["wx_appid"] = "wxid"
+    ctx._secrets["wx_appsecret"] = "sec"
     ctx._cfg["wx_hitl_openid"] = "oADMIN123"
     wx.REGISTRY.map.clear()
     wx.REGISTRY.next_id = 1

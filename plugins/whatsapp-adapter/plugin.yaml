@@ -17,9 +17,9 @@ permissions:
   network:
     - graph.facebook.com
   secrets:
-    - WABA_ACCESS_TOKEN
-    - WABA_APP_SECRET
-    - WABA_VERIFY_TOKEN
+    - waba_access_token
+    - waba_app_secret
+    - waba_verify_token
   fs: true
   approvals: true
   ingest: true

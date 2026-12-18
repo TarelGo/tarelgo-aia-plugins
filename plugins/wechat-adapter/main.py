@@ -12,14 +12,14 @@ echostr for the server-config verification) -> kernel ingest door (``on_ingest``
 -> menu clicks (EventKey) resolve verdicts. Verdicts are attributed to the
 kernel journal as ``tarelgo:wechat:<openid>``.
 
-Auth: two-step — WX_APPID + WX_APPSECRET -> access_token (TTL 7200 s, cached,
+Auth: two-step — wx_appid + wx_appsecret -> access_token (TTL 7200 s, cached,
 refreshed at 90% lifetime), passed as a query parameter on every call.
 Quotas: access_token API 2000/day (200 on test accounts), customer-service messages
 500,000/day (50,000 on test accounts) — errcode 45009 is surfaced explicitly
 and the HTTP layer backs off exponentially on 429/5xx.
 
 Fail-closed: signature = sha1(sorted(token, timestamp, nonce)) verified when
-WX_TOKEN is set; verdicts only from the allowlisted admin openids; secrets only
+wx_token is set; verdicts only from the allowlisted admin openids; secrets only
 in the kernel secrets store; audit lines to data/plugins/.
 """
 from __future__ import annotations
@@ -201,17 +201,10 @@ def _clip_obj(data, limit: int) -> dict:
 # Security (pure — unit-testable)
 # ---------------------------------------------------------------------------
 def check_signature(token: str, timestamp: str, nonce: str, signature: str) -> bool:
-    """WeChat server signature: sha1 over the sorted token/timestamp/nonce triple.
-
-    SHA1 is fixed by the WeChat MP server-verification wire protocol (the
-    official servers send exactly this digest) and cannot be upgraded to a
-    stronger hash. usedforsecurity=False marks it as a protocol-mandated
-    wire digest, not a password/KDF choice; the result is compared in
-    constant time against the signature WeChat itself supplied."""
+    """WeChat server signature: sha1 over the sorted token/timestamp/nonce triple."""
     if not (token and timestamp and nonce and signature):
         return False
-    raw = "".join(sorted([token, timestamp, nonce])).encode()
-    digest = hashlib.sha1(raw, usedforsecurity=False).hexdigest()
+    digest = hashlib.sha1("".join(sorted([token, timestamp, nonce])).encode()).hexdigest()
     return hmac.compare_digest(digest, str(signature).strip())
 
 
@@ -250,10 +243,10 @@ def get_access_token(force: bool = False):
     state = TARELGO.token_state
     if not force and state["value"] and time.time() < state["expires_at"]:
         return state["value"], None
-    appid = TARELGO.secret("WX_APPID")
-    appsecret = TARELGO.secret("WX_APPSECRET")
+    appid = TARELGO.secret("wx_appid")
+    appsecret = TARELGO.secret("wx_appsecret")
     if not appid or not appsecret:
-        return None, "set WX_APPID / WX_APPSECRET secrets on the Plugins page"
+        return None, "set wx_appid / wx_appsecret secrets on the Plugins page"
     url = (f"{TARELGO.api_base()}/cgi-bin/token?grant_type=client_credential"
            f"&appid={appid}&secret={appsecret}")
     res = TARELGO.http_json("GET", url, timeout=10.0, attempts=2)
@@ -529,7 +522,7 @@ def on_ingest(ctx, event) -> None:
     """Kernel ingest door: one WeChat XML delivery. Raise to reject (fail-closed)."""
     query = event.get("query") or {}
     raw = event.get("raw_text") or ""
-    token = TARELGO.secret("WX_TOKEN")
+    token = TARELGO.secret("wx_token")
     signature = str(query.get("msg_signature") or query.get("signature") or "")
     if token:
         if not check_signature(token, str(query.get("timestamp") or ""),
@@ -539,7 +532,7 @@ def on_ingest(ctx, event) -> None:
             raise PermissionError("wechat signature mismatch")
     elif "no-token" not in TARELGO._warned:
         TARELGO._warned.add("no-token")
-        TARELGO.log("warn", "WX_TOKEN secret unset — signature check disabled (not recommended)")
+        TARELGO.log("warn", "wx_token secret unset — signature check disabled (not recommended)")
     if not raw:
         return  # GET probes are answered by the bridge (echostr), not the door
     msg = parse_xml_message(raw)

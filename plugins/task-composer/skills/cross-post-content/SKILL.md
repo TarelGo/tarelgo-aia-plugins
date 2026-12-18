@@ -31,5 +31,5 @@ One wait_approval per batch; each platform has its own limit in the publisher co
 - generate_text + wait_approval
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

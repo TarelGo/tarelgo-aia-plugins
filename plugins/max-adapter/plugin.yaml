@@ -18,8 +18,8 @@ permissions:
   network:
     - platform-api2.max.ru
   secrets:
-    - MAX_BOT_TOKEN
-    - MAX_WEBHOOK_SECRET
+    - max_bot_token
+    - max_webhook_secret
   fs: true
   approvals: true
   ingest: true

@@ -30,5 +30,5 @@ The report is reading: no HITL. Its recommendations are executed by separate Tra
 - generate_text + notify_send; email-link announce_to — the mail copy
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

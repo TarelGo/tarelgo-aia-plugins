@@ -29,5 +29,5 @@ Watching needs no HITL; rerun/cancel goes only through wait_approval.
 - generate_text + notify_admin + notify_send + wait_approval (for rerun/cancel)
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

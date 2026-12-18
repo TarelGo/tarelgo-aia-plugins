@@ -31,5 +31,5 @@ EVERY message in the chain goes through wait_approval. A reply from the lead sto
 - generate_text + wait_approval + notify_send
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

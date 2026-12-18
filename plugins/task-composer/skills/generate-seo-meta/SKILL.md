@@ -28,5 +28,5 @@ Not needed: this is preparation, not publishing. The data lands in the human's c
 - the fields substitute into tg_post / x_post / post / http_call
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

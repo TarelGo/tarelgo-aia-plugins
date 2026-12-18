@@ -29,5 +29,5 @@ Reading needs no HITL. The reaction (your prices, your posts) runs as separate T
 - generate_text + notify_send; XOR — one competitor per run, so the quota is not burned
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

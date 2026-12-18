@@ -304,9 +304,9 @@ def parse_command_text(text: str):
 def send_body(chat_id: int, body: dict, action: str = "message.send"):
     """POST one NewMessageBody. Handles the async attachment pipeline:
     attachment.not.ready -> one extra retry after a pause."""
-    token = TARELGO.secret("MAX_BOT_TOKEN")
+    token = TARELGO.secret("max_bot_token")
     if not token:
-        return None, "no token — set the MAX_BOT_TOKEN secret on the Plugins page"
+        return None, "no token — set the max_bot_token secret on the Plugins page"
     headers = {"Authorization": token, "Content-Type": "application/json"}
     url = f"{TARELGO.api_base()}/messages?chat_id={int(chat_id)}"
     started = time.monotonic()
@@ -386,17 +386,17 @@ def ensure_subscription() -> None:
             TARELGO.log("warn", "transport=webhook — set the ingest_url config "
                                 "(full kernel ingest URL with the key from the Plugins page)")
         return
-    headers = {"Authorization": TARELGO.secret("MAX_BOT_TOKEN"),
+    headers = {"Authorization": TARELGO.secret("max_bot_token"),
                "Content-Type": "application/json"}
     if not headers["Authorization"]:
-        TARELGO.log("error", "no MAX_BOT_TOKEN — cannot manage subscriptions")
+        TARELGO.log("error", "no max_bot_token — cannot manage subscriptions")
         return
     res = TARELGO.http_json("GET", f"{TARELGO.api_base()}/subscriptions",
                             headers=headers, timeout=10.0, attempts=2)
     if url in (res.get("text") or ""):
         return  # our subscription is alive
     sub = {"url": url, "update_types": UPDATE_TYPES}
-    secret = TARELGO.secret("MAX_WEBHOOK_SECRET")
+    secret = TARELGO.secret("max_webhook_secret")
     if secret:
         sub["secret"] = secret
     started = time.monotonic()
@@ -437,11 +437,11 @@ def _save_marker(value) -> None:
 def poll_once() -> None:
     """One GET /updates cycle. MAX limit: the ctx.http body cap is ~20 KB, so the
     default poll limit is deliberately small (5 updates)."""
-    token = TARELGO.secret("MAX_BOT_TOKEN")
+    token = TARELGO.secret("max_bot_token")
     if not token:
         if "no-token" not in TARELGO._warned:
             TARELGO._warned.add("no-token")
-            TARELGO.log("error", "no MAX_BOT_TOKEN — long polling idle")
+            TARELGO.log("error", "no max_bot_token — long polling idle")
         return
     limit = max(1, min(int(TARELGO.cfg("poll_limit", "5") or 5), 50))
     url = f"{TARELGO.api_base()}/updates?timeout=20&limit={limit}&types={','.join(UPDATE_TYPES)}"
@@ -450,7 +450,7 @@ def poll_once() -> None:
         url += f"&marker={marker}"
     res = TARELGO.http_json("GET", url, headers={"Authorization": token}, timeout=25.0, attempts=1)
     if int(res.get("status") or 0) == 401:
-        TARELGO.log("error", "401 — MAX_BOT_TOKEN invalid or revoked (rules violation?)")
+        TARELGO.log("error", "401 — max_bot_token invalid or revoked (rules violation?)")
         return
     data = res.get("json") or {}
     updates = data.get("updates") or []
@@ -525,7 +525,7 @@ def _dispatch_verdict(parsed, sender: str) -> None:
 def on_ingest(ctx, event) -> None:
     """Kernel ingest door: one MAX webhook delivery. Raise to reject (fail-closed)."""
     headers = event.get("headers") or {}
-    if not check_ingest_secret(TARELGO.secret("MAX_WEBHOOK_SECRET"),
+    if not check_ingest_secret(TARELGO.secret("max_webhook_secret"),
                                headers.get("x-max-bot-api-secret") or ""):
         TARELGO.audit("webhook.rejected", reason="secret unset or mismatch")
         TARELGO.log("warn", "webhook rejected: X-Max-Bot-Api-Secret unset or mismatch")
@@ -639,9 +639,9 @@ def action_chat_read(params, run_ctx):
         chat_id = p.get("chat_id") or TARELGO.cfg("max_hitl_chat_id")
         if not chat_id:
             return False, "max_chat_read needs params.chat_id (or the max_hitl_chat_id config)"
-        token = TARELGO.secret("MAX_BOT_TOKEN")
+        token = TARELGO.secret("max_bot_token")
         if not token:
-            return False, "no token — set the MAX_BOT_TOKEN secret"
+            return False, "no token — set the max_bot_token secret"
         count = max(1, min(int(p.get("count") or 20), 50))
         url = f"{TARELGO.api_base()}/messages?chat_id={int(chat_id)}&limit={count}"
         started = time.monotonic()

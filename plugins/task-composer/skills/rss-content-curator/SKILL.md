@@ -29,5 +29,5 @@ wait_approval before discourse_post_topic: the digest is a public artifact of th
 - generate_text + wait_approval + discourse_post_topic / notify_send
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

@@ -20,9 +20,9 @@ TTL is a REJECT (kernel fail-safe).
 | Permission | Value | Why |
 | --- | --- | --- |
 | network | `api.weixin.qq.com` | token + customer-service + template API (ctx.http, host-allowlisted) |
-| secrets | `WX_APPID` | AppID (step 1 of the two-step auth) |
-| secrets | `WX_APPSECRET` | AppSecret -> access_token (TTL 7200 s, cached) |
-| secrets | `WX_TOKEN` | server-config token for the sha1 signature check |
+| secrets | `wx_appid` | AppID (step 1 of the two-step auth) |
+| secrets | `wx_appsecret` | AppSecret -> access_token (TTL 7200 s, cached) |
+| secrets | `wx_token` | server-config token for the sha1 signature check |
 | fs | true | audit JSONL + inbound cache + menu-id registry |
 | approvals | true | `approvals_pending()` polling + `approval_resolve()` |
 | ingest | true | receives WeChat XML deliveries on `/ingest/wechat-adapter` |
@@ -30,7 +30,7 @@ TTL is a REJECT (kernel fail-safe).
 ## Setup
 
 1. Copy the folder into `AIA_PLUGINS_DIR`, press **Rescan**, then **Enable**.
-2. Set the secrets: `WX_APPID`, `WX_APPSECRET`, `WX_TOKEN`.
+2. Set the secrets: `wx_appid`, `wx_appsecret`, `wx_token`.
 3. Set the config: `wx_hitl_openid`, `wx_admin_openids` (empty = nobody
    verdicts — fail-closed).
 4. Start the bridge sidecar (the server-config verification is a GET that must
@@ -38,13 +38,13 @@ TTL is a REJECT (kernel fail-safe).
 
    ```bash
    pip install -r requirements-bridge.txt
-   TARELGO_BRIDGE_WX_TOKEN=<same as WX_TOKEN> \
+   TARELGO_BRIDGE_WX_TOKEN=<same as wx_token> \
    TARELGO_BRIDGE_INGEST_URL=https://<your-aia-host>/ingest/wechat-adapter?key=<key> \
      python main.py serve --host 127.0.0.1 --port 8078
    ```
 
 5. In the WeChat console (server configuration) set the URL to
-   `https://<bridge-host>/webhook/wechat`, token = `WX_TOKEN`, plaintext mode.
+   `https://<bridge-host>/webhook/wechat`, token = `wx_token`, plaintext mode.
    The bridge echoes the GET verification and forwards every XML
    POST to the kernel ingest door.
 
@@ -80,7 +80,7 @@ registry, verdict mapping, token cache, quota errcodes.
 ## Quick start
 
 1. Copy the folder into `plugins/`, **Rescan** → **Enable**.
-2. Secrets: `WX_APPID`, `WX_APPSECRET`, `WX_TOKEN`.
+2. Secrets: `wx_appid`, `wx_appsecret`, `wx_token`.
 3. Config: `wx_hitl_openid`, `wx_admin_openids`.
 4. Start the bridge: `python main.py serve` (env `TARELGO_BRIDGE_WX_TOKEN`,
    `TARELGO_BRIDGE_INGEST_URL` — the full ingest URL from the Plugins page).

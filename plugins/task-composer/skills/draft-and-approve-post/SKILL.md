@@ -30,5 +30,5 @@ wait_approval is the center of the pattern: only the saved draft; regeneration a
 - tg_post (telegram-publisher) / x_post (x-publisher) / reddit_post (reddit-publisher) / post (kernel, for configured connects)
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

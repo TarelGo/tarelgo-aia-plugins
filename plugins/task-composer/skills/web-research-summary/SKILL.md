@@ -30,5 +30,5 @@ Publishing the brief goes only through wait_approval. Internal notes go straight
 - generate_text + store + notify_send
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

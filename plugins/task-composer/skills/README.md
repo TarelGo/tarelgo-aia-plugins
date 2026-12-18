@@ -1,6 +1,6 @@
-# SKILL catalog — TarelGo AIA / task-composer v2
+# SKILL catalog — TarelGo AIA / task-composer v3
 
-> tarelgo:composer:v2 · 47 skills in kebab-case, SKILL.md format.
+> tarelgo:composer:v3 · 47 skills in kebab-case, SKILL.md format.
 > A skill is a prompt contract: a name, a description and wiring to REAL
 > kernel and plugin actions. The composer (`compose_skills`, `compose_guide`
 > with `params.skill`) hands the catalog to the LLM; the meta skill

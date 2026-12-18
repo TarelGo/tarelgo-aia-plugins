@@ -30,5 +30,5 @@ Every post goes through wait_approval; the calendar publishes nothing without ve
 - generate_text + text_guard + wait_approval + publisher plugins
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

@@ -30,5 +30,5 @@ TWO wait_approvals: the transfer and the signature. Silence on either one — RE
 - request-signature (tarelgo-signer) + watch-incoming-payment
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

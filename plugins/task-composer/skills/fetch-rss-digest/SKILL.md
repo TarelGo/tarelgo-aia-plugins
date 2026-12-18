@@ -30,5 +30,5 @@ Reading needs no HITL; posting the digest into the forum goes only through wait_
 - discourse_post_topic — posting into the forum (kernel, after HITL)
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

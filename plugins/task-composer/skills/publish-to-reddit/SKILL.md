@@ -29,5 +29,5 @@ wait_approval is mandatory: subreddits ban self-promo faster than your analytics
 - generate_text + wait_approval
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

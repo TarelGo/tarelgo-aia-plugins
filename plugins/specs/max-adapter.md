@@ -4,7 +4,7 @@
 
 **Stack and dependencies:** Python, `httpx` + own pydantic models (the official MAX SDKs are TS and Go only, hence our own thin client); inbound — through the kernel's ingest door (`on_ingest`, Plugin API ≥1.4), long polling — a plugin background thread; no FastAPI router of its own is needed. Buttons and callback answers — per the `InlineKeyboardAttachment` / `CallbackAnswer` schemas from dev.max.ru.
 
-**Authorization:** `MAX_BOT_TOKEN` (the bot's access_token, permanent) — only in the secrets store; passed as the `Authorization: <token>` header (passing the token in query parameters is no longer supported). Base domain — `platform-api2.max.ru` (not `platform-api.max.ru`); on the server, add the Ministry of Digital Development (Mintsifry) certificate to the trusted ones.
+**Authorization:** `max_bot_token` (the bot's access_token, permanent) — only in the secrets store; passed as the `Authorization: <token>` header (passing the token in query parameters is no longer supported). Base domain — `platform-api2.max.ru` (not `platform-api.max.ru`); on the server, add the Ministry of Digital Development (Mintsifry) certificate to the trusted ones.
 
 **Inbound events** (both modes, config `transport: webhook | long_polling`):
 
@@ -49,7 +49,7 @@ sequenceDiagram
 - Rate: 30 requests/s per bot, 2 messages/s per chat; 429 — exponential backoff with jitter, respect `Retry-After` when present.
 - Editing/deleting your own messages — within 24 hours only: update the status on the HITL card right after the press, delayed edits are impossible.
 - Inbound — fail-closed: the `X-Max-Bot-Api-Secret` check, the `admin_user_ids` allowlist in config for the verdict right; the ingest-door daily cap `AIA_PLUGIN_INGESTS_PER_DAY` (500 by default) should be raised to ≥ 5000 — every chat message consumes it.
-- Secrets (`MAX_BOT_TOKEN`, `MAX_WEBHOOK_SECRET`) — only in the secrets store, never in logs; audit — in the security-audit.
+- Secrets (`max_bot_token`, `max_webhook_secret`) — only in the secrets store, never in logs; audit — in the security-audit.
 - Observability: log `mid` (message_id), `callback_id`, `status`, `latency`, `error_code`; own events — `custom.max.*` via the event bus (Plugin API ≥2.0).
 
 **Testing:** a bot is created on the dev.max.ru platform ("Chat bots" → token) without verification — that is enough for tests in a personal dialog; for events from group chats the bot must be an administrator. The test loop — long polling without public HTTPS, then the webhook via the ingest door. Publishing and production — a verified Russian legal entity/sole proprietor (up to 5 bots per organization; the self-employed and non-residents cannot be verified); the token may be revoked for violating the platform rules.

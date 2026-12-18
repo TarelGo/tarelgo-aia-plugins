@@ -30,5 +30,5 @@ wait_approval is mandatory: a personal message in your name is reputation.
 - notify_send (email-link announce) / http_call — delivery
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

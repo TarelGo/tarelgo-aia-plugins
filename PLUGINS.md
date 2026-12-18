@@ -1,0 +1,146 @@
+# Bundled Plugins — full catalog (56)
+
+Every plugin is free, bundled with the core, and disabled until you enable it on the **Plugins** page. Capabilities are declared per manifest; secrets are Fernet-encrypted; every config field has a hover tooltip in the panel.
+
+Plugin contract (API 2.1): [docs/PLUGIN_API.md](docs/PLUGIN_API.md).  
+Skill contracts: [docs/SKILL_CONTRACTS.md](docs/SKILL_CONTRACTS.md).
+
+**Contents:** [Security](#security-default-on) · [Channels & approvals](#channels--approvals) · [Publishers](#publishers) · [Commenters](#commenters) · [Listeners & research](#listeners--research) · [Forum bridge](#forum-bridge) · [Code hosting](#code-hosting) · [Onboarding & composition](#onboarding--composition) · [Observability](#observability) · [Protocol](#protocol) · [Reference](#reference)
+
+---
+
+## Security (default ON)
+
+All fail-closed. A crashed guard blocks instead of letting data through.
+
+| Plugin | Version | What it does |
+|---|---|---|
+| **`prompt-injection-guard`** | v0.6.0 | Agent's immune system against indirect prompt injection (OWASP LLM01/02/07): spotlighting envelopes around every untrusted chunk, pattern detectors (overrides, role hijacks, prompt fishing, exfiltration, shell/SQL/HTML/eval, base64, invisible characters, delimiter escapes), per-run canary tokens, optional LLM judge, allow/flag/block policy, output check before drafts flow into publish actions. Zero network for base layers. |
+| **`security-audit`** | v0.6.1 | Flight recorder: subscribes to kernel event bus, keeps append-only JSONL journal of every security-relevant decision — blocked/failed calls, HITL approval trail, plugin failures, `custom.*` findings from other security plugins. Size rotation + bounded retention. `scope` switch from `security` to `all`. |
+| **`dlp-redaction`** | v0.6.1 | Data-loss prevention on all four screening surfaces (LLM input + untrusted chunks, LLM output, rendered tool params, tool results). High-precision secret detectors (private keys, AWS/Google/Slack/GitHub/Telegram tokens, JWTs, bearer headers, password fields) + opt-in PII (emails, Luhn-verified cards). Modes: `observe` (default), `protect`, `strict`. |
+| **`resource-limiter`** | v0.6.1 | OWASP LLM10 governor: per-run budgets for LLM calls, tool calls and tokens (estimated before each call, reconciled with real usage). Optional global daily token budget surviving restarts. HITL-friendly overflow policy: flag mode HALTs next tool call for human "approve to continue" (bounded by `max_continuations`); block mode refuses outright. |
+| **`tool-call-policy-enforcer`** | v0.7.1 | Deterministic gate on every tool call: declarative rules per action (allowed hosts, methods, path prefixes, forbidden strings, param caps) checked BEFORE execution — no second LLM, nothing a prompt can talk around. Hardcoded baseline (cloud-metadata IP, path traversal) always applies. Knows how to CLEAN as well as block (ghost params stripped, oversized strings truncated). Ships in `observe`; flip `mode` to `enforce` and the same rules bite. Fail-closed. |
+| **`behavioral-anomaly-detector`** | v0.7.1 | Drift sensor: learns per-agent behavioral fingerprint from real traffic (tools, sequences, hosts, run width) and flags deviations — unfamiliar tool, unseen transition, brand-new host, burst — as marks and `custom.anomaly.detected` events. Pure observation, deterministic, bounded state in fs jail; legitimate drift becomes the new normal. |
+| **`security-regression-runner`** | v0.7.1 | Proof that protection works: library of known attacks (prompt injection, untrusted exfiltration bait, secret echo, metadata probe, traversal) replayed against the LIVE kernel security chains by the `sec_regress` action — blocked / flagged / contained / allowed per scenario, JSONL history in fs jail. An update that silently weakens posture shows up as a red line. |
+| **`memory-guard`** | v0.7.2 | Long-term memory guard: every `store` write screened for poisoned-memory patterns (delayed injections planted by data sources), secret shapes recorded as provenance (never values), JSONL store history backs `mem_restore` rollback. Modes: `observe` / `guard`. |
+| **`plugin-supply-chain-guard`** | v0.7.2 | Pins SHA-256 fingerprints of every plugin's manifest + entry and makes on-disk swap LOUD (`custom.supplychain.changed`), plus static review of risky permission combos (network+secrets, fs+network...). `supply_repin` = deliberate accept-after-review. |
+| **`multimodal-preprocessor`** | v0.7.2 | Pulls hidden text out of media and documents (PNG/JPEG/GIF metadata, SVG, HTML hidden blocks, PDF text objects), screens it with injection families, hands the tree a capped, marked text chunk — the LLM never sees raw media metadata again. |
+| **`compliance-evidence-chain`** | v0.7.2 | Regulator-grade twin journal: every tool and LLM call in append-only HASH-CHAINED JSONL with OWASP Agentic labels. `evidence_verify` names the exact line where the chain breaks; `evidence_bundle` exports an offline-verifiable slice. |
+| **`session-isolation-guard`** | v0.7.2 | Cross-session leak detector: bounded memory-only per-session content-hash index; content resurfacing in a DIFFERENT session is flagged (`observe`) or blocked (`isolate`) — fingerprinting and cross-tenant probing become visible. |
+| **`text-guard`** | v0.4.3 | Pride's local, zero-network filter (banned words/domains/regexes, links, CAPS, length) before any publish. `mode: block` fails loudly, `mode: flag` pairs with `require_approval`. |
+
+---
+
+## Channels & approvals
+
+| Plugin | What it does |
+|---|---|
+| **`telegram-approval`** | Announces pending approvals in your chat and resolves them with `approve 12` / `!aia approve 12`. Adds `telegram_send` tree action. Allowlist-based: only your user ids can issue verdicts, every verdict attributed to its chat user in journal. Setup wizard: paste BotFather token, press Start in bot — chat_id and allowed users captured automatically. |
+| **`telegram-link`** | Full assistant bot: `/status` (approvals + pride roster), `/task <id>`, `/ask` (real task drafts answer into chat), `/remind HH:MM\|+30m <text>` (persisted, fired by poller), `/approvals` + `approve <id>` / `reject <id>` HITL verdicts. Long polling, no open ports. One token, one poller: enable EITHER telegram-link OR telegram-approval per bot token. |
+| **`discord-approval`** | Same as telegram-approval for Discord. Adds `discord_send`. |
+| **`email-link`** | Email HITL transport + inbox watcher: pending verdicts announced by mail, resolved by REPLY (`approve 12` / `reject 12`, subject line counts) from an allowlisted sender, every verdict attributed `email:<sender>`. Inbox watcher journals unseen mail and — when a `watch_json` rule matches — fires a REAL reaction task with `{{mail_from}} / {{mail_subject}} / {{mail_snippet}}` injected. Raw stdlib sockets (smtplib/imaplib). |
+| **`notify-hub`** | One queued dispatcher for Telegram, Discord, email (SMTP) and Discourse personal messages: trees call `notify_send`, hub does dedupe, SQLite queue, delivery on a worker thread, retries with backoff, honest per-message status and `notify_status` stats for patrol trees. Channels configured in Fernet-encrypted `channels_json` secret. |
+| **`webhook-hub`** | Universal inbound receiver: admin-defined hooks (`hooks_json` secret) with optional HMAC verification, IP allowlists, per-hook hourly caps and duplicate suppression. Mode `log` journals delivery; mode `task` submits REAL kernel task with payload injected (`{{hook_json}}` / `{{hook_raw}}` / `{{hook_ip}}` / `{{hook_id}}`). `hub_tail` reads journal back into trees. |
+
+---
+
+## Publishers
+
+All under the `content.publish` / `message.send` skill contracts. Draft-first where the platform supports drafts.
+
+| Plugin | Action | Platform |
+|---|---|---|
+| **`wordpress-publisher`** | `wordpress_post` | Posts/pages via REST + Application Passwords, categories/tags by NAME, draft-first |
+| **`ghost-publisher`** | `ghost_post` | Posts via Admin API, five-minute stdlib JWT, tags by name |
+| **`medium-publisher`** | `medium_post` | Articles via Medium API, author id cached, 5-tag cap |
+| **`devto-publisher`** | `devto_post` | Articles via Forem API, 4-tag cap, canonical URLs |
+| **`hashnode-publisher`** | `hashnode_post` | Articles via GraphQL `publishPost`, tags by slug |
+| **`telegram-publisher`** | `tg_post` | Formatted channel posts via Bot API (CONTENT traffic; ops stays with notify-hub) |
+| **`discord-publisher`** | `discord_post` | Channel posts via incoming webhook, `?wait=true` message ids |
+| **`mastodon-publisher`** | `mastodon_post` | Statuses with visibility/CW/language, Idempotency-Key dedupe |
+| **`bluesky-publisher`** | `bluesky_post` | ATProto posts with revocable app password, reply threading |
+| **`vk-publisher`** | `vk_post` | Wall posts (group or user), attachments, scheduled `publish_date` |
+| **`x-publisher`** | `x_post` | Tweets via X API v2, OAuth 2.0 user context, in-memory refresh, rotating refresh token in fs jail, loud 403/429 tier refusals |
+| **`reddit-publisher`** | `reddit_post` | Script-app OAuth (password grant), `self`/`link` submissions on fixed `oauth.reddit.com`, permalink returned |
+| **`linkedin-publisher`** | `linkedin_post` | Versioned Posts API (`POST /rest/posts`, pinned `LinkedIn-Version`, MAIN_FEED payload), `x-restli-id` → feed URL |
+| **`utm-link-builder`** | `utm_build` | Deterministic UTM tagging, no network at all |
+
+---
+
+## Commenters
+
+Under `social.comment`. Listeners READ — they never post.
+
+| Plugin | Action | What it does |
+|---|---|---|
+| **`x-commenter`** | `x_comment` | Replies with `reply.in_reply_to_tweet_id` — same token pair as x-publisher |
+| **`reddit-commenter`** | `reddit_comment` | `/api/comment` with `thing_id` (`t3_` post / `t1_` comment) targeting |
+| **`telegram-comments`** | `tg_comment` | Replies in a channel's **linked discussion group** (`reply_to_message_id`); deleted target fails loudly — no fake top-level posts |
+| **`discord-comments`** | `discord_comment` | Bot-token replies with `message_reference` — an identity, not an anonymous webhook |
+
+---
+
+## Listeners & research
+
+Under `mention.listen` / `lead.capture`.
+
+| Plugin | Action | What it does |
+|---|---|---|
+| **`brand-mention-listener`** | `mentions_check` | Keyword ears over configured feeds (news-search RSS counts — Google News search is a feed); seen-store dedupe, JSONL journal, digest into `{mentions.text}` |
+| **`hashtag-tracker`** | `hashtag_check` | Mastodon hashtag timelines + Bluesky's public `searchPosts` — official, free, no tokens; digest into `{tags.text}` |
+| **`discourse-lead-tracker`** | `discourse_leads` | Your forum swarm's harvest: topic authors counted, NEW participants journaled as lead rows `{source, contact, intent, payload}`; `leads_tail` replays ledger |
+| **`rss-reader`** | `rss_poll`, `rss_tail` | RSS 2.0 + Atom parsed with stdlib (`xml.etree`), poller journals new items into fs jail, feed's optional trigger submits REAL task with `{{item_title}} / {{item_link}} / {{item_summary}}` injected; per-feed hourly caps; one shared seen-store |
+| **`page-watch`** | `page_check`, `page_tail` | SHA-256 over whitespace-normalized text (stdlib HTMLParser), first check records baseline and never alerts, changed hash journals + fires trigger task with `{{page_url}} / {{page_text}} / {{page_hash}}` injected; per-page `interval_min`; moved url re-baselines instead of faking diff |
+| **`searxng-search`** | `searxng_search` | Web research through your own self-hosted SearXNG (no API keys), normalized results + LLM-ready `{search.text}` for generate_text prompts |
+| **`net-doctor`** | `net_probe`, `net_dns_check`, `llm_ping`, `net_report` | DNS + TCP + TLS probes (certificate expiry days), system-vs-public resolver cross-check, LLM API liveness (keyless 401 still proves link); `net_report` is a whole patrol task |
+| **`files-io`** | `files_read`, `files_write`, `files_list` | Read/write/list UTF-8 files inside kernel-jailed `data/plugins/files-io/` sandbox |
+
+---
+
+## Forum bridge
+
+| Plugin | What it does |
+|---|---|
+| **`discourse-bridge`** | Maximum Discourse: verified webhooks IN (X-Discourse-Event-Signature, dedupe by event id, category/keyword watch filters, optional reaction task with `{{topic_id}} / {{topic_title}} / {{topic_url}} / {{post_raw}} / {{username}}` injected) and reads OUT (`discourse_latest`, `discourse_search`, `discourse_topic`, `discourse_digest` -> `{discourse.*}`). Write side stays where it belongs: kernel's `discourse_post_reply` (idempotency, HITL propose-mode, 429 respect). |
+
+---
+
+## Code hosting
+
+| Plugin | Version | What it does |
+|---|---|---|
+| **`tarelgo-github`** | v1.0.0 | The pride on GitHub: `gh_repo_get`, `gh_file_read`, `gh_branch_list/create`, `gh_commit_file` (one-file push), `gh_pr_create/list/comment/merge`, `gh_issue_create/list/comment/close`, `gh_release_create/list`, `gh_search` (repos/issues/code). Single host allowlist (`api.github.com`), fine-grained PAT in secrets, `User-Agent: TarelGo-AIA/<ver>` on every call. Signed webhooks IN (`x-hub-signature-256` fail-closed, delivery dedupe) hand off issues/PRs/pushes/releases into REAL kernel tasks with `{{gh_*}}` placeholders. |
+
+---
+
+## Onboarding & composition
+
+| Plugin | Version | What it does |
+|---|---|---|
+| **`service-onboarder`** | v1.0 | Registration checklists for GitHub, Telegram bots, Discord bots, Notion, Google Cloud, SMTP, Mastodon, Bluesky, OpenAI, Anthropic and Discourse (official URLs and steps only — no plugin ever fills signup forms). `onboard_verify` checks freshly pasted token against service's OFFICIAL whoami endpoint before any publisher trusts it. Token scrubbed from every error and never lands in facts or bell — result names the ACCOUNT. |
+| **`task-composer`** | v1.0 | Prompt-plugin for creating complex tasks: `compose_guide` emits versioned composer prompt (house contract for drafting plans as ONE JSON action tree), LLM drafts, `compose_validate` checks draft against frozen kernel tree contract (ops, guards, conditions, depth/step caps, `wait_approval` REQUIRED before side effects), `compose_submit` turns approved plan into REAL kernel task for named agent. LLM proposes; plugin disposes. |
+| **`plugin-forge`** | v1.0.0 | **TarelGo Forge** — the visual plugin constructor (the Smithy of the Pride): drag-and-drop canvas (vanilla JS + SVG, served by the kernel at `/forge` under the hidden panel) turns a block graph into a ready package — plugin.yaml, main.py with hook skeletons, SKILL.md in `tarelgo-skill/1.0` format, tests, LICENSE, sha256 MANIFEST.json. Graph is DATA: Jinja2-only generation, no eval, path traversal impossible by construction, reachable `side_effect` without `wait_approval` is a validation ERROR (auto-HITL), prompt-injection screening on text fields, Install into `plugins/` is a privileged admin switch (default off, always audited). Action surface: `forge_validate`, `forge_generate` (fs-jailed). Trail button exports `tarelgo-trail/1.0`. Kill switch `TARELGO_FORGE=0`. |
+
+---
+
+## Observability
+
+| Plugin | Version | What it does |
+|---|---|---|
+| **`tarelgo-logs`** | v1.2 | Pride's flight recorder: ONE rotated JSONL stream holding explicit tree events AND automatic kernel event bus capture (every LLM call with provider/tokens/duration, every tool/action call, failures/blocks, every HITL approval, NEURO chat messages, plugin lifecycle). Trees write milestones with `log_event` / `log_mark` and read the MIXED stream back with `log_tail` / `log_search` (substring + filters + context — "the whole story of run 42") / `log_stats` / `log_digest` (daily self-report) / `log_export` (snapshot outside rotation) / `log_health` (one-glance self-check) / `log_wipe` (archive, then clean). Greppable on the VPS with jq. |
+
+---
+
+## Protocol
+
+| Plugin | Version | What it does |
+|---|---|---|
+| **`mcp-bridge`** | v1.1 | **MCP native**: connect any Model Context Protocol server over Streamable HTTP (url entries) or spawn a LOCAL MCP server over stdio (command entries — argv, no shell, minimal env). Its tools become tree actions (`mcp_ping` / `mcp_tools` / `mcp_call`), results land in run variables; crashed stdio process respawns on next call. |
+
+---
+
+## Reference
+
+| Plugin | What it does |
+|---|---|
+| **`example-hello`** | Minimal reference skeleton for plugin authors. Ships disabled. |

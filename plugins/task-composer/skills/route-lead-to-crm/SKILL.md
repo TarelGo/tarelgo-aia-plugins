@@ -29,5 +29,5 @@ Creating a CRM record needs no HITL (an internal system); text to the client goe
 - store — lead_id / crm_id between steps
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

@@ -20,9 +20,9 @@ TTL is a REJECT (kernel fail-safe).
 | Permission | Value | Why |
 | --- | --- | --- |
 | network | `graph.facebook.com` | Cloud API sends (ctx.http, host-allowlisted) |
-| secrets | `WABA_ACCESS_TOKEN` | permanent system-user token |
-| secrets | `WABA_APP_SECRET` | X-Hub-Signature-256 verification (optional but recommended) |
-| secrets | `WABA_VERIFY_TOKEN` | token the bridge echoes during Meta GET verification |
+| secrets | `waba_access_token` | permanent system-user token |
+| secrets | `waba_app_secret` | X-Hub-Signature-256 verification (optional but recommended) |
+| secrets | `waba_verify_token` | token the bridge echoes during Meta GET verification |
 | fs | true | audit JSONL + inbound cache under `data/plugins/whatsapp-adapter/` |
 | approvals | true | `approvals_pending()` polling + `approval_resolve()` |
 | ingest | true | receives Meta webhook deliveries on `/ingest/whatsapp-adapter` |
@@ -30,8 +30,8 @@ TTL is a REJECT (kernel fail-safe).
 ## Setup
 
 1. Copy the folder into `AIA_PLUGINS_DIR` (default `plugins/`), press **Rescan**, then **Enable**.
-2. Set the secrets on the Plugins page: `WABA_ACCESS_TOKEN` (permanent token from
-   Meta Business Manager > System Users), `WABA_APP_SECRET`, `WABA_VERIFY_TOKEN`
+2. Set the secrets on the Plugins page: `waba_access_token` (permanent token from
+   Meta Business Manager > System Users), `waba_app_secret`, `waba_verify_token`
    (any random string — the bridge will echo-verify against it).
 3. Set the config: `waba_number_id` (sender phone id), `waba_api_version`
    (default `v21.0`), `waba_hitl_chat_id` (who receives HITL cards),
@@ -41,7 +41,7 @@ TTL is a REJECT (kernel fail-safe).
 
    ```bash
    pip install -r requirements-bridge.txt
-   TARELGO_BRIDGE_VERIFY_TOKEN=<same as WABA_VERIFY_TOKEN> \
+   TARELGO_BRIDGE_VERIFY_TOKEN=<same as waba_verify_token> \
    TARELGO_BRIDGE_INGEST_URL=https://<your-aia-host>/ingest/whatsapp-adapter?key=<key> \
      python main.py serve --host 127.0.0.1 --port 8077
    ```
@@ -81,7 +81,7 @@ button/list builders, verdict mapping, 429 backoff).
 ## Quick start
 
 1. Copy the folder into `plugins/`, **Rescan** → **Enable**.
-2. Secrets: `WABA_ACCESS_TOKEN`, `WABA_APP_SECRET`, `WABA_VERIFY_TOKEN`.
+2. Secrets: `waba_access_token`, `waba_app_secret`, `waba_verify_token`.
 3. Config: `waba_number_id`, `waba_hitl_chat_id`, `waba_admin_ids`.
 4. Start the bridge: `python main.py serve` (env `TARELGO_BRIDGE_VERIFY_TOKEN`,
    `TARELGO_BRIDGE_INGEST_URL` — the full ingest URL from the Plugins page).

@@ -31,5 +31,5 @@ wait_approval creates a card in the kernel; the transport announces it in Telegr
 - wa_send / max_send — the same card in WhatsApp/MAX, if they are connected
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

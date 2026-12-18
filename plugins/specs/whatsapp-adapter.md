@@ -6,7 +6,7 @@ Goal: let AIKI agents send messages and request HITL confirmation in WhatsApp vi
 
 Stack and dependencies: Python, waba-sdk (an async SDK for the Cloud API) or httpx + own models; FastAPI for the webhook.
 
-Authorization: WABA_ACCESS_TOKEN (a permanent system-user token), WABA_NUMBER_ID, WABA_API_VERSION (v21.0 by default).
+Authorization: waba_access_token (a permanent system-user token), WABA_NUMBER_ID, WABA_API_VERSION (v21.0 by default).
 
 Webhook: a GET request with hub.mode, hub.verify_token, hub.challenge. On a token match, return hub.challenge with status 200.
 

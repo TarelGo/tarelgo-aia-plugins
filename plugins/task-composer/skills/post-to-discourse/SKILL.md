@@ -34,5 +34,5 @@ wait_approval is mandatory: publishing without a verdict is forbidden by the com
 - wait_approval — HITL
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

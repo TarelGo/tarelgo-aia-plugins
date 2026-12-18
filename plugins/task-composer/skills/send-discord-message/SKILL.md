@@ -29,5 +29,5 @@ wait_approval is mandatory for anything that changes the outside world; the verd
 - discord-approval — the transport for HITL verdicts (announce + resolve)
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

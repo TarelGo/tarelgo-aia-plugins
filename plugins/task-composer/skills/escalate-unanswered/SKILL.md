@@ -31,5 +31,5 @@ The notification needs no HITL (it invites a human, it is not an agent action); 
 - generate_text + notify_admin + notify_send
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

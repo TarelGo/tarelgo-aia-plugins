@@ -12,7 +12,7 @@ ingest door (``on_ingest``) -> verdicts ``approve / reject / custom:<id>``.
 Verdicts are attributed to the kernel journal as ``tarelgo:whatsapp:<wa_id>``.
 
 Fail-closed: webhook signature (X-Hub-Signature-256) verified when
-WABA_APP_SECRET is set; verdicts only from the allowlisted admin ids;
+waba_app_secret is set; verdicts only from the allowlisted admin ids;
 secrets only in the kernel secrets store; audit lines to data/plugins/.
 """
 from __future__ import annotations
@@ -321,7 +321,7 @@ def hitl_card(ap: dict):
 def verify_signature(raw: str, signature: str, secret: str):
     """Meta X-Hub-Signature-256 check — enforced only when the secret is set."""
     if not secret:
-        return True, "signature check disabled (no WABA_APP_SECRET set)"
+        return True, "signature check disabled (no waba_app_secret set)"
     expected = "sha256=" + hmac.new(secret.encode(), (raw or "").encode(), hashlib.sha256).hexdigest()
     if hmac.compare_digest(expected, (signature or "").strip()):
         return True, "ok"
@@ -367,9 +367,9 @@ def _api_url() -> str:
 
 def send_payload(payload: dict, action: str = "message.send"):
     """POST one payload to the Cloud API. Returns (message_id, error)."""
-    token = TARELGO.secret("WABA_ACCESS_TOKEN")
+    token = TARELGO.secret("waba_access_token")
     if not token:
-        return None, "no token — set the WABA_ACCESS_TOKEN secret on the Plugins page"
+        return None, "no token — set the waba_access_token secret on the Plugins page"
     if not TARELGO.cfg("waba_number_id"):
         return None, "no sender — set the waba_number_id config on the Plugins page"
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
@@ -496,7 +496,7 @@ def on_ingest(ctx, event) -> None:
     raw = event.get("raw_text") or ""
     headers = event.get("headers") or {}
     ok, reason = verify_signature(raw, headers.get("x-hub-signature-256") or "",
-                                  TARELGO.secret("WABA_APP_SECRET"))
+                                  TARELGO.secret("waba_app_secret"))
     if not ok:
         TARELGO.audit("webhook.rejected", reason=reason)
         TARELGO.log("warn", f"webhook rejected: {reason}")

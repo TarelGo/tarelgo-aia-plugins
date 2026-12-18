@@ -29,5 +29,5 @@ gh_write is hitl=true: the changelog reaches main only through a verdict.
 - generate_text + wait_approval
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

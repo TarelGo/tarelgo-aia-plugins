@@ -30,5 +30,5 @@ Extending the budget goes only through wait_approval: silence stops the spend.
 - generate_text + notify_admin + wait_approval
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

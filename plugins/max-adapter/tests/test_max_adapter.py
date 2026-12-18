@@ -14,7 +14,7 @@ def test_ingest_secret_fail_closed(mx, ctx):
     with pytest.raises(PermissionError):
         mx.on_ingest(ctx, {"headers": {"x-max-bot-api-secret": ""}, "json": upd})
     # secret set but wrong -> reject
-    ctx._secrets["MAX_WEBHOOK_SECRET"] = "real-secret"
+    ctx._secrets["max_webhook_secret"] = "real-secret"
     with pytest.raises(PermissionError):
         mx.on_ingest(ctx, {"headers": {"x-max-bot-api-secret": "wrong"}, "json": upd})
     assert any("rejected" in rec["event"] for rec in ctx.audit_lines())
@@ -93,7 +93,7 @@ def test_custom_payload_emits_event(mx, ctx):
 
 def test_verdict_outcome_sent_to_chat(mx, ctx):
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx._cfg["max_admin_user_ids"] = "777"
     ctx._cfg["max_hitl_chat_id"] = "555"
     upd = {"update_type": "message_callback",
@@ -140,7 +140,7 @@ def test_intent_and_payload_clamped(mx):
 def test_send_calls_max_api_with_auth_header(mx, ctx, monkeypatch):
     monkeypatch.setattr(mx.time, "sleep", lambda s: None)
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx._cfg["max_api_base"] = "https://platform-api2.max.ru"
     ok, detail = mx.action_send({"chat_id": 555, "text": "hello"}, {})
     assert ok and "mid.test" in detail
@@ -155,7 +155,7 @@ def test_429_backoff(mx, ctx, monkeypatch):
     sleeps = []
     monkeypatch.setattr(mx.time, "sleep", lambda s: sleeps.append(s))
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx.http_responses = [
         {"ok": False, "status": 429, "text": "{}"},
         {"ok": False, "status": 500, "text": "{}"},
@@ -169,7 +169,7 @@ def test_429_backoff(mx, ctx, monkeypatch):
 def test_attachment_not_ready_retry(mx, ctx, monkeypatch):
     monkeypatch.setattr(mx.time, "sleep", lambda s: None)
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx.http_responses = [
         {"ok": False, "status": 400, "text": '{"code": "attachment.not.ready"}'},
         {"ok": True, "status": 200, "text": json.dumps({"message": {"mid": "mid.ready"}})},
@@ -192,7 +192,7 @@ def test_hitl_card_buttons(mx):
 def test_hitl_action_creates_and_announces(mx, ctx, monkeypatch):
     monkeypatch.setattr(mx.time, "sleep", lambda s: None)
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx._cfg["max_hitl_chat_id"] = "555"
     ok, detail = mx.action_hitl({"prompt": "Deploy?"}, {})
     assert ok and "#42" in detail
@@ -204,7 +204,7 @@ def test_hitl_action_creates_and_announces(mx, ctx, monkeypatch):
 def test_transport_announces_and_prunes(mx, ctx, monkeypatch):
     monkeypatch.setattr(mx.time, "sleep", lambda s: None)
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx._cfg["max_hitl_chat_id"] = "555"
     ctx.pending_approvals = [{"id": 7, "prompt": "P?", "agent_name": "aiki-1",
                               "run_id": 3, "expires_at": "soon"}]
@@ -221,8 +221,8 @@ def test_transport_announces_and_prunes(mx, ctx, monkeypatch):
 def test_subscription_self_heal(mx, ctx, monkeypatch):
     monkeypatch.setattr(mx.time, "sleep", lambda s: None)
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
-    ctx._secrets["MAX_WEBHOOK_SECRET"] = "s3cret"
+    ctx._secrets["max_bot_token"] = "tok"
+    ctx._secrets["max_webhook_secret"] = "s3cret"
     ctx._cfg["ingest_url"] = "https://aia.example/ingest/max-adapter?key=k"
     # health check finds no subscription -> (re)creates it
     ctx.http_responses = [
@@ -247,7 +247,7 @@ def test_subscription_self_heal(mx, ctx, monkeypatch):
 def test_long_polling_marker_persisted(mx, ctx, monkeypatch):
     monkeypatch.setattr(mx.time, "sleep", lambda s: None)
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx._cfg["max_admin_user_ids"] = "777"
     ctx.http_responses = [
         {"ok": True, "status": 200,
@@ -272,7 +272,7 @@ def test_long_polling_marker_persisted(mx, ctx, monkeypatch):
 # ---------------------------------------------------------------------------
 def test_chat_read_native_history(mx, ctx):
     mx.TARELGO.bind(ctx)
-    ctx._secrets["MAX_BOT_TOKEN"] = "tok"
+    ctx._secrets["max_bot_token"] = "tok"
     ctx.http_responses = [
         {"ok": True, "status": 200,
          "text": json.dumps({"messages": [

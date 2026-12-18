@@ -28,10 +28,10 @@ wait_approval is the center of the skill: the LLM proposes, the human decides. D
 
 ## AIA wiring (real actions)
 
-- compose_skills / compose_guide / compose_validate / compose_submit / compose_status (task-composer v2 — this plugin)
+- compose_skills / compose_guide / compose_validate / compose_submit / compose_status (task-composer v3 — this plugin)
 - generate_text + wait_approval (kernel)
 - Your own skill template: <name>/SKILL.md in data/plugins/task-composer/skills/ (fs jail), data wins over bundled
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*

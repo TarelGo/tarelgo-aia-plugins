@@ -31,5 +31,5 @@ Replying to a lead goes only through wait_approval: personal messages on autopil
 - http_call — pushing into the CRM over a whitelist connect (kernel)
 
 ---
-*tarelgo:composer:v2 — the TarelGo AIA skill catalog: kebab-case names, wired
+*tarelgo:composer:v3 — the TarelGo AIA skill catalog: kebab-case names, wired
 only to existing kernel and enabled-plugin actions.*
