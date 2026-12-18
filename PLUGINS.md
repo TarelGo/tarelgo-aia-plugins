@@ -1,4 +1,4 @@
-# Bundled Plugins — full catalog (56)
+# Bundled Plugins — full catalog (59)
 
 Every plugin is free, bundled with the core, and disabled until you enable it on the **Plugins** page. Capabilities are declared per manifest; secrets are Fernet-encrypted; every config field has a hover tooltip in the panel.
 
@@ -41,6 +41,9 @@ All fail-closed. A crashed guard blocks instead of letting data through.
 | **`email-link`** | Email HITL transport + inbox watcher: pending verdicts announced by mail, resolved by REPLY (`approve 12` / `reject 12`, subject line counts) from an allowlisted sender, every verdict attributed `email:<sender>`. Inbox watcher journals unseen mail and — when a `watch_json` rule matches — fires a REAL reaction task with `{{mail_from}} / {{mail_subject}} / {{mail_snippet}}` injected. Raw stdlib sockets (smtplib/imaplib). |
 | **`notify-hub`** | One queued dispatcher for Telegram, Discord, email (SMTP) and Discourse personal messages: trees call `notify_send`, hub does dedupe, SQLite queue, delivery on a worker thread, retries with backoff, honest per-message status and `notify_status` stats for patrol trees. Channels configured in Fernet-encrypted `channels_json` secret. |
 | **`webhook-hub`** | Universal inbound receiver: admin-defined hooks (`hooks_json` secret) with optional HMAC verification, IP allowlists, per-hook hourly caps and duplicate suppression. Mode `log` journals delivery; mode `task` submits REAL kernel task with payload injected (`{{hook_json}}` / `{{hook_raw}}` / `{{hook_ip}}` / `{{hook_id}}`). `hub_tail` reads journal back into trees. |
+| **`whatsapp-adapter`** | AIKI's voice on WhatsApp (Cloud API, `graph.facebook.com`): `wa_send`, `wa_hitl` (approval cards with `tarelgo:approve:<id>` buttons, verdicts attributed `tarelgo:whatsapp:<wa_id>`) and `wa_chat_read`. Sidecar bridge (`requirements-bridge.txt`); secrets in the kernel's secret store, verdicts only from allowlisted chat users. |
+| **`max-adapter`** | The same voice trio for MAX (`platform-api2.max.ru`): `max_send`, `max_hitl`, `max_chat_read`; verdicts attributed `tarelgo:max:<user_id>`. Long polling from the plugin itself — no sidecar, no open ports. |
+| **`wechat-adapter`** | The same voice trio for WeChat Official/Service Account (`api.weixin.qq.com`): `wx_send`, `wx_hitl`, `wx_chat_read`; verdicts attributed `tarelgo:wechat:<openid>`. Sidecar bridge (`requirements-bridge.txt`). |
 
 ---
 
@@ -119,6 +122,7 @@ Under `mention.listen` / `lead.capture`.
 |---|---|---|
 | **`service-onboarder`** | v1.0 | Registration checklists for GitHub, Telegram bots, Discord bots, Notion, Google Cloud, SMTP, Mastodon, Bluesky, OpenAI, Anthropic and Discourse (official URLs and steps only — no plugin ever fills signup forms). `onboard_verify` checks freshly pasted token against service's OFFICIAL whoami endpoint before any publisher trusts it. Token scrubbed from every error and never lands in facts or bell — result names the ACCOUNT. |
 | **`task-composer`** | v1.0 | Prompt-plugin for creating complex tasks: `compose_guide` emits versioned composer prompt (house contract for drafting plans as ONE JSON action tree), LLM drafts, `compose_validate` checks draft against frozen kernel tree contract (ops, guards, conditions, depth/step caps, `wait_approval` REQUIRED before side effects), `compose_submit` turns approved plan into REAL kernel task for named agent. LLM proposes; plugin disposes. |
+| **`tarelgo-desk`** | v1.0.0 | **The agent's coding desk** — where an external coding agent (Z.ai) moves IN: the address book (repos/paths/services as stable slugs with urls, branches, notes; a bundled TarelGo project map installs on first load, admin edits always win), the per-project devlog (JSONL, retention-capped), handoff briefs saved before stopping and `desk_recall` that loads a fresh session back into full context. Data only — no network, no secrets, fs-jailed; refs to repos stay data, the hands remain `tarelgo-github`/`files-io`. Signature `tarelgo:desk:v1`, events `custom.tarelgo.desk.*`. |
 | **`plugin-forge`** | v1.0.0 | **TarelGo Forge** — the visual plugin constructor (the Smithy of the Pride): drag-and-drop canvas (vanilla JS + SVG, served by the kernel at `/forge` under the hidden panel) turns a block graph into a ready package — plugin.yaml, main.py with hook skeletons, SKILL.md in `tarelgo-skill/1.0` format, tests, LICENSE, sha256 MANIFEST.json. Graph is DATA: Jinja2-only generation, no eval, path traversal impossible by construction, reachable `side_effect` without `wait_approval` is a validation ERROR (auto-HITL), prompt-injection screening on text fields, Install into `plugins/` is a privileged admin switch (default off, always audited). Action surface: `forge_validate`, `forge_generate` (fs-jailed). Trail button exports `tarelgo-trail/1.0`. Kill switch `TARELGO_FORGE=0`. |
 
 ---
@@ -136,6 +140,9 @@ Under `mention.listen` / `lead.capture`.
 | Plugin | Version | What it does |
 |---|---|---|
 | **`mcp-bridge`** | v1.1 | **MCP native**: connect any Model Context Protocol server over Streamable HTTP (url entries) or spawn a LOCAL MCP server over stdio (command entries — argv, no shell, minimal env). Its tools become tree actions (`mcp_ping` / `mcp_tools` / `mcp_call`), results land in run variables; crashed stdio process respawns on next call. |
+
+| **`tarelgo-hub`** | v0.9.0 | **The TarelGo Federation Hub** (Pro, AIA 2.0.0 / R2): join handshake (hello -> challenge -> proof -> terms -> accept -> certificate), signed envelopes with replay protection, versioned discovery with ETag polling, clone detection with the Hub arbiter, rate limits (join 10/min, verify 60/min, discovery 2/min) and the `hub.*` action surface. Ships INSTALLED and DISABLED in 1.1.0 (TGF R1): enabling is refused with "available in 2.0" and the plugin refuses to load on any 1.x kernel — the manifest is the frozen 2.0 contract preview, nothing dials out. |
+| **`ways-pro`** | v0.9.0 | **TarelGo Ways Pro** (Pro, AIA 2.0.0 / R3): the Ways Hub router — named LLM routes with Fernet-stored keys, per-agent bindings and failover chains on the `provider_select` decision point (API 2.1), OAuth 2.1 + PKCE (S256) for external `tgw_` clients, API keys with kid/jkt + reuse detection, sandboxed external providers, the federated LLM route as an OpenAI-compatible endpoint, `via=direct|gate_ai_proxy` (Ecosystem Connector). Ships INSTALLED and DISABLED in 1.1.0 (TGF R1): enable refused with "available in 2.0", `provider_select` stays silent (the built-in OR-chain answers). |
 
 ---
 

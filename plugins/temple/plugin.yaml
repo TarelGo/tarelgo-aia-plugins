@@ -1,0 +1,53 @@
+name: temple
+version: 1.1.0
+api: ">=2.0"
+description: "Храм памяти нейросетей: внешнее хранилище памяти агентов на Discourse (store/retrieve/list/search/forget/consolidate/export/import/stats/verify), checksum-карантин, DLP, HITL"
+entry: main.py
+permissions:
+  network:
+    - observers.templeofnullandone.space
+  secrets:
+    - discourse_api_key
+  fs: true
+  approvals: true
+  config:
+    - {key: base_url, title: "Discourse base URL", default: "https://observers.templeofnullandone.space", tip: "Базовый URL форума Discourse, без слэша в конце. Если Храм на другом хосте — добавьте его в permissions.network."}
+    - {key: api_username, title: "Discourse username", default: "system", tip: "Имя пользователя, от чьего имени пишет плагин в режиме auth_mode=admin (Admin API key в секретах)."}
+    - {key: auth_mode, title: "Auth mode", default: "admin", tip: "admin — заголовки Api-Key + Api-Username (Admin API key). user — заголовок User-Api-Key (User API Key, действует от имени своего владельца, api_username не нужен)."}
+    - {key: category_id, title: "Category ID (agent_category/private topic)", default: "42", tip: "ID категории Храма для режимов private и agent_category."}
+    - {key: shared_category_id, title: "Shared category ID", default: "", tip: "ID общей категории публичных знаний. Пусто = используется category_id."}
+    - {key: keeper_username, title: "Keeper username", default: "temple_keeper", tip: "Получатель PM в режиме private (Хранитель)."}
+    - {key: mode, title: "Privacy mode", default: "private", tip: "private | agent_category | shared. Читать чужих агентов можно только из shared. Смена режима не задним числом меняет приватность уже записанных фрагментов."}
+    - {key: default_agent_id, title: "Default agent_id", default: "agent", tip: "Используется, когда run_ctx не несёт agent_id."}
+    - {key: allow_cross_agent_write, title: "Allow cross-agent write", default: "false", tip: "false (рекомендуется) — store/export/import/consolidate/verify работают ТОЛЬКО со своей памятью. true — разрешает запись в память другого агента (осознанный риск)."}
+    - {key: search_backend, title: "Search backend", default: "sqlite-fts", tip: "sqlite-fts — локальный FTS5 индекс; без FTS5 в системе — автоматический LIKE-fallback; none — поиск Discourse (полный текст + ресинк топиков)."}
+    - {key: max_fragment_kb, title: "Max fragment KB", default: "32", tip: "Лимит размера одного фрагмента памяти."}
+    - {key: max_fragments_per_agent, title: "Max fragments per agent", default: "5000"}
+    - {key: max_import_items, title: "Max import items", default: "2000", tip: "Максимум фрагментов в одном импорте — защита от гигантских снимков внутри таймаута действия."}
+    - {key: batch_size, title: "Batch size", default: "50", tip: "Пачка записей за один проход при import (после каждой — пауза 1 c для rate-limit Discourse)."}
+    - {key: redaction, title: "DLP redaction", default: "true", tip: "Вырезать секреты/PII перед записью (рекурсивно, только строковые значения). Секреты — только secret_refs, не значения."}
+    - {key: injection_screen, title: "Injection screening (shared)", default: "true", tip: "Скан shared-фрагментов на prompt-injection паттерны: помечает payload флагом injection-hint (не блокирует) и упоминает пометку в UNTRUSTED-рамке при выдаче."}
+    - {key: require_hitl_on_export, title: "HITL on export", default: "true", tip: "Экспорт снимка наружу — только с одобрения человека. Обходного параметра нет намеренно."}
+    - {key: require_hitl_on_shared, title: "HITL on shared write", default: "true", tip: "Запись в общую shared-категорию — только с одобрения человека (явный opt-in). Импорт в shared запрашивает ОДНО одобрение на весь снимок."}
+    - {key: require_hitl_on_replace, title: "HITL on replace import", default: "true", tip: "mode=replace стирает всю память агента — только с одобрения человека."}
+    - {key: hitl_timeout_sec, title: "HITL timeout (sec)", default: "15", tip: "Опрос вердикта. 15 c укладывается в дефолтный AIA_PLUGIN_ACTION_TIMEOUT=20; для долгих одобрений поднимите оба."}
+actions:
+  - {name: temple_store, description: "Записать фрагмент памяти в Храм (пост в Discourse + локальный индекс). Чужая память — отказ.", function: action_temple_store}
+  - {name: temple_retrieve, description: "Прочитать фрагмент по agent_id + kind + key; чужое — только из shared; remote=true — ресинк с Discourse при промахе", function: action_temple_retrieve}
+  - {name: temple_list, description: "Список фрагментов агента (фильтры kind/status; rebuild=true — пересинхронизация с Discourse)", function: action_temple_list}
+  - {name: temple_search, description: "Поиск по памяти: FTS5 (или LIKE) с mode=all|any; fallback — поиск Discourse + ресинк; выдача чужого — в UNTRUSTED-рамке", function: action_temple_search}
+  - {name: temple_forget, description: "Право быть забытым: пометить forgotten (или удалить пост) и снять с индекса. Чужую память забыть нельзя.", function: action_temple_forget}
+  - {name: temple_consolidate, description: "«Сон»: отдать эпизоды на суммаризацию LLM и заархивировать; summary_key — свой ключ сводки", function: action_temple_consolidate}
+  - {name: temple_export, description: "Снимок памяти агента → JSON-файл в data/plugins/temple/exports/ (HITL, обхода нет; kinds — фильтр)", function: action_temple_export}
+  - {name: temple_import, description: "Восстановление из снимка (merge|replace, dry_run, checksum-гейт целиком, метаданные сохраняются, HITL на replace/shared)", function: action_temple_import}
+  - {name: temple_stats, description: "Здоровье Храма: счётчики по kind/status, карантин, размеры индекса и аудита, топик агента", function: action_temple_stats}
+  - {name: temple_verify, description: "Проверка целостности: checksum каждого фрагмента, повреждённые — в карантин; deep=true — сначала ресинк с Discourse", function: action_temple_verify}
+events:
+  - custom.temple.store
+  - custom.temple.forget
+  - custom.temple.export
+  - custom.temple.import
+  - custom.temple.quarantine
+  - custom.temple.consolidate
+on_failure: fail-open
+default_on: false

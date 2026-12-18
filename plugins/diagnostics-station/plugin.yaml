@@ -1,0 +1,90 @@
+name: diagnostics-station
+version: 1.0.0
+api: ">=1.2"
+description: "Station / Radar — an address book of LLM providers and persistent connections in a server-browser style: list, statuses, smart economical pings, categories, history, export. Extends net-doctor + tarelgo-logs without breaking diagnostics-dashboard."
+entry: plugin.py
+permissions:
+  network:
+  - openrouter.ai
+  - api.groq.com
+  - generativelanguage.googleapis.com
+  - api.deepseek.com
+  - open.bigmodel.cn
+  - dashscope.aliyuncs.com
+  - api.mistral.ai
+  - api.together.xyz
+  - api.fireworks.ai
+  - api.deepinfra.com
+  - api.featherless.ai
+  - api.arliai.com
+  - api.electronhub.top
+  - localhost
+  - 127.0.0.1
+  secrets:
+  - openrouter_main
+  - groq_main
+  - gemini_main
+  - custom_1
+  - custom_2
+  - custom_3
+  - custom_4
+  fs: true
+  approvals: false
+  tasks: false
+  pride: false
+  ingest: false
+  config:
+  - {key: default_min_interval_sec, title: "Default min ping interval per server (sec)", default: "60", tip: "A server is never pinged more often than this; re-pings come from cache"}
+  - {key: default_max_per_day, title: "Default max pings per server per day", default: "200", tip: "Daily fuse per endpoint; station_status shows burned fuses"}
+  - {key: default_timeout_sec, title: "Default ping timeout (sec)", default: "10", tip: "Single-server ping timeout; ping_all caps it lower to stay inside the kernel action watchdog"}
+  - {key: cache_ttl_sec, title: "Ping result cache TTL (sec)", default: "300", tip: "How long a ping result is served from cache before a real re-ping is allowed"}
+  - {key: degraded_ms, title: "Latency threshold for degraded (ms)", default: "2000", tip: "A 200 answer slower than this shows yellow (degraded), not green"}
+actions:
+- name: station_list
+  description: "List the address book with filters (category, status, enabled, tag) and sorting (latency, status, last_ping, label)."
+  function: action_station_list
+- name: station_add
+  description: "Add a server record (id, label, base_url, model, category, api_key_ref, ping_policy)."
+  function: action_station_add
+- name: station_edit
+  description: "Edit an existing record by id."
+  function: action_station_edit
+- name: station_remove
+  description: "Remove a record by id."
+  function: action_station_remove
+- name: station_ping
+  description: "Ping ONE server (economical: min interval, daily fuse, TTL cache) and update its last status."
+  function: action_station_ping
+- name: station_ping_selected
+  description: "Ping chosen ids (mass batch, capped per call, respects the stop-crank)."
+  function: action_station_ping_selected
+- name: station_ping_all
+  description: "Ping all enabled servers, batch of N per call (default 3), stop-crank aware."
+  function: action_station_ping_all
+- name: station_stop
+  description: "STOP-CRANK: cancel the ping queue, no new pings until station_resume."
+  function: action_station_stop
+- name: station_resume
+  description: "Release the stop-crank; pings allowed again."
+  function: action_station_resume
+- name: station_status
+  description: "Summary: how many ok / degraded / down / rate_limited / auth_failed / unknown."
+  function: action_station_status
+- name: station_export
+  description: "Export the address book as JSON WITHOUT secrets (api_key_ref stays a reference)."
+  function: action_station_export
+- name: station_import
+  description: "Import an address book JSON (merge by id; secrets never imported)."
+  function: action_station_import
+- name: station_history
+  description: "Ping history for one server or the whole station (recent first)."
+  function: action_station_history
+- name: station_report
+  description: "Generate a self-contained HTML station report (colored badges, sparkline-ish history) into the plugin data dir."
+  function: action_station_report
+priority: 500
+hooks: []
+events: []
+on_failure: fail-open
+default_on: false
+provides_ui_config: false
