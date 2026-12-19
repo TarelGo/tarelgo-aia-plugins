@@ -20,9 +20,9 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 | `telegram-approval` | HITL approvals in Telegram + `telegram_send` tree action | long polling, **no webhook** |
 | `discord-approval` | HITL approvals in Discord + `discord_send` tree action | REST polling, **no gateway** |
 | `telegram-link` | Full assistant bot: `/status`, `/task`, `/ask`, `/remind`, `/approvals`, `approve` / `reject` | long polling, no open ports |
-| `email-link` | Email HITL transport + inbox watcher (`approve` / `reject` by reply) | stdlib sockets (smtplib/imaplib) |
+| `email-link` | Email HITL transport + inbox watcher — verdicts bound to a one-time code mailed with the approval; spoofed `From:` without the code is refused and audited | stdlib sockets (smtplib/imaplib) |
 | `notify-hub` | One queued dispatcher for Telegram, Discord, email, Discourse PM; `notify_send` / `notify_status` | worker thread, SQLite queue |
-| `webhook-hub` | Universal inbound receiver with HMAC, allowlists, caps; `hub_tail` | token-gated `/ingest` door |
+| `webhook-hub` | Universal inbound receiver, HMAC required by default (hook without a secret refused + audited), allowlists, caps; `hub_tail` | token-gated `/ingest` door |
 
 ### Publishers
 
@@ -62,7 +62,7 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 | `rss-reader` | `rss_poll`, `rss_tail` | RSS/Atom parsed with stdlib, per-feed hourly caps |
 | `page-watch` | `page_check`, `page_tail` | SHA-256 over normalized text, triggers task on change |
 | `searxng-search` | `searxng_search` | Web research through your self-hosted SearXNG (no API keys) |
-| `net-doctor` | `net_probe`, `net_dns_check`, `llm_ping`, `net_report` | DNS/TCP/TLS probes, LLM API liveness |
+| `net-doctor` | `net_probe`, `net_dns_check`, `llm_ping`, `disk_check`, `net_report` | DNS/TCP/TLS probes, LLM API liveness, disk-space sensor for the audit wave |
 | `files-io` | `files_read`, `files_write`, `files_list` | UTF-8 files inside kernel-jailed sandbox |
 
 ### Forum bridge
@@ -76,7 +76,7 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 | Plugin | What it does |
 |---|---|
 | `prompt-injection-guard` | Spotlights untrusted chunks, canary tokens, pattern detectors, optional LLM judge |
-| `security-audit` | Append-only JSONL decision journal with rotation |
+| `security-audit` | Append-only JSONL decision journal — rotated by size (TARELGO_AUDIT_MAX_MB, default 100 MB), archived, never deleted by default |
 | `dlp-redaction` | Secret/PII detectors across input, output, tool params, tool results |
 | `resource-limiter` | OWASP LLM10 governor: per-run budgets, global daily token cap, HITL overflow |
 | `tool-call-policy-enforcer` | Deterministic pre-execution rules, baseline metadata/traversal blocks, param cleaning |
@@ -85,7 +85,7 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 | `memory-guard` | Screens `store` writes for poisoned memory, provenance + `mem_restore` |
 | `plugin-supply-chain-guard` | SHA-256 pinning of manifests/entries, risky permission combos |
 | `multimodal-preprocessor` | Extracts/screens hidden text in media & docs |
-| `compliance-evidence-chain` | Hash-chained JSONL with OWASP Agentic labels, `evidence_verify`, `evidence_bundle` |
+| `compliance-evidence-chain` | Hash-chained JSONL with self-assessed OWASP Agentic labels, `evidence_verify` (archives included), `evidence_bundle`, `evidence_size`; rotation archives the journal, the chain continues across rotations |
 | `session-isolation-guard` | Cross-session leak detection: `observe` / `isolate` |
 | `text-guard` | Local zero-network filter (banned words/domains/regexes, links, CAPS, length) |
 
@@ -100,7 +100,7 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 
 | Plugin | What it does |
 |---|---|
-| `tarelgo-logs` | Flight recorder: one rotated JSONL stream with kernel event bus capture (`log_event`, `log_mark`, `log_tail`, `log_search`, `log_stats`, `log_digest`, `log_export`, `log_health`, `log_wipe`) |
+| `tarelgo-logs` | Flight recorder: one rotated JSONL stream with kernel event bus capture (`log_event`, `log_mark`, `log_tail`, `log_search`, `log_stats`, `log_digest`, `log_export`, `log_health`, `log_wipe`); displaced rotations archived, never deleted by default |
 
 ### Protocol
 
@@ -122,6 +122,19 @@ Nothing here phones home: every plugin declares a hard network allowlist (most s
 ---
 
 ## Install
+
+### Manual install (from the shell)
+
+```bash
+git clone https://github.com/TarelGo/tarelgo-aia-plugins.git
+cd tarelgo-aia-plugins
+make install                 # copies every plugin folder into ~/tarelgo-aia/plugins
+                             # (set PLUGINS_DIR=/path/to/aia/plugins to override)
+```
+
+Then restart the AIA service (or reload the plugins from the panel). Prefer a single plugin? Copy just its folder — each is self-contained.
+
+### From the admin panel
 
 1. Copy the plugin folder into your AIA installation's `plugins/` directory (same place where `example-hello` lives out of the box).
 2. AIA admin panel → **Settings → Plugins** → enable the plugin.
@@ -149,10 +162,21 @@ House rules for a plugin PR:
 - every user-visible string attributed in the journal,
 - README in international English.
 
+## Tests
+
+The security-wave plugins ship standalone suites (no kernel needed):
+
+```bash
+make test          # or: bash tests/run_all.sh
+```
+
+Four suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave (chain continuity across archives, never-delete default) and the fail-closed source scan (no `verify=False`, no `allow_unsigned`, defaults required).
+
 ---
 
 ## Changelog
 
+- **1.3.1-security1** — the fail-closed wave: email-link verdicts bound to one-time codes (spoofed `From:` without the code refuses + audits), webhook-hub HMAC required by default (breaking change for hooks without a secret), audit journals rotated to an archive and never deleted by default (`TARELGO_AUDIT_MAX_MB`), net-doctor `disk_check`, refusal audit events in the transports. See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
 - **1.1.0** — Plugin API 1.2: every config key in `plugin.yaml` now carries a `tip:` shown as a hover tooltip next to its field on the Plugins page (61 fields across both packs); `example-hello` demonstrates the config + tip pattern; requires TarelGo AIA >= v0.3.5.
 - **1.0.0** — initial free pack: reference plugin + Telegram/Discord approval transports (Plugin API 1.1).
 
