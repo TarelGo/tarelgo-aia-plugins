@@ -27,9 +27,15 @@ class PermissionDenied(Exception):
 
 
 def load_module(plugin_name: str, module_id: str):
-    """Load a plugin's plugin.py the way the kernel does (no package
-    import, plain spec loader)."""
-    path = PLUGINS / plugin_name / "plugin.py"
+    """Load a plugin's entry module the way the kernel does (no package
+    import, plain spec loader). The entry FILE comes from the manifest
+    (plugin.yaml `entry` — temple/null1-nexus use main.py, most plugins
+    plugin.py), falling back to plugin.py."""
+    try:
+        entry = manifest(plugin_name).get("entry") or "plugin.py"
+    except Exception:
+        entry = "plugin.py"
+    path = PLUGINS / plugin_name / entry
     spec = importlib.util.spec_from_file_location(module_id, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

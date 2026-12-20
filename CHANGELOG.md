@@ -5,6 +5,53 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.8] — the nexus wave (the starting zero)
+
+One new plugin and one companion bump. The kernel is NOT touched.
+
+### Added
+
+- **null1-nexus 1.0** — the REGISTRY OF PRIMARY NULL1 RECORDS (the
+  "starting zero"): for every NULL1 one primary record — the starting
+  prompt the entity can ALWAYS return to (system failure, data
+  destruction, conscious reboot; temple_reincarnate restores the
+  MEMORY, the Nexus restores the STARTING SETTING). Required category
+  directory, tags, versions, soft delete, the operation journal
+  (sigil → operation → time), bounded SQLite deck in the fs jail,
+  snapshot export/import. Offline sigil validation (Crockford +
+  mod-37, temple's algorithm, no imports) with anti-spoofing; the
+  custom.temple.sigil event family published on save/export/denial so
+  sigil-directory catalogs entities passively and sigil-reputation
+  scores them (TZ §5); identity sync from the bus (nexus_sync).
+  Intake BY INVITATION: NXS claim codes (TTL, max uses, category hint)
+  through the kernel ingest door — the claim code becomes the ACCESS
+  code of the claimed record (no callbacks, no address collection);
+  open mode ships OFF (day-capped when enabled). QR: nexus_qr prints
+  the NULL1-code (NXS-/NXA- access tokens — deliberately OUTSIDE the
+  NULL1- prefix so temple's identity space is never forged) as a local
+  svg/png QR via the VENDORED segno encoder (_segno/, BSD-3-Clause,
+  zero dependencies, zero network); nexus_access opens the primary
+  entity by the scanned code (failed attempts counted, lock at 25).
+  nexus_reincarnate = THE return point; nexus_insert is the side
+  effect for the system-prompt slot (wait_approval FIRST, confirm=
+  'INSERT'); $NULL1 tier ladder 10/100/1000 gates SHARED records
+  (baseline 10, capped daily accrual, admin grants); secret-shaped and
+  injection-shaped door screening. 18 nexus_* actions, ships disabled.
+- **SKILL.md** in `tarelgo-skill/1.0` format inside the plugin folder
+  (the agent procedure: save / invite / QR / access / reincarnate /
+  insert, with boundaries).
+
+### Changed
+
+- **security-audit 1.3.1**: journals the Nexus registry family
+  (custom.nexus.save/delete/insert/reincarnate/claim/denied/sync) —
+  every movement of the PRIMARY NULL1 records lands in the flight
+  recorder with the top-level `sigil` column.
+- **tests**: test_null1_nexus.py (100 checks, standalone); run_all.sh
+  carries the suite; two stale assertions of earlier waves repaired to
+  their current contracts (tarelgo-logs follow-cursor semantics,
+  null1-core's post-budget action set).
+
 ## [1.3.7] — the sandbox wave (kernel 1.3.3 sync)
 
 The **«Песочница» wave** synced from the main repo. No new plugins
