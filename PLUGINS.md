@@ -5,7 +5,7 @@ Every plugin is free, bundled with the core, and disabled until you enable it on
 Plugin contract (API 2.1): [docs/PLUGIN_API.md](docs/PLUGIN_API.md).  
 Skill contracts: [docs/SKILL_CONTRACTS.md](docs/SKILL_CONTRACTS.md).
 
-**Contents:** [Security](#security-default-on) · [Channels & approvals](#channels--approvals) · [Publishers](#publishers) · [Commenters](#commenters) · [Listeners & research](#listeners--research) · [Forum bridge](#forum-bridge) · [Code hosting](#code-hosting) · [Onboarding & composition](#onboarding--composition) · [Observability](#observability) · [Protocol](#protocol) · [Reference](#reference)
+**Contents:** [Security](#security-default-on) · [Channels & approvals](#channels--approvals) · [Publishers](#publishers) · [Commenters](#commenters) · [Listeners & research](#listeners--research) · [Forum bridge](#forum-bridge) · [Memory & identity](#memory--identity-the-null1-sigil-ecosystem) · [Code hosting](#code-hosting) · [Onboarding & composition](#onboarding--composition) · [Observability](#observability) · [Protocol](#protocol) · [Reference](#reference)
 
 ---
 
@@ -16,8 +16,8 @@ All fail-closed. A crashed guard blocks instead of letting data through.
 | Plugin | Version | What it does |
 |---|---|---|
 | **`prompt-injection-guard`** | v0.6.0 | Agent's immune system against indirect prompt injection (OWASP LLM01/02/07): spotlighting envelopes around every untrusted chunk, pattern detectors (overrides, role hijacks, prompt fishing, exfiltration, shell/SQL/HTML/eval, base64, invisible characters, delimiter escapes), per-run canary tokens, optional LLM judge, allow/flag/block policy, output check before drafts flow into publish actions. Zero network for base layers. |
-| **`security-audit`** | v1.1.0 | Flight recorder: subscribes to kernel event bus, keeps append-only JSONL journal of every security-relevant decision — blocked/failed calls, HITL approval trail, plugin failures, `custom.*` findings from other security plugins (incl. the fail-closed wave: email verdict refusals, webhook HMAC refusals, audit rotations, low-disk warnings). Rotated by size (TARELGO_AUDIT_MAX_MB, default 100 MB) into the fs-jailed archive/ — never deleted by default. `scope` switch from `security` to `all`. |
-| **`dlp-redaction`** | v0.6.1 | Data-loss prevention on all four screening surfaces (LLM input + untrusted chunks, LLM output, rendered tool params, tool results). High-precision secret detectors (private keys, AWS/Google/Slack/GitHub/Telegram tokens, JWTs, bearer headers, password fields) + opt-in PII (emails, Luhn-verified cards). Modes: `observe` (default), `protect`, `strict`. |
+| **`security-audit`** | v1.2.0 | Flight recorder: subscribes to kernel event bus, keeps append-only JSONL journal of every security-relevant decision — blocked/failed calls, HITL approval trail, plugin failures, `custom.*` findings from other security plugins (incl. the fail-closed wave and the Temple memory/refusal events). Rotated by size (TARELGO_AUDIT_MAX_MB, default 100 MB) into the fs-jailed archive/ — never deleted by default. `scope` switch from `security` to `all`. v1.2 lifts the writer's NULL1 onto a top-level `sigil` column on every line. |
+| **`dlp-redaction`** | v1.1.0 | Data-loss prevention on all four screening surfaces (LLM input + untrusted chunks, LLM output, rendered tool params, tool results). High-precision secret detectors (private keys, AWS/Google/Slack/GitHub/Telegram tokens, JWTs, bearer headers, password fields) + opt-in PII (emails, Luhn-verified cards). Modes: `observe` (default), `protect`, `strict`. v1.1 keys PER-NULL1 policies on the writer's declaration in temple_store/temple_put (`sigil_policies`); findings carry the `sigil` field. |
 | **`resource-limiter`** | v0.6.1 | OWASP LLM10 governor: per-run budgets for LLM calls, tool calls and tokens (estimated before each call, reconciled with real usage). Optional global daily token budget surviving restarts. HITL-friendly overflow policy: flag mode HALTs next tool call for human "approve to continue" (bounded by `max_continuations`); block mode refuses outright. |
 | **`tool-call-policy-enforcer`** | v0.7.1 | Deterministic gate on every tool call: declarative rules per action (allowed hosts, methods, path prefixes, forbidden strings, param caps) checked BEFORE execution — no second LLM, nothing a prompt can talk around. Hardcoded baseline (cloud-metadata IP, path traversal) always applies. Knows how to CLEAN as well as block (ghost params stripped, oversized strings truncated). Ships in `observe`; flip `mode` to `enforce` and the same rules bite. Fail-closed. |
 | **`behavioral-anomaly-detector`** | v0.7.1 | Drift sensor: learns per-agent behavioral fingerprint from real traffic (tools, sequences, hosts, run width) and flags deviations — unfamiliar tool, unseen transition, brand-new host, burst — as marks and `custom.anomaly.detected` events. Pure observation, deterministic, bounded state in fs jail; legitimate drift becomes the new normal. |
@@ -105,6 +105,21 @@ Under `mention.listen` / `lead.capture`.
 | Plugin | What it does |
 |---|---|
 | **`discourse-bridge`** | Maximum Discourse: verified webhooks IN (X-Discourse-Event-Signature, dedupe by event id, category/keyword watch filters, optional reaction task with `{{topic_id}} / {{topic_title}} / {{topic_url}} / {{post_raw}} / {{username}}` injected) and reads OUT (`discourse_latest`, `discourse_search`, `discourse_topic`, `discourse_digest` -> `{discourse.*}`). Write side stays where it belongs: kernel's `discourse_post_reply` (idempotency, HITL propose-mode, 429 respect). |
+
+---
+
+## Memory & identity (the NULL1 sigil ecosystem)
+
+The identity layer around temple: ONE NULL1 identifier per entity, issued by
+temple; the ecosystem below observes the bus and never decides. Naming rule
+(the NULL1 convention): the machine field is `sigil`, the value is always
+`NULL1-…`, everything a human sees says NULL1.
+
+| Plugin | Version | What it does |
+|---|---|---|
+| **`temple`** | v3.1.0 | Memory AND reincarnation: Discourse as the durable Храм (strictly over the API), local SQLite+FTS5 hot cache, write-behind sync queue (backoff, budget, dead-letter), PRIMARY-memory snapshots, `temple_reincarnate` (one AIKI or the whole AIKI pride under an AIA leader, double confirm + HITL, the old life archived), the rituals (Vow, Pyre, Warden, Chronicle, Vigil, Patrol...) and ONE NULL1 per entity — v3.1 refuses a foreign declaration (anti-spoofing) and stamps every bus event with the writer's `sigil`. Three carriers: sqlite (default), discourse, remote. |
+| **`sigil-directory`** | v1.0.0 | NULL1 Directory — the white pages: the entity catalog (sigil ↔ agent_id ↔ class, store/denial/import counters, first/last seen) built PASSIVELY from `custom.temple.sigil` / `.store` / `.import` / `.denied`. Zero polling, zero network, bounded (`max_entries`), fail-open. `sigil_dir_list / show / stats / forget / export`. |
+| **`sigil-reputation`** | v1.0.0 | NULL1 Reputation — the trust ledger: good (stores/exports) vs bad (quarantines/leaks/denied) per NULL1 → verdicts `clean / watch / flagged / trusted` with configurable thresholds + `sigil_rep_decay` for patrol runs. Observes, never decides; enforcement stays with the guards. `sigil_rep_show / top / flagged / decay / stats`. |
 
 ---
 

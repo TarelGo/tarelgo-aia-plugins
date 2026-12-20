@@ -10,6 +10,9 @@ SUITES=(
   tests/test_webhook_hub_hmac.py
   tests/test_audit_rotation.py
   tests/test_fail_closed_scan.py
+  tests/test_null1_directory.py
+  tests/test_null1_reputation.py
+  tests/test_null1_security_wave.py
 )
 
 FAILED=0

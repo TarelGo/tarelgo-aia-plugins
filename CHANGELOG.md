@@ -5,6 +5,114 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.3] — 2026-12-20
+
+The sigil release: **temple 3.0.0 → 3.1.0 (THE SIGIL ECOSYSTEM)** — the
+pack catches up with the Temple. Core note: TarelGo AIA stays **v1.3.2**
+(its bundled temple copy is 2.0.0); temple **3.x lives in this repo now**
+— `plugins/temple/` here is the single source of truth for the plugin.
+
+### Changed — temple 3.0.0 → 3.1.0
+
+- **THE NULL1 NAMING CONVENTION** (fixed for the whole pack): inside the
+  code/API/DB the field is `sigil` and the value is always `NULL1-…`
+  (Crockford Base32, 25 symbols + mod-37 check); everything a HUMAN sees —
+  panel, errors, reports, docs — says NULL1 («invalid NULL1: …», «unknown
+  NULL1: …», never «invalid sigil»); machine error names in the audit are
+  null1-flavored too (`null1_mismatch`). The v3.0 field name
+  (`meta.agent_sigil`) is mapped to `sigil` on read — old data survives;
+  fragment payloads, audit records and recall hits carry `sigil` going
+  forward. Actions keep the stable `temple_sigil_*` names.
+- **Anti-spoofing on temple writes**: `temple_store` / `temple_put` accept
+  the writer's `sigil` declaration and REFUSE a foreign NULL1 — audited
+  with `null1_mismatch` and emitted as the new **`custom.temple.denied`**
+  bus event.
+- **Every `custom.temple.*` bus event carries the writer's `sigil`** (the
+  NULL1 value) — the identity layer the ecosystem below keys on; the hot
+  path is untouched.
+
+### Added — the sigil ecosystem plugins
+
+- **sigil-directory 1.0.0** — the NULL1 white pages: the entity catalog
+  (sigil ↔ agent_id ↔ class, store/denial/import counters, first/last
+  seen) built PASSIVELY from `custom.temple.sigil` / `.store` / `.import`
+  / `.denied` — zero polling, zero network, bounded by `max_entries`,
+  fail-open. Actions: `sigil_dir_list / show / stats / forget / export`.
+- **sigil-reputation 1.0.0** — the trust ledger: good (stores/exports)
+  vs bad (quarantines/leaks/denied) per NULL1 → verdicts
+  clean/watch/flagged/trusted with configurable thresholds, decay for
+  patrol runs. Observes, never decides. Actions:
+  `sigil_rep_show / top / flagged / decay / stats`.
+
+### Changed — the security wave catches up
+
+- **dlp-redaction 1.0.0 → 1.1.0**: PER-NULL1 DLP policies keyed on the
+  writer's declaration in temple_store/temple_put (`sigil_policies` config:
+  a stricter mode floor / its own `block_threshold` for a given NULL1); a
+  malformed declaration falls through loudly («invalid NULL1»); findings,
+  meta marks and `custom.dlp.finding` carry the `sigil` field when known.
+- **security-audit 1.1.0 → 1.2.0**: a top-level `sigil` column on every
+  journal line (the NULL1 value, lifted from `data.sigil` / legacy
+  `data.agent_sigil`) + subscription to `custom.temple.denied`.
+
+### Changed — temple 2.0.0 → 3.0.0 (THE DISCOURSE SYNTHESIS, same release)
+
+- **NULL1-сигилы (слой идентичности ТЗ)**: `NULL1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-C`
+  (25 символов Crockford Base32 + mod-37 контрольный символ), выдаётся
+  ОДИН раз на сущность, идемпотентно; класс из породы (AIA→PRM, AIKI→HNT,
+  NEURO→ADV, остальное — `sigil_class_default`). Таблица `sigils`, сигил в
+  meta каждого фрагмента, в recall-хитах, в аудите и в
+  заголовке темы агента в Discourse. Новые действия: `temple_sigil_issue`,
+  `temple_sigil_resolve`, `temple_sigil_lookup`, `temple_sigil_validate`.
+- **Очередь write-behind (`async_write=true`, v3-скорость)**: store пишет
+  локальный индекс мгновенно; transient-сбой Discourse (транспорт/429/5xx
+  после встроенных ретраев) кладёт конверт в `sync_queue` — действие
+  отвечает ok. Доставка: `temple_sync` / `temple_patrol` с бюджетом
+  (`sync_flush_budget`), backoff 30с × 2^attempts (cap 1 ч), dead-letter
+  для битых/отклонённых конвертов. `temple_sync_status` — честное
+  состояние очереди. `async_write=false` — громкий отказ как в v2.
+- **Recall-фолбэк из Храма**: пустой локальный кэш агента → TTL-страж
+  (`cache_ttl_sec`) → ресинк темы из Discourse → кэш обратно; recall
+  одинаков на горячем кэше и после потери кэша.
+- **Реинкарнация на чистом инстансе**: снимок PRIMARY-памяти тянется из
+  Discourse (ресинк темы по заголовку), primary-манифест ищется среди
+  манифестов — переезд ВПС больше не мешает ритуалу.
+- **Discourse API-волна**: реальные теги Discourse при создании темы
+  (тихий повтор без тегов, если тегинг выключен), автосоздание категории
+  Храма `POST /categories.json` (`auto_provision_category`), здоровье
+  Хранителя `GET /u/:username.json` и категории `GET /c/:id/show.json` в
+  `temple_ping`. Всё через ctx.http, без скрейпинга.
+- **Анти-утечки**: PII-редакция в DLP-волну (email, телефоны, TG-ники,
+  приватные IP, карты с Luhn — `redact_pii`) и **leak-guard** — финальная
+  сеть перед egress: собственные креды плагина и приватные ключи отказом
+  громко не пускаются в Храм (аудит + событие `custom.temple.leak`).
+- Новые события: `custom.temple.sync`, `custom.temple.leak`,
+  `custom.temple.sigil`. Новые конфиг-ключи: `sigils`,
+  `sigil_class_default`, `async_write`, `sync_flush_budget`,
+  `sync_cooldown_sec`, `cache_ttl_sec`, `redact_pii`, `leak_guard`,
+  `auto_provision_category`, `temple_category_name`.
+- Совместимость с TarelGo Gate / Gate AI зафиксирована в README:
+  ортогонально (серверные API-ключи Temple против OAuth SSO Gate);
+  будущий JWT-claim Gate AI сможет нести NULL1-сигил без смены контракта.
+
+### Tests
+
+- `plugins/temple/tests/test_temple_v3.py` — offline-тесты по
+  чек-листу ТЗ (сигилы, write-behind, dead-letter, recall-паритет,
+  забвение/консолидация в Храме, реинкарнация чистого инстанса, DLP/PII,
+  leak-guard, shared-HITL, карантин с аудитом, API-здоровье).
+- `plugins/temple/tests/test_temple_v31.py` — 7 новых тестов конвенции
+  NULL1: ошибки «invalid NULL1»/«unknown NULL1», анти-спуфинг с
+  `null1_mismatch` + `custom.temple.denied`, `sigil` в аудите и в событиях
+  шины, `meta.sigil` с маппингом v3.0-данных.
+- Repo suites: `tests/test_null1_directory.py` (28 checks),
+  `tests/test_null1_reputation.py` (25 checks),
+  `tests/test_null1_security_wave.py` (18 checks — sigil-колонка аудита
+  и per-sigil DLP-политики) — все в `make test`.
+- Итого по Temple: **71 passed** (легаси + драйверная волна + синтез +
+  конвенция NULL1).
+
+
 ## [1.3.2-temple2] — 2026-12-20
 
 Temple v2.0.0 — the memory plugin becomes the memory AND reincarnation

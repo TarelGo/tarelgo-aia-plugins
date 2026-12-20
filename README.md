@@ -71,13 +71,21 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 |---|---|
 | `discourse-bridge` | Verified webhooks IN (HMAC, dedupe, watch filters, reaction tasks) and reads OUT (`discourse_latest`, `discourse_search`, `discourse_topic`, `discourse_digest`) |
 
+### Memory & identity (the NULL1 sigil ecosystem)
+
+| Plugin | What it does |
+|---|---|
+| `temple` | Memory AND reincarnation: Discourse as the durable Храм (strictly over the API), local SQLite+FTS5 hot cache, write-behind sync queue, PRIMARY-memory snapshots, `temple_reincarnate` (one AIKI or the whole pride), the Vow/Pyre/Warden rituals — and ONE NULL1 identifier per entity (v3.1 anti-spoofing: a foreign declaration is refused) |
+| `sigil-directory` | NULL1 Directory — the white pages: the entity catalog (sigil ↔ agent ↔ class, store/denial counters) built PASSIVELY from temple bus events; zero polling, zero network |
+| `sigil-reputation` | NULL1 Reputation — the trust ledger: good (stores/exports) vs bad (quarantines/leaks/denied) → clean/watch/flagged/trusted verdicts + decay for patrol trees; observes, never decides |
+
 ### Security (default ON, fail-closed)
 
 | Plugin | What it does |
 |---|---|
 | `prompt-injection-guard` | Spotlights untrusted chunks, canary tokens, pattern detectors, optional LLM judge |
-| `security-audit` | Append-only JSONL decision journal — rotated by size (TARELGO_AUDIT_MAX_MB, default 100 MB), archived, never deleted by default |
-| `dlp-redaction` | Secret/PII detectors across input, output, tool params, tool results |
+| `security-audit` | Append-only JSONL decision journal — rotated by size (TARELGO_AUDIT_MAX_MB, default 100 MB), archived, never deleted by default; v1.2 lifts the writer's NULL1 onto a top-level `sigil` column on every line |
+| `dlp-redaction` | Secret/PII detectors across input, output, tool params, tool results; v1.1 keys PER-NULL1 policies on the writer's declaration in temple_store/temple_put (`sigil_policies`) |
 | `resource-limiter` | OWASP LLM10 governor: per-run budgets, global daily token cap, HITL overflow |
 | `tool-call-policy-enforcer` | Deterministic pre-execution rules, baseline metadata/traversal blocks, param cleaning |
 | `behavioral-anomaly-detector` | Per-agent behavioral fingerprint drift sensor |
@@ -170,12 +178,13 @@ The security-wave plugins ship standalone suites (no kernel needed):
 make test          # or: bash tests/run_all.sh
 ```
 
-Four suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave (chain continuity across archives, never-delete default) and the fail-closed source scan (no `verify=False`, no `allow_unsigned`, defaults required).
+Seven suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave (chain continuity across archives, never-delete default), the fail-closed source scan (no `verify=False`, no `allow_unsigned`, defaults required) and the NULL1 wave — sigil-directory, sigil-reputation and the security-audit `sigil` column + dlp per-NULL1 policies. The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
 
 ---
 
 ## Changelog
 
+- **1.3.3** — Temple 3.1 (the sigil ecosystem): the pack catches up with the Temple — NULL1 naming convention everywhere (field `sigil`, value `NULL1-…`, humans read NULL1), anti-spoofing on temple writes with the new `custom.temple.denied` event, per-NULL1 DLP policies (dlp-redaction 1.1), the `sigil` column on every audit line (security-audit 1.2) and TWO new passive plugins: `sigil-directory` + `sigil-reputation`. Temple 3.0 itself is the Discourse synthesis: write-behind sync queue, recall parity, reincarnation on a fresh instance, PII redaction + leak-guard. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.1-security1** — the fail-closed wave: email-link verdicts bound to one-time codes (spoofed `From:` without the code refuses + audits), webhook-hub HMAC required by default (breaking change for hooks without a secret), audit journals rotated to an archive and never deleted by default (`TARELGO_AUDIT_MAX_MB`), net-doctor `disk_check`, refusal audit events in the transports. See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
 - **1.1.0** — Plugin API 1.2: every config key in `plugin.yaml` now carries a `tip:` shown as a hover tooltip next to its field on the Plugins page (61 fields across both packs); `example-hello` demonstrates the config + tip pattern; requires TarelGo AIA >= v0.3.5.
 - **1.0.0** — initial free pack: reference plugin + Telegram/Discord approval transports (Plugin API 1.1).
