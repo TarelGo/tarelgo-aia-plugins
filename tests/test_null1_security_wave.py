@@ -73,7 +73,10 @@ SECRET = "token: sk-abcdefghijklmnopqrst1234"
 
 print("== security-audit 1.2: the sigil column ==")
 spec = manifest("security-audit")
-check_("version bumped to 1.2.0", spec["version"] == "1.2.0")
+check_("version is the 1.2 family (1.2.x)",
+       str(spec["version"]).startswith("1.2"))
+check_("custom.logs.pruned declared (the log-deck gc audit trail)",
+       "custom.logs.pruned" in (spec.get("events") or []))
 check_("custom.temple.denied declared",
        "custom.temple.denied" in (spec.get("events") or []))
 AUD = load_module("security-audit", "security_audit_null1_test")

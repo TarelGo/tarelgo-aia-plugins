@@ -108,7 +108,8 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 
 | Plugin | What it does |
 |---|---|
-| `tarelgo-logs` | Flight recorder: one rotated JSONL stream with kernel event bus capture (`log_event`, `log_mark`, `log_tail`, `log_search`, `log_stats`, `log_digest`, `log_export`, `log_health`, `log_wipe`); displaced rotations archived, never deleted by default |
+| `tarelgo-logs` | Flight recorder with a search engine and a cleaning crew: one rotated JSONL stream with kernel event bus capture + a local FTS5 accelerator (`log_search` over the full corpus incl. .gz archives, `log_reindex`), the writer's NULL1 + event kind on every record, `log_gc` retention (TTL per level, compaction, `max_total_mb` quota, security_audit/compliance_evidence never deleted — only archived) and the reading deck (`log_group_by`, `log_summary`, `log_context`, `log_follow`) |
+| `null1-core` | NULL1 flight deck — the entity-centric viewer + retention manager over the logs: per-entity capsules with late-arrival identity backfill, the «entity → day → events» tree (`null1_logs`), summary/tail/export, `null1_gc` with retention PER CLASS (CORE/PLUGIN/OTHER) + per-entity MB quotas; never-delete kinds archived, cleanup audited via `custom.logs.pruned`; recorder down ⇒ DEGRADED, the deck keeps serving. Ships disabled |
 
 ### Protocol
 
@@ -178,12 +179,13 @@ The security-wave plugins ship standalone suites (no kernel needed):
 make test          # or: bash tests/run_all.sh
 ```
 
-Seven suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave (chain continuity across archives, never-delete default), the fail-closed source scan (no `verify=False`, no `allow_unsigned`, defaults required) and the NULL1 wave — sigil-directory, sigil-reputation and the security-audit `sigil` column + dlp per-NULL1 policies. The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
+Nine suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave (chain continuity across archives, never-delete default), the fail-closed source scan (no `verify=False`, no `allow_unsigned`, defaults required), the NULL1 wave — sigil-directory, sigil-reputation and the security-audit `sigil` column + dlp per-NULL1 policies — and the log-deck wave — tarelgo-logs v1.3 (FTS5 sync, gc TTL/quota/never-delete, context, follow) and null1-core (per-entity viewer, per-class gc, quotas, archive). The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
 
 ---
 
 ## Changelog
 
+- **1.3.4** — The log-deck wave: logs you can actually read. tarelgo-logs 1.3 gains a SQLite FTS5 search accelerator (full-corpus search incl. the .gz archives, `log_reindex` healing), the writer's NULL1 + event kind on every record and a real cleaning crew (`log_gc`: TTL per level, compaction, `max_total_mb` quota, never-delete kinds archived, every pass audited via `custom.logs.pruned`). NEW plugin `null1-core` — the entity-centric flight deck: per-NULL1 viewer (records + the «entity → day → events» tree, summary, export) with retention PER CLASS (CORE/PLUGIN/OTHER) and per-entity MB quotas. security-audit 1.2.1 journals the cleanup notices. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.3** — Temple 3.1 (the sigil ecosystem): the pack catches up with the Temple — NULL1 naming convention everywhere (field `sigil`, value `NULL1-…`, humans read NULL1), anti-spoofing on temple writes with the new `custom.temple.denied` event, per-NULL1 DLP policies (dlp-redaction 1.1), the `sigil` column on every audit line (security-audit 1.2) and TWO new passive plugins: `sigil-directory` + `sigil-reputation`. Temple 3.0 itself is the Discourse synthesis: write-behind sync queue, recall parity, reincarnation on a fresh instance, PII redaction + leak-guard. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.1-security1** — the fail-closed wave: email-link verdicts bound to one-time codes (spoofed `From:` without the code refuses + audits), webhook-hub HMAC required by default (breaking change for hooks without a secret), audit journals rotated to an archive and never deleted by default (`TARELGO_AUDIT_MAX_MB`), net-doctor `disk_check`, refusal audit events in the transports. See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
 - **1.1.0** — Plugin API 1.2: every config key in `plugin.yaml` now carries a `tip:` shown as a hover tooltip next to its field on the Plugins page (61 fields across both packs); `example-hello` demonstrates the config + tip pattern; requires TarelGo AIA >= v0.3.5.

@@ -5,6 +5,79 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.4] — 2026-12-20
+
+The log-deck wave: **logs you can actually read** — a search engine and
+a cleaning crew for the recorder, plus the entity-centric flight deck
+around it. Core note: TarelGo AIA stays **v1.3.2**; everything below is
+plugins-only.
+
+### Added — null1-core 1.0.0 (new plugin)
+
+- **NULL1 Core — the entity-centric flight deck** over the pack's logs:
+  a passive bus observer that keeps ONE bounded SQLite deck
+  (`deck.db`) of per-entity capsules (who = the writer's NULL1, when,
+  kind llm/tool/hitl/temple/audit/plugin/agent/memory/rag, level, Trail
+  run_id, short DLP-scrubbed message). Identity is learned from
+  `custom.temple.sigil` with LATE-ARRIVAL BACKFILL; NULL1s are never
+  invented (temple stays the single source of uniqueness).
+- **The viewer**: `null1_logs` (records + the «entity → day → events»
+  tree; without a sigil — the deck overview), `null1_logs_tail`,
+  `null1_logs_summary` (errors, tool-calls, top errors, warn/error
+  share, last activity), `null1_logs_export` (jsonl | md, clean by
+  construction).
+- **The cleaning crew**: `null1_gc` applies retention PER CLASS —
+  CORE (kernel + breeds PRM/HNT/ADV: 7d/30d/90d/365d), PLUGIN (EXT/SQD/
+  TRL: 3d/14d/30d/90d), OTHER (1d/3d/7d/14d) — and the
+  `max_log_mb_per_sigil` quotas (oldest debug/info first FIFO, error
+  last). `null1_gc_status` shows the deck, the expired estimate, the
+  quota offenders, the archive and the source health. Plan by default;
+  apply needs `apply=true` AND `dry_run=false` explicitly.
+- **Never-delete honored**: `security_audit` / `compliance_evidence`
+  capsules are NEVER deleted — only archived into
+  `archive/<date>/<entity>.jsonl.gz`; a forced attempt refuses loudly.
+  Every applied pass emits `custom.logs.pruned`.
+- **Per-source health**: if tarelgo-logs goes down the deck reports
+  DEGRADED and keeps serving — a viewer that dies with its source is
+  not a viewer. Ships disabled (`default_on: false`), fail-open.
+
+### Changed — tarelgo-logs 1.2.1 → 1.3.0
+
+- **FTS5 search accelerator**: every record also lands in a local SQLite
+  full-text index (`logs_fts.db`, fs-jailed); the JSONL stays the
+  byte-stable source of truth. `log_search` is now instant over the FULL
+  corpus (active window + rotated files + `.gz` archives), with
+  pagination (limit default 100 / max 1000, offset pages back from the
+  newest) and an `engine` field (`fts5` | `scan`). No FTS5 in the
+  system → the v1.2 linear scan. `log_reindex` rebuilds the index from
+  the files at any time.
+- **sigil + kind on every record**: the writer's NULL1 (resolved
+  passively from `custom.temple.sigil`) and the event kind ride on every
+  line; all read-side filters accept `sigil` / `kind` / `since` /
+  `until` / `period`.
+- **New actions**: `log_group_by` (counts per sigil/kind/level/day/tag/
+  agent), `log_summary` (top errors, top entities, warn/error share),
+  `log_context` (the whole Trail of one run, start to end), `log_follow`
+  (cursor `tail -f` for panels — polling, no threads).
+- **Retention + GC**: `log_gc` (plan by default) applies TTL per level
+  (`retention`: 3d/14d/30d/90d), compacts survivors into
+  `archive/<name>.jsonl.gz`, enforces `max_total_mb` (oldest debug/info
+  FIFO first), honors `never_delete_kinds` (archived, never deleted) and
+  refuses `force_protected` loudly; every applied pass emits
+  `custom.logs.pruned` and writes its own audit record. `log_stats` /
+  `log_health` now expose the index status, the archive, the expired
+  estimate, the quota and the last gc. `log_export` gained
+  `format=jsonl|md|csv` and a DLP scrub (`export_scrub`).
+- Tests: `tests/test_tarelgo_logs_v13.py` (68 checks, the B4 list) —
+  run_all.sh now runs NINE suites.
+
+### Changed — security-audit 1.2.0 → 1.2.1
+
+- Subscribes to the new `custom.logs.pruned` event: every applied log
+  cleanup (tarelgo-logs `log_gc` / null1-core `null1_gc`) lands in the
+  security journal — the audit trail of what was pruned, by which
+  source, how much. No behavior change otherwise.
+
 ## [1.3.3] — 2026-12-20
 
 The sigil release: **temple 3.0.0 → 3.1.0 (THE SIGIL ECOSYSTEM)** — the

@@ -192,8 +192,12 @@ for n in (1, 2, 3):
     (log_dir / f"events.{n}.jsonl").write_text(
         json.dumps({"n": n}) + "\n", encoding="utf-8")
 active4.write_text("x" * 2000, encoding="utf-8")
-rotated = TL._rotate_if_needed(active4, max_bytes=1000, max_files=3)
+rotated, displaced = TL._rotate_if_needed(active4, max_bytes=1000,
+                                          max_files=3)
 check_("rotation happened", rotated is True)
+check_("the displaced archive name is returned (the index retag uses it)",
+       isinstance(displaced, str) and displaced.startswith("events-"),
+       repr(displaced))
 check_("events.3 moved into archive/ (not deleted)",
        (log_dir / "archive" / "events.3.jsonl").exists()
        or any(p.name.startswith("events-")

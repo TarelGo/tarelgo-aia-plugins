@@ -13,6 +13,8 @@ SUITES=(
   tests/test_null1_directory.py
   tests/test_null1_reputation.py
   tests/test_null1_security_wave.py
+  tests/test_tarelgo_logs_v13.py
+  tests/test_null1_core.py
 )
 
 FAILED=0
