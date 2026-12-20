@@ -5,6 +5,38 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.7] — the sandbox wave (kernel 1.3.3 sync)
+
+The **«Песочница» wave** synced from the main repo. No new plugins
+(the feature freeze is in force); four existing plugins extend, the
+kernel grows additively to **v1.3.3** (see the kernel CHANGELOG).
+
+### Changed
+
+- **null1-core 1.1**: per-NULL1 budgets — usage aggregated per sigil
+  (tokens, cost by provider_prices, tool/hitl counters), limits
+  (override -> class default -> off), soft/hard/off enforcement, six new
+  actions (null1_limit_set/get/check, null1_usage, null1_report,
+  null1_top), custom.null1.limit_exceeded / budget_reset events.
+- **resource-limiter 1.1**: the enforcement arm of the hard budgets —
+  blocks the next llm/tool call of an exhausted entity with
+  denied_by_null1_budget (fail-closed even in flag mode; the human gate
+  stays reachable). The only contract between the plugins is the atomic
+  snapshot file data/plugins/null1-core/budget_snapshot.json.
+- **security-audit 1.3**: journals the sandbox (custom.sandbox.*), the
+  budget (custom.null1.*) and the federation (federation.*) families.
+- **tarelgo-hub 1.2.1**: the hub_health Action Tree node — fresh /
+  stale / unavailable + the last verified HH:MM stamp.
+- **temple**: README — the real-Discourse integration run
+  (docker-compose.test.yml, one command).
+
+### Docs
+
+- PLUGIN_API.md: the optional `sandbox: true` manifest field
+  (subprocess isolation, secrets per-key over IPC, fail-closed when the
+  sandbox is off). SECURITY.md: "Plugin sandbox — optional mode" with
+  the honest threat-model scope.
+
 ## [1.3.6] — 2026-12-20
 
 The **«зафиналить красоту» wave** — packaging, honesty and the
