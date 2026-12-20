@@ -5,6 +5,77 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.5] — 2026-12-20
+
+The **Nest wave** (the Гнездо ТЗ): two standalone services + two plugin
+waves around ONE identity registry. Core note: TarelGo AIA stays
+**v1.3.2**; everything below is plugins + services only.
+
+### Added — Nest 1.0.0 (new service, `nest/`)
+
+- **The control plane**: logins (argon2id, must-change flow), invites
+  (link + QR + temp password + magic links), the instance lifecycle
+  (systemd+venv provisioning per ТЗ 3.4: OS user `ws_<slug>`, `.env`
+  600 with TARELGO_OWNER_NULL1/TGA/NEST_SSO_KEY/ISSUER vars, hardened
+  unit with MemoryMax/CPUQuota/ProtectSystem=strict, Caddy fragment,
+  ports 8001..8099), start/stop/restart/delete-with-archive,
+  autodiscovery at boot. Hard limit **5 instances** (refusal is loud);
+  1 login = 1 instance.
+- **SSO without touching the kernel** (checked: no plugin route
+  extension, no session API): Open mints a self-contained JWT
+  (HS256, 60 s, sub/slug/null1/exp/one-time jti) →
+  `<slug>.nest.domain/sso` (served by Nest through the proxy) verifies
+  and BURNS the jti; the optional **sso-gate** plugin re-verifies
+  independently on the instance and records the grant; variant B
+  (`forward_auth /sso/check`) ships in `deploy/Caddyfile.example`.
+- **Limits** (RAM/CPU/disk, admin panel) applied to the systemd units
+  IMMEDIATELY (reapply + daemon-reload); rate-limited auth (5/min/IP,
+  10 fails → 15 min lock, durable); full audit; nightly backups
+  (`nest-backup.timer`) + restore (`python3 -m nest.restore`).
+- **Dark RU/EN dashboard**, vanilla JS, polling every 10 s, "3 / 5"
+  indicator, invites with QR, limits, reset-password, audit tail.
+
+### Added — Temple Issuer 1.0.0 (new service, `temple-issuer/`)
+
+- **The ONE registry of NULL1** (the Nest ТЗ section 2): POST
+  /issue (idempotent by issuer|workspace|agent_id), /resolve, /lookup,
+  /validate (format + check + registry), GET /stats, /audit, /health.
+  Crockford Base32 25 symbols + mod-37 check — byte-compatible with
+  temple 3.1. Bearer-key (refuses to boot without one), loopback by
+  default, audit trail, NO secrets stored.
+
+### Added — sso-gate 1.0.0 (new plugin)
+
+- The instance-side SSO receiver via the kernel ingest door: verifies
+  the Nest JWT independently (key from the provisioning env, exp, slug
+  binding, one-time jti in its own fs-jailed ledger), records the grant,
+  emits `custom.sso.login` / `custom.sso.denied`. Fail-closed: no key,
+  forged, expired, foreign slug or replayed jti is a loud refusal.
+  Actions `sso_verify` / `sso_grants`.
+
+### Changed — temple 3.1.0 → 3.2.0
+
+- **issuer_mode: local | remote** — in remote mode the unified registry
+  (Temple Issuer) is the source of truth: issuance goes over HTTP
+  (idempotent), the LOCAL sigils table becomes a disposable cache
+  (cache miss → registry lookup restores it). Offline issuance fails
+  closed loudly — Temple never forks the one identity space. Provisioning
+  env (NEST_INSTANCE_SLUG, TARELGO_OWNER_NULL1, TEMPLE_ISSUER_KEY) rides
+  automatically; `temple_ping` reports `issuer_mode`.
+
+### The logging contract (the wave-wide requirement)
+
+Both services log FLAT single lines, grep-first, size-rotated (5 MB x 3),
+secret keys auto-masked (`abcd…wz`): `2026-12-20T08:30:00+03:00 INFO
+[nest] sso_accepted actor=acme ip=… target=acme 12ms`. The contract is
+pinned by `tests/test_nest_logging.py`.
+
+### Tests
+
+`tests/run_all.sh` grows by 5 suites: issuer (22), nest (51),
+sso-gate (14), temple-remote (12), logging (15) — the temple pytest
+suite (71) runs when the kernel package `aia` is on PYTHONPATH.
+
 ## [1.3.4] — 2026-12-20
 
 The log-deck wave: **logs you can actually read** — a search engine and

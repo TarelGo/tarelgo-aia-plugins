@@ -9,6 +9,12 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 
 > **AIA thinks. NEURO reasons. AIKI acts. Plugins extend.**
 
+**NEW — the Nest wave (v1.3.5):** [README-NEST.md](README-NEST.md) — the
+**TarelGo Nest** control plane (up to 5 instances, invites+QR, SSO JWT,
+limits, audit), the **Temple Issuer** unified NULL1 registry, the
+**sso-gate** plugin, and temple 3.2 with `issuer_mode=remote`. The core
+stays untouched.
+
 ---
 
 ## The pack
