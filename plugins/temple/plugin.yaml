@@ -1,5 +1,5 @@
 name: temple
-version: 3.1.0
+version: 3.0.0
 api: ">=2.0"
 description: >
   Temple — the memory & reincarnation plugin of TarelGo AIA, now crossed
@@ -24,12 +24,6 @@ description: >
   all_aiki:true, the whole AIKI pride — back to it, double confirmation +
   HITL, the old life archived, never destroyed. Minimal VPS footprint:
   one SQLite file, JSONL journals, bounded limits, no threads, no daemons.
-  v3.1 (the sigil ecosystem): temple_store/temple_put accept the writer's
-  sigil declaration and refuse a foreign NULL1 (anti-spoofing); dlp-redaction
-  1.1 keys per-sigil DLP policies on that declaration, security-audit 1.2
-  records the sigil column, and the new sigil-reputation / sigil-directory
-  plugins build the reputation ledger and the entity catalog passively from
-  custom.temple.sigil — event-driven, zero extra calls.
 entry: main.py
 permissions:
   network:
@@ -47,7 +41,7 @@ permissions:
     - {key: remote_url, title: "Remote memory endpoint (remote driver)", default: "http://127.0.0.1:9411", tip: "Base URL of your memory server (PUT /mem, GET /recall, DELETE /mem/:id, GET /ping per TEMPLE_REMOTE_API.md). For a non-local host also add it to permissions.network."}
     - {key: remote_timeout_sec, title: "Remote driver timeout (sec)", default: "8", tip: "A slow memory backend fails the call loudly (fail-closed) — Temple never silently falls back to another carrier."}
     - {key: node_tgid, title: "Node TGID stamped into fragments/snapshots", default: "", tip: "Your node identity (tga_...). Leave empty and Temple uses one stable local stamp; the TGID travels with every fragment, snapshot, sigil and lineage record."}
-    - {key: sigils, title: "NULL1 sigils (identity layer)", default: "true", tip: "v3: каждый фрагмент несёт sigil — глобально уникальный NULL1-XXXXX-...-C (Crockford Base32 + контрольный символ). Сигил выдаётся ОДИН раз на сущность; ядро продолжает работать с agent_id, Temple резолвит agent_id ↔ sigil. false = работать как в v2 (без сигилов)."}
+    - {key: sigils, title: "NULL1 sigils (identity layer)", default: "true", tip: "v3: каждый фрагмент несёт agent_sigil — глобально уникальный NULL1-XXXXX-...-C (Crockford Base32 + контрольный символ). Сигил выдаётся ОДИН раз на сущность; ядро продолжает работать с agent_id, Temple резолвит agent_id ↔ sigil. false = работать как в v2 (без сигилов)."}
     - {key: sigil_class_default, title: "Default NULL1 class", default: "EXT", tip: "Класс для агентов вне породы: PRM | HNT | ADV | EXT | SQD | TRL. Порода определяет сама: AIA→PRM, AIKI→HNT, NEURO→ADV; остальное берётся отсюда."}
     - {key: top_n, title: "Candidates fetched for recall (top-N)", default: "50", tip: "The carrier only narrows candidates; the real ranking lives in the plugin (0.65*text-match + 0.35*recency). 10-200."}
     - {key: top_k, title: "Recall results returned (top-K)", default: "8", tip: "How many ranked fragments temple_recall answers with."}
@@ -82,7 +76,7 @@ permissions:
     - {key: require_hitl_on_replace, title: "HITL on replace import", default: "true", tip: "mode=replace стирает всю память агента — только с одобрения человека."}
     - {key: hitl_timeout_sec, title: "HITL timeout (sec)", default: "15", tip: "Опрос вердикта. 15 c укладывается в дефолтный AIA_PLUGIN_ACTION_TIMEOUT=20; для долгих одобрений поднимите оба."}
 actions:
-  - {name: temple_store, description: "Записать фрагмент памяти в Храм (пост в Discourse + локальный индекс, NULL1 в метаданных). Чужая память — отказ; чужая декларация NULL1 — отказ (анти-спуфинг v3.1).", function: action_temple_store}
+  - {name: temple_store, description: "Записать фрагмент памяти в Храм (пост в Discourse + локальный индекс, сигил в метаданных). Чужая память — отказ.", function: action_temple_store}
   - {name: temple_retrieve, description: "Прочитать фрагмент по agent_id + kind + key; чужое — только из shared; remote=true — ресинк с Discourse при промахе", function: action_temple_retrieve}
   - {name: temple_list, description: "Список фрагментов агента (фильтры kind/status; rebuild=true — пересинхронизация с Discourse)", function: action_temple_list}
   - {name: temple_search, description: "Поиск по памяти: FTS5 (или LIKE) с mode=all|any; fallback — поиск Discourse + ресинк; выдача чужого — в UNTRUSTED-рамке", function: action_temple_search}
@@ -92,7 +86,7 @@ actions:
   - {name: temple_import, description: "Восстановление из снимка (merge|replace, dry_run, checksum-гейт целиком, метаданные сохраняются, HITL на replace/shared)", function: action_temple_import}
   - {name: temple_stats, description: "Здоровье Храма: счётчики, сигил агента, очередь синхронизации, карантин, размеры индекса и аудита, топик", function: action_temple_stats}
   - {name: temple_verify, description: "Проверка целостности: checksum каждого фрагмента, повреждённые — в карантин; deep=true — сначала ресинк с Discourse", function: action_temple_verify}
-  - {name: temple_put, description: "Free-form put: auto key, extended kinds (identity/task/note), tags, ttl_seconds (the Wanderer), vow (the Vow); a NULL1 declaration is allowed — must match the writer's own NULL1 (v3.1 anti-spoofing)", function: action_temple_put}
+  - {name: temple_put, description: "Free-form put: auto key, extended kinds (identity/task/note), tags, ttl_seconds (the Wanderer), vow (the Vow)", function: action_temple_put}
   - {name: temple_recall, description: "Invocation — ranked recall (top-K): 0.65*text-match + 0.35*recency; локально мгновенно, пустой кэш агента → ресинк из Храма (TTL); фильтры kind/tags/min_confidence/agent", function: action_temple_recall}
   - {name: temple_ping, description: "Carrier health + API-здоровье Discourse (Хранитель GET /u, категория GET /c/:id/show), fragment counts, active driver, node TGID, очередь", function: action_temple_ping}
   - {name: temple_snapshot, description: "Freeze the agent's CURRENT memory into the inviolable vault (Vow copies + checksummed manifest). primary:true saves it as the PRIMARY memory for reincarnation", function: action_temple_snapshot}
@@ -123,6 +117,5 @@ events:
   - custom.temple.sync
   - custom.temple.leak
   - custom.temple.sigil
-  - custom.temple.denied
 on_failure: fail-open
 default_on: false

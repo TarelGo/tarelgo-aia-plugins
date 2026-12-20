@@ -1,4 +1,4 @@
-"""temple 3.1.0 — the Discourse synthesis (offline suite).
+"""temple 3.0.0 — the Discourse synthesis (offline suite).
 
 The ТЗ checklist, offline: sigils (issue idempotent / validate catches a
 tampered check / lookup / resolve), a fragment lands in SQLite AND in
@@ -82,17 +82,8 @@ def test_put_lands_in_sqlite_and_discourse_with_sigil(tmp_path):
     row = mod._get_fragment("agentA", "fact", "language")
     assert row is not None and row["status"] == "active"
     payload = json.loads(row["body"])
-    sigil = payload["meta"]["sigil"]          # NULL1-конвенция: поле sigil
+    sigil = payload["meta"]["agent_sigil"]
     assert sigil.startswith("NULL1-")
-    # v3.0-совместимость: старые данные с agent_sigil читаются, recall их маппит
-    payload["meta"]["agent_sigil"] = payload["meta"].pop("sigil")
-    payload["checksum"] = mod._checksum(payload)      # честный пересчёт
-    mod._q("UPDATE fragments SET body=? WHERE agent_id='agentA' AND kind='fact'",
-           (json.dumps(payload, ensure_ascii=False),))
-    r = json.loads(mod.action_temple_recall(
-        {"q": "ru", "agent_id": "agentA", "kind": "fact"}, RUN_A)[1])
-    hits = r.get("hits") or []
-    assert hits and hits[0]["sigil"] == sigil
     # тема агента в Храме несёт сигил в заголовке; пост — с тегами в теле
     tid = int(row["topic_id"])
     assert tid in disc.topics and sigil in disc.topics[tid]["title"]
@@ -309,7 +300,7 @@ def test_ping_reports_discourse_api_health(tmp_path):
     mod, ctx, disc = make_temple(tmp_path)
     ok, d = mod.action_temple_ping({}, RUN_A)
     body = json.loads(d)
-    assert body["version"] == "3.1.0"
+    assert body["version"] == "3.0.0"
     assert body["sigils"] is True and "sync_pending" in body
     assert "api_health" in body and "keeper_temple_keeper" in body["api_health"]
 

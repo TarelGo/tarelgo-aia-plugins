@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Temple — the memory & reincarnation plugin (TarelGo AIA, Plugin API 2.0+), v3.1.0.
+Temple — the memory & reincarnation plugin (TarelGo AIA, Plugin API 2.0+), v3.0.0.
 
     Your agents' memory lives where you decide: local SQLite by default,
     the Discourse carrier, or any endpoint you trust.
@@ -20,14 +20,10 @@ v3.0.0 (THE DISCOURSE SYNTHESIS — максимум API, скорость, ан
     ONCE per agent (breeds map themselves: AIA → PRM, AIKI → HNT,
     NEURO → ADV, others → sigil_class_default). The kernel keeps working
     with plain agent_id; Temple resolves agent_id ↔ sigil. Every fragment
-    (payload.meta.sigil), audit record and recall hit carries the sigil.
-    NAMING (the NULL1 convention, fixed for the whole pack): inside the
-    code/API/DB the FIELD is `sigil` (temple_sigil_* actions, the sigils
-    table, payload.meta.sigil); the VALUE is always NULL1-…; everything a
-    HUMAN sees — panel text, errors, reports, docs — says NULL1 ("invalid
-    NULL1", never "sigil invalid"). The sigils table + four actions:
-    temple_sigil_issue / resolve / lookup / validate. No new entities —
-    the sigil is a JACKET over the real agent, never a replacement.
+    (payload.meta.agent_sigil), audit record and recall hit carries the
+    sigil; the sigils table + four actions: temple_sigil_issue / resolve /
+    lookup / validate. No new entities — the sigil is a JACKET over the
+    real agent, never a replacement.
   - THE SYNC QUEUE (write-behind): a store lands in the hot local index
     immediately (fast path) and rides to Discourse right away when the
     forum answers; a transient failure (transport, 429, 5xx — after the
@@ -54,22 +50,6 @@ v3.0.0 (THE DISCOURSE SYNTHESIS — максимум API, скорость, ан
     Temple speaks the server-side Api-Key protocol, Gate guards browser
     sessions; both can sit on the same forum. A Gate-AI JWT claim can
     carry the NULL1 sigil later without touching this contract.
-
-v3.1.0 (THE SIGIL ECOSYSTEM — the pack catches up with the Temple):
-  - ANTI-SPOOFING: temple_store / temple_put accept the writer's `sigil`
-    declaration (the per-sigil DLP layer keys on it) and REFUSE a foreign
-    NULL1 — nobody writes memory under somebody else's identity. A refused
-    declaration is audited with the machine error name `null1_mismatch`
-    and emitted to the bus as custom.temple.denied.
-  - The sigil ecosystem: dlp-redaction 1.1 gains per-sigil DLP policies
-    (mode floor / forced PII / threshold per NULL1 — secrets die before
-    the fragment ever leaves for Discourse), security-audit 1.2 records
-    the sigil column on every journal line, and the new sigil-reputation
-    + sigil-directory plugins subscribe to custom.temple.sigil to build
-    the reputation ledger and the entity catalog PASSIVELY (event-driven,
-    no polling, zero extra calls on the hot path). Every custom.temple.*
-    bus event now carries the writer's sigil (the NULL1 value) — the
-    ecosystem keys on it, the hot path stays untouched.
 
 v2.0.0 (THE DRIVER WAVE + PRIMARY MEMORY & REBIRTH):
   - ONE dumb four-op carrier contract (put / scan / forget / ping) with THREE
@@ -151,7 +131,7 @@ _FTS_OK = True
 
 KINDS = ("fact", "preference", "episode", "summary",
          "identity", "task", "note", "snapshot")
-PLUGIN_VERSION = "3.1.0"
+PLUGIN_VERSION = "3.0.0"
 
 # the v2 carrier vocabulary (see the CARRIERS registry in the driver section)
 CARRIER_KEYS = ("sqlite", "discourse", "remote")
@@ -220,8 +200,6 @@ def _redact_pii(text):
 # события шины (объявлены в manifest events:) — эмиссия после каждого типа
 _EVENT_MAP = {
     "store": "custom.temple.store",
-    "store_denied": "custom.temple.denied",
-    "put_denied": "custom.temple.denied",
     "forget": "custom.temple.forget",
     "export": "custom.temple.export",
     "import": "custom.temple.import",
@@ -620,19 +598,15 @@ def _quarantine(row, reason):
 
 
 def _audit(action, data):
-    # NULL1-конвенция: в записи аудита и в событии шины поле называется
-    # `sigil`, значение — NULL1-… (машина читает sigil, человек видит
-    # NULL1). Резолвим заранее — sigil должен попасть в payload события
-    # даже когда ключей в data уже восемь.
+    rec = {"ts": _now(), "plugin": "temple", "action": action, **data}
     if data.get("agent_id"):
         try:
             srow = _q("SELECT sigil FROM sigils WHERE agent_id=? AND active=1",
                       (str(data["agent_id"]),), "one")
             if srow:
-                data.setdefault("sigil", srow["sigil"])
+                rec["agent_sigil"] = srow["sigil"]
         except Exception:
             pass
-    rec = {"ts": _now(), "plugin": "temple", "action": action, **data}
     try:
         path = CTX.data_path("audit/temple_audit.jsonl")
         with _LOCK, open(path, "a", encoding="utf-8") as f:
@@ -648,9 +622,7 @@ def _audit(action, data):
     ev = _EVENT_MAP.get(action)
     if ev:
         try:
-            # sigil едет первым — не теряется в обрезке до 8 ключей
-            keys = ["sigil"] + [k for k in list(data)[:8] if k != "sigil"]
-            CTX.event_emit(ev, {k: data.get(k) for k in keys})
+            CTX.event_emit(ev, {k: data.get(k) for k in list(data)[:8]})
         except Exception:
             pass  # шина — наблюдение, никогда не рулит логикой
 
@@ -681,25 +653,22 @@ def _sigil_validate(sigil):
     """Формат + контрольный символ. Returns (ok, detail, serial|None)."""
     s = str(sigil or "").strip().upper()
     if not s.startswith(_SIGIL_PREFIX):
-        return False, ("invalid NULL1: missing %s prefix — проверьте формат "
-                       "NULL1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-C"
-                       % _SIGIL_PREFIX), None
+        return False, "missing %s prefix" % _SIGIL_PREFIX, None
     parts = s[len(_SIGIL_PREFIX):].split("-")
     if (len(parts) != 6 or any(len(p) != 5 for p in parts[:5])
             or len(parts[5]) != 1):
-        return False, ("invalid NULL1: expected %sXXXXX-XXXXX-XXXXX-XXXXX"
-                       "-XXXXX-C" % _SIGIL_PREFIX), None
+        return False, ("expected %sXXXXX-XXXXX-XXXXX-XXXXX-XXXXX-C"
+                       % _SIGIL_PREFIX), None
     serial = "".join(parts[:5])
     for ch in serial:
         if ch not in _SIGIL_VALUE:
-            return False, ("invalid NULL1: symbol '%s' is not Crockford "
-                           "Base32" % ch), None
+            return False, "symbol '%s' is not Crockford Base32" % ch, None
     cv = _sigil_check_value(serial)
     got = _SIGIL_CHECK_ALPHABET[cv] if cv is not None else "?"
     if got != parts[5]:
-        return False, ("invalid NULL1: check character mismatch "
-                       "(expected '%s', got '%s')" % (got, parts[5])), None
-    return True, "valid NULL1", serial
+        return False, ("check character mismatch (expected '%s', got '%s')"
+                       % (got, parts[5])), None
+    return True, "valid NULL1 sigil", serial
 
 
 def _sigil_new_serial():
@@ -750,7 +719,7 @@ def _sigil_issue(agent_id, class_code=None):
             return sigil, True, cls
         except sqlite3.IntegrityError:
             continue  # коллизия serial — практически невозможна, но честно
-    return None, False, "NULL1 collision after 4 attempts"
+    return None, False, "sigil collision after 4 attempts"
 
 
 def _sigil_for(agent_id):
@@ -768,21 +737,6 @@ def _sigil_lookup(sigil):
     row = _q("SELECT * FROM sigils WHERE sigil=? AND active=1",
              (str(sigil or "").strip().upper(),), "one")
     return dict(row) if row else None
-
-
-def _sigil_mismatch(agent_id, declared):
-    """v3.1 anti-spoofing: a fragment may DECLARE its sigil (the per-sigil
-    DLP layer keys on that declaration), but the declaration must MATCH
-    the writer's own NULL1 — claiming somebody else's identity is refused.
-    Returns an error string or '' (no declaration / sigils off)."""
-    want = str(declared or "").strip().upper()
-    if not want:
-        return ""
-    own = _sigil_for(agent_id)
-    if own and want != own:
-        return ("NULL1 mismatch: %s is not this agent's NULL1 (%s) — "
-                "declared identity refused" % (want, own))
-    return ""
 
 
 # ------------------------------------------------------------ leak guard
@@ -1256,9 +1210,8 @@ def _store_fragment(agent_id, kind, fkey, value, run_ctx, confidence=None,
     индекс → аудит → событие. Держит _STORE_LOCK: два одновременных вызова
     на один ключ не создадут в Храме дублей. meta_extras — v2-поля
     (node_tgid, immutable/Vow, expires_at/Wanderer, tags, snapshot-пометки),
-    они едут ВНУТРИ payload["meta"] вместе с v3 sigil (значение NULL1-…;
-    в v3.0 поле называлось agent_sigil — при чтении маппится в sigil) —
-    старые читатели их просто игнорируют."""
+    они едут ВНУТРИ payload["meta"] вместе с v3 agent_sigil — старые
+    читатели их просто игнорируют."""
     with _STORE_LOCK:
         max_kb = int(_cfg("max_fragment_kb", "32"))
         if isinstance(value, str):
@@ -1312,10 +1265,7 @@ def _store_fragment(agent_id, kind, fkey, value, run_ctx, confidence=None,
         sigil = _sigil_for(agent_id)
         if sigil:
             meta_v3 = payload.setdefault("meta", {})
-            if "agent_sigil" in meta_v3 and "sigil" not in meta_v3:
-                # NULL1-конвенция: v3.0-данные маппим в новое имя поля
-                meta_v3["sigil"] = meta_v3["agent_sigil"]
-            meta_v3.setdefault("sigil", sigil)
+            meta_v3.setdefault("agent_sigil", sigil)
         if visibility == "shared" and _truthy(_cfg("injection_screen", "true")):
             hints = _scan_injection(value)
             if hints:
@@ -1431,12 +1381,6 @@ def action_temple_store(params, run_ctx):
             _audit("store_denied", {"agent_id": p.get("agent_id"), "by": own,
                                     "reason": refused})
             return False, refused
-        bad_sigil = _sigil_mismatch(agent_id, p.get("sigil"))
-        if bad_sigil:
-            _audit("store_denied", {"agent_id": agent_id, "by": own,
-                                    "reason": bad_sigil,
-                                    "error": "null1_mismatch"})
-            return False, bad_sigil
         kind = str(p.get("kind") or "").strip()
         fkey = str(p.get("key") or "").strip()
         if kind not in KINDS:
@@ -2517,12 +2461,6 @@ def action_temple_put(params, run_ctx):
         agent_id, refused = _locked_agent(p, own, "put")
         if agent_id is None:
             return False, refused
-        bad_sigil = _sigil_mismatch(agent_id, p.get("sigil"))
-        if bad_sigil:
-            _audit("put_denied", {"agent_id": agent_id, "by": own,
-                                  "reason": bad_sigil,
-                                  "error": "null1_mismatch"})
-            return False, bad_sigil
         kind = str(p.get("kind") or "fact").strip()
         if kind not in KINDS or kind == "snapshot":
             return False, ("kind must be one of %s (not 'snapshot' — use "
@@ -2676,8 +2614,7 @@ def action_temple_recall(params, run_ctx):
                 "confidence": payload.get("confidence"),
                 "created_at": payload.get("created_at"),
                 "node_tgid": (payload.get("meta") or {}).get("node_tgid", ""),
-                "sigil": ((payload.get("meta") or {}).get("sigil")
-                          or (payload.get("meta") or {}).get("agent_sigil", "")),
+                "sigil": (payload.get("meta") or {}).get("agent_sigil", ""),
                 "snippet": _frag_value_text(r)[:280],
             })
         result = {"query": query, "count": len(out), "candidates": len(cand),
@@ -3626,12 +3563,10 @@ def action_temple_sigil_lookup(params, run_ctx):
         sigil = str(p.get("sigil") or "").strip()
         ok_v, detail_v, _serial = _sigil_validate(sigil)
         if not ok_v:
-            return False, detail_v
+            return False, "invalid sigil: %s" % detail_v
         rec = _sigil_lookup(sigil)
         if not rec:
-            return False, ("unknown NULL1: %s — не выдан этому узлу "
-                           "(temple_sigil_lookup видит только локальную "
-                           "таблицу sigils)" % sigil)
+            return False, "unknown sigil: %s" % sigil
         return True, json.dumps({"sigil": rec["sigil"],
                                  "agent_id": rec["agent_id"],
                                  "class": rec["class"],
