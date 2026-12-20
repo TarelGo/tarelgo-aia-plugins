@@ -14,6 +14,14 @@ except ImportError:  # pragma: no cover
 DEFAULTS = {
     "domain": "nest.example.com",
     "instances_domain": "",           # default: domain without the leading "nest."
+    # access_mode — how instance admin panels are reached (the ТЗ add-on):
+    #   "subdomain" — <slug>.<instances_domain> via the reverse proxy (TLS);
+    #   "port"      — NO domains at all: every panel is its own port on the
+    #                 SAME local IP (bind_ip), ideal for SSH port forwarding:
+    #                 ssh -L 8001:127.0.0.1:8001 user@vps -> http://127.0.0.1:8001/
+    #   "both"      — subdomain URLs stay, port URLs are shown too.
+    "access_mode": "subdomain",
+    "bind_ip": "127.0.0.1",           # the local IP shown in port-mode URLs
     "max_instances": 5,               # hard per the ТЗ, field stays for the future
     "session_ttl_min": 60,
     "sso_jwt_ttl_sec": 60,

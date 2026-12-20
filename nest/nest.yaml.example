@@ -4,6 +4,16 @@ nest:
   domain: "nest.example.com"          # the Nest dashboard host
   instances_domain: "nest.example.com" # subdomains <slug>.<instances_domain>
                                        # (empty -> domain without leading "nest.")
+  # --- access without domains (SSH port forwarding) ---
+  # access_mode: "subdomain" | "port" | "both"
+  #   port: every instance admin panel is its own PORT on the SAME local IP
+  #         (bind_ip) — no domains, no subdomains, no reverse proxy needed:
+  #           ssh -L 8001:127.0.0.1:8001 user@vps
+  #           open http://127.0.0.1:8001/<panel-path>/
+  #         Nest skips Caddy fragment generation entirely in this mode.
+  #   both: subdomain URLs keep working, port URLs are shown as well.
+  access_mode: "subdomain"
+  bind_ip: "127.0.0.1"                # the local IP the port-mode URLs show
   max_instances: 5                    # hard per the ТЗ
   session_ttl_min: 60
   sso_jwt_ttl_sec: 60

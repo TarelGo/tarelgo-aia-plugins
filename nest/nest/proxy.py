@@ -15,6 +15,15 @@ MAIN_HINT = """# Main Caddyfile — import the Nest-generated fragments:
 # needed (Caddy watches imports since v2.7 — otherwise systemctl reload caddy).
 """
 
+PORT_MODE_HINT = """# access_mode: port — NO subdomain fragments are generated.
+# Every instance admin panel is its own port on the same local IP
+# (bind_ip). Reach them via SSH port forwarding, no domains involved:
+#
+#   ssh -L 8001:127.0.0.1:8001 user@vps      # then open http://127.0.0.1:8001/<panel-path>/
+#
+# See nest/README.md — "Port mode".
+"""
+
 
 def fragment(cfg, slug, port, sso_landing=True):
     """One instance subdomain: <slug>.<instances_domain> -> 127.0.0.1:port.
@@ -46,9 +55,26 @@ def fragment(cfg, slug, port, sso_landing=True):
 
 def write_all(cfg, log, instances):
     """Rewrite the fragment directory from the CURRENT instance list
-    (create/delete/autodiscover all funnel through here)."""
+    (create/delete/autodiscover all funnel through here).
+
+    access_mode=port skips subdomain fragments entirely: no domains are
+    configured, the panels live on their own ports of bind_ip (stale
+    fragments from a previous subdomain setup are cleaned up)."""
     pdir = str(cfg.proxy_dir)
     os.makedirs(pdir, exist_ok=True)
+    if str(getattr(cfg, "access_mode", "subdomain") or "subdomain") == "port":
+        removed = 0
+        with open(os.path.join(pdir, "00-port-mode-README.caddy"), "w",
+                  encoding="utf-8") as fh:
+            fh.write(PORT_MODE_HINT)
+        for name in os.listdir(pdir):
+            if name.endswith(".caddy") and name != "00-port-mode-README.caddy":
+                os.remove(os.path.join(pdir, name))
+                removed += 1
+        ev(log, "info", "proxy_skipped_port_mode", dir=pdir,
+           removed_fragments=removed, hint="panels live on bind_ip ports",
+           dry_run=bool(cfg.dry_run))
+        return
     with open(os.path.join(pdir, "00-main-README.caddy"), "w",
               encoding="utf-8") as fh:
         fh.write(MAIN_HINT)

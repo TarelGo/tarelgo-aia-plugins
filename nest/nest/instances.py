@@ -413,6 +413,16 @@ class InstanceManager:
         return synced
 
     # ------------------------------------------------------------ secrets
+    def admin_path(self, slug):
+        """The hidden AIA panel path the owner chose on the invite. Nest
+        never KEEPS it (no DB row, no API) — it reads it back from the
+        instance .env it wrote, only to build port-mode deep links."""
+        row = self.db.q("SELECT * FROM instances WHERE slug=?", (slug,), "one")
+        if not row:
+            return ""
+        return self._read_env_value(
+            os.path.join(str(row["data_dir"]), ".env"), "AIA_ADMIN_PATH")
+
     def env_of(self, slug):
         """Provisioning-time values Nest OWNS (TGA/PORT/paths). Nest never
         exposes the .env file itself (ТЗ 3.10: instance secrets stay

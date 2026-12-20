@@ -5,6 +5,68 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.6] — 2026-12-20
+
+The **«зафиналить красоту» wave** — packaging, honesty and the
+domain-free Nest access the ТЗ add-on asked for. No new plugins (the
+feature freeze is in force, see ROADMAP.md); the core stays **v1.3.2**.
+
+### Added — Nest 1.1.0: port mode (access WITHOUT domains)
+
+- **`access_mode: subdomain | port | both`** + `bind_ip` in nest.yaml:
+  in `port` mode every instance admin panel is its own PORT on the SAME
+  local IP — no domains, no subdomains, no reverse proxy, no TLS certs.
+  Built for SSH port forwarding (`ssh -L 8001:127.0.0.1:8001 user@vps`).
+- The dashboard shows a **port URL per instance** plus an SSH-tunnel hint
+  card; **Open** keeps the SSO redirect on the SAME origin the dashboard
+  is served from (Nest's own `/sso` page, slug as a query param) and the
+  landing carries the DIRECT deep link to the hidden panel
+  (`http://bind_ip:port/<panel-path>/`, read back from the instance .env
+  Nest wrote — still never stored in the DB).
+- In `port` mode the proxy fragment directory gets NO subdomain fragments
+  (stale ones are cleaned up); `both` keeps subdomains AND shows ports.
+- **+17 test checks** (`tests/test_nest_port_mode.py`): deep links,
+  same-origin redirects, both-modes, stale-fragment cleanup. Nest
+  VERSION 1.0.0 → 1.1.0.
+
+### Added — the template library (6 one-command Trails)
+
+- `templates/` — Content Repurposer (THE pet case: RSS → NEURO → guard →
+  HITL in Telegram → publish), Competitor Page Watch («Дозор»), GitHub
+  Issue Triage, Morning Briefing, Forum Lead Harvesting, Weekly VPS
+  Audit. Each folder: `template.yaml` (panel-importable agent) +
+  `trail.json` (the bare tree) + `README.md` (setup + honest notes).
+- `scripts/template-install.py <name> --url ... --passphrase ...` —
+  one command, stdlib-only: logs into the panel and imports through the
+  agent-import door (session-bound CSRF included).
+- `TRAIL_LIBRARY.md` — the library index, pet case first.
+
+### Added — honest documentation wave
+
+- README: the pet-case GIF right after the first line, the seven-word
+  glossary, the one-command quickstart.
+- PLUGINS.md: the **Access column** for every publisher (X — paid tier,
+  Medium — frozen, LinkedIn — limited, Reddit — password grant, the rest
+  — free) + "Platform APIs evolve" note; the 8 missing catalog rows
+  (atlas, courier, diagnostics-dashboard/station, github-bridge,
+  pride-call, scribe, web-eye); count corrected 59 → 72.
+- SECURITY.md: plugins run in-process — sandbox isolation is on the
+  roadmap. ROADMAP.md: feature freeze until 20 live users. CODEOWNERS:
+  every path owned.
+
+### Changed — Ollama offline mode
+
+- net-doctor 1.1.0: `llm_ping` pings the LOCAL LLM server first
+  (`LOCAL_LLM_BASE_URL`, default stock Ollama `http://127.0.0.1:11434`);
+  overridable per deployment through `endpoints_json` for vLLM/LM Studio.
+  (The kernel-side OR-chain slot itself is documented in the main repo:
+  `LOCAL_LLM_BASE_URL` + `LOCAL_LLM_MODEL` join the chain FIRST when set.)
+
+### Removed
+
+- `PUSH-TO-PLUGINS-REPO.md` — the wave-by-wave push instructions; the
+  pack lives in the repo now, release notes live here in CHANGELOG.md.
+
 ## [1.3.5] — 2026-12-20
 
 The **Nest wave** (the Гнездо ТЗ): two standalone services + two plugin

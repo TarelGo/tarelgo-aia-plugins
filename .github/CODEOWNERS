@@ -1,0 +1,8 @@
+# Bus factor: every path is owned, a co-maintainer is welcome.
+# See README.md — "Roadmap".
+
+* @TarelGo
+/plugins/ @TarelGo
+/nest/ @TarelGo
+/temple-issuer/ @TarelGo
+/templates/ @TarelGo

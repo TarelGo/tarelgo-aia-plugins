@@ -1,4 +1,4 @@
-# TarelGo Nest 1.0 — the control plane of the Nest
+# TarelGo Nest 1.1 — the control plane of the Nest
 
 One dashboard, up to **5 independent TarelGo AIA instances** (hard limit),
 one unified NULL1 registry (Temple Issuer), invites with QR, SSO via
@@ -16,9 +16,64 @@ Nest ──HTTP──→ Temple Issuer            (owner NULL1 per login)
 Instance ──HTTP──→ Temple Issuer        (agent NULL1, temple issuer_mode=remote)
 ```
 
+**No domains? No problem.** `access_mode: port` drops the whole domain
+tier: every admin panel is its own PORT on the same local IP — built for
+SSH port forwarding (see "Port mode" below).
+
+## Quickstart — 3 commands to the first login
+
+```bash
+pip install -r nest/requirements.txt
+NEST_SSO_KEY=$(openssl rand -hex 32) NEST_ISSUER_KEY=$(openssl rand -hex 24) \
+  python3 nest/run.py &                       # Nest on 127.0.0.1:9000
+ISSUER_API_KEY=$(openssl rand -hex 24) python3 temple-issuer/run.py &  # Issuer on 127.0.0.1:9100
+```
+
+Open `http://127.0.0.1:9000` → the first-boot page asks for the first
+admin login → done. Then the dashboard creates invites; the next three
+steps (invite → accept → instance) happen in the browser. Production
+paths/systemd come from `deploy/install.sh`.
+
 - 1 login = 1 instance (enforced); the 6th instance is refused loudly.
 - Each instance = its own TGA node of the federation (`tga_xxxxxxxx`).
 - Nest is NOT a federation node — it is the nest.
+
+## Port mode — access WITHOUT any domains (SSH tunnels)
+
+Several logins, each reaching THEIR instance admin panel on its own port
+of the same local IP. No domains, no subdomains, no reverse proxy, no
+TLS certs — the exact setup for `ssh -L` workflows:
+
+```yaml
+# nest.yaml
+nest:
+  access_mode: "port"     # subdomain | port | both
+  bind_ip: "127.0.0.1"    # the local IP the panel URLs show
+```
+
+```bash
+ssh -L 9000:127.0.0.1:9000 -L 8001:127.0.0.1:8001 user@vps
+# then in the browser:
+open http://127.0.0.1:9000/                 # the Nest dashboard
+open http://127.0.0.1:8001/<panel-path>/     # acme's admin panel
+```
+
+What changes in port mode:
+
+- The dashboard shows a **port URL per instance** and an SSH-tunnel hint
+  card (`ssh -L <port>:127.0.0.1:<port> user@vps`).
+- **Open** keeps the SSO redirect on the SAME origin the dashboard is
+  served from (Nest's own `/sso` page — the slug rides as a query param,
+  there is no subdomain to derive it from); after verification the
+  landing carries the DIRECT deep link to the hidden panel
+  (`http://bind_ip:port/<panel-path>/`).
+- The Caddy fragment directory gets NO subdomain fragments (stale ones
+  from a previous subdomain setup are cleaned up) — just a README note.
+- `access_mode: both` keeps subdomains working AND shows port URLs.
+
+The instances still bind `127.0.0.1:8001..8099` exactly as before — port
+mode is a routing/UX change, not a new listening surface. Everything is
+covered by `tests/test_nest_port_mode.py` (17 checks).
 
 ## Data model (nest.db)
 
@@ -44,7 +99,7 @@ Instance ──HTTP──→ Temple Issuer        (agent NULL1, temple issuer_mo
 | GET | `/instances` | session | owner: own; admin: all + `n/5` |
 | POST | `/instances/:slug/start·stop·restart` | owner/admin | systemctl |
 | GET | `/instances/:slug/status` | owner/admin | status, version, disk |
-| POST | `/instances/:slug/open` | owner/admin | one-time SSO JWT → redirect |
+| POST | `/instances/:slug/open` | owner/admin | one-time SSO JWT → redirect (subdomain landing, or the same-origin `/sso` in port mode) |
 | DELETE | `/instances/:slug` | admin | stop → archive → remove unit |
 | PUT | `/settings/limits` | admin | RAM/CPU/disk limits (rewrites units NOW) |
 | PUT | `/settings/instance` | admin | per-instance sso-gate ingest URL |
@@ -110,7 +165,9 @@ a data_dir first (`backups/deleted/`).
 
 `nest.yaml` (see `nest.yaml.example`) + env secrets only:
 `NEST_SSO_KEY`, `NEST_ISSUER_KEY` (`/etc/nest/nest.env`, created by
-`deploy/install.sh`). Nothing secret ever lives in yaml or the repo.
+`deploy/install.sh`). Access mode: `access_mode` (subdomain | port |
+both) + `bind_ip` — see "Port mode" above. Nothing secret ever lives in
+yaml or the repo.
 
 ## Logs — grep recipes (flat, single-line, rotated 5 MB x 3)
 
@@ -139,4 +196,6 @@ NEST_SSO_KEY=$(openssl rand -hex 32) NEST_ISSUER_KEY=… python3 run.py
 ```
 
 Tests: `python3 tests/test_nest_service.py` (51 checks, dry-run mode —
-no systemd needed; the real issuer app runs in-process).
+no systemd needed; the real issuer app runs in-process) and
+`python3 tests/test_nest_port_mode.py` (17 checks — the domain-free
+access wave).

@@ -31,7 +31,7 @@ from .issuer_client import IssuerClient, IssuerError
 from .logutil import ev, new_req, setup_logger
 from . import ui
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def create_app(cfg=None, issuer=None, log=None):
@@ -141,6 +141,28 @@ def create_app(cfg=None, issuer=None, log=None):
     def _owns(sess, row):
         return bool(sess["login"]["is_admin"]) or \
             int(row["login_id"]) == int(sess["login"]["id"])
+
+    # ------------------------------------------- access modes (no domains)
+    # "port" mode answers the ТЗ add-on: several logins, each reaching its
+    # instance admin panel on its OWN port of the SAME local IP — perfect
+    # for SSH port forwarding, zero domains/subdomains involved.
+    def _access_mode():
+        return str(getattr(cfg, "access_mode", "subdomain") or "subdomain")
+
+    def _bind_ip():
+        return str(getattr(cfg, "bind_ip", "127.0.0.1") or "127.0.0.1")
+
+    def _port_url(row, path=""):
+        return "http://%s:%d%s" % (_bind_ip(), int(row["port"]), path)
+
+    def _sub_url(slug, path=""):
+        return "https://%s.%s%s" % (slug, cfg.instances_domain, path)
+
+    def _panel_deep_url(row):
+        """Direct panel link (port mode): bind_ip:port + the hidden path
+        the owner chose on the invite (read back from the instance .env)."""
+        ap = (mgr.admin_path(row["slug"]) or "").strip("/")
+        return _port_url(row, "/%s/" % ap if ap else "/")
 
     # -------------------------------------------------------------- boot
     @app.on_event("startup")
@@ -495,13 +517,23 @@ def create_app(cfg=None, issuer=None, log=None):
         rows = db.q("SELECT COUNT(*) n FROM instances", mode="one")["n"]
         _audit("invite_used", actor=slug, ip=ip, target=slug,
                null1=null1, class_=str(row["class"]))
-        # the proxy fragment lands WITH the instance (ТЗ 3.7)
+        # the proxy fragment lands WITH the instance (ТЗ 3.7) — port mode
+        # skips subdomain fragments entirely (no domains involved)
         proxymod.write_all(cfg, log, db.q("SELECT * FROM instances"))
+        inst_row = db.q("SELECT * FROM instances WHERE slug=?", (slug,), "one")
+        port_url = _panel_deep_url(inst_row) if inst_row else \
+            _port_url({"port": int(cfg.port_min)}, "/")
         ev(log, "info", "instance_ready", slug=slug,
            url="%s.%s" % (slug, cfg.instances_domain),
-           dur_ms=(time.time() - t0) * 1000)
+           access_mode=_access_mode(), dur_ms=(time.time() - t0) * 1000)
+        url = port_url if _access_mode() == "port" else \
+            "https://%s.%s/" % (slug, cfg.instances_domain)
         return {"ok": True, "slug": slug, "null1": null1,
-                "url": "https://%s.%s" % (slug, cfg.instances_domain),
+                "url": url,
+                "port_url": port_url,
+                "subdomain_url": "https://%s.%s/" % (slug,
+                                                     cfg.instances_domain),
+                "access_mode": _access_mode(),
                 "panel_path": "/%s/" % panel_path,
                 "note": "save the panel path — Nest never stores it",
                 "instances": rows}
@@ -525,8 +557,12 @@ def create_app(cfg=None, issuer=None, log=None):
                         "tga": row["tga"] or "", "port": row["port"],
                         "status": "running" if active else "stopped",
                         "version": row["version"] or "",
-                        "created_at": row["created_at"]})
+                        "created_at": row["created_at"],
+                        "port_url": _port_url(row, "/"),
+                        "subdomain_url": _sub_url(row["slug"], "/")})
         return {"ok": True, "instances": out,
+                "access_mode": _access_mode(),
+                "bind_ip": _bind_ip(),
                 "limit": {"used": db.q("SELECT COUNT(*) n FROM instances",
                                        mode="one")["n"],
                           "max": int(cfg.max_instances)}}
@@ -595,6 +631,18 @@ def create_app(cfg=None, issuer=None, log=None):
         token = sec.jwt_encode(payload, cfg.sso_key)
         _audit("sso_issued", actor=sess["login"]["login"], ip=_ip(request),
                target=slug, ttl_sec=ttl)
+        if _access_mode() == "port":
+            # No domains anywhere: the landing is Nest's OWN /sso on the
+            # SAME origin the dashboard is served from (an SSH tunnel keeps
+            # working — the redirect never leaves the forwarded port). The
+            # slug rides as a query param (no subdomain to derive it from).
+            base = str(request.base_url).rstrip("/")
+            return {"ok": True,
+                    "redirect": "%s/sso?token=%s&slug=%s" % (
+                        base, urllib.parse.quote(token),
+                        urllib.parse.quote(slug)),
+                    "port_url": _panel_deep_url(row),
+                    "ttl_sec": ttl}
         return {"ok": True, "redirect": "https://%s.%s/sso?token=%s" % (
             slug, cfg.instances_domain, urllib.parse.quote(token)),
             "ttl_sec": ttl}
@@ -663,8 +711,14 @@ def create_app(cfg=None, issuer=None, log=None):
         ingest_url = str(db.setting("sso_ingest_url:%s" % pslug, "") or "")
         _audit("sso_accepted", actor=str(payload.get("sub")), ip=ip,
                target=pslug, null1=str(payload.get("null1")))
+        panel_url = ""
+        if _access_mode() == "port":
+            irow = db.q("SELECT * FROM instances WHERE slug=?", (pslug,), "one")
+            if irow:
+                panel_url = _panel_deep_url(irow)
         return HTMLResponse(ui.sso_landing_page(
-            str(payload.get("sub")), pslug, ingest_url, token))
+            str(payload.get("sub")), pslug, ingest_url, token,
+            panel_url=panel_url))
 
     @app.get("/sso/check")
     async def sso_check(request: Request):

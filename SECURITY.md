@@ -32,6 +32,10 @@ audit listed here, open a discussion or write to `security@tarelgo.com`.
   offline-verifiable), not tamper-PROOF: an attacker with root on the
   VPS can rewrite files; the chain then reports BROKEN, which is exactly
   the point.
+- The plugins run **in-process** with the kernel: hooks execute on
+  worker pools with hard timeouts and a crash degrades the plugin —
+  never the kernel — but they are not OS-level sandboxed. **Sandbox
+  isolation is on the roadmap** ([ROADMAP.md](ROADMAP.md)).
 - Where a claim and the code could drift apart, the README states the
   behavior the tests actually pin (see `tests/`).
 

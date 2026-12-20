@@ -1,19 +1,39 @@
 # TarelGo AIA Plugins — Free Pack
 
-**Free, MIT-licensed plugins for the TarelGo AIA orchestrator.**
+![The pet Trail in 30 seconds: RSS -> NEURO -> guard -> HITL -> publish](docs/pet-trail.gif)
+
+**Free, MIT-licensed plugins for the TarelGo AIA orchestrator.** The pet Trail — one command from clone to a working scenario (see [templates/content-repurposer](templates/content-repurposer)):
+
+```bash
+python3 scripts/template-install.py content-repurposer \
+    --url http://127.0.0.1:8000/<your-hidden-admin-path> --passphrase '...'
+```
 
 Thin kernel, thick plugins: every extension here is a self-contained folder with a `plugin.yaml` manifest and a single `plugin.py`, dropped into your `plugins/` directory and switched on from the admin panel.
+
+**The seven words** (the whole vocabulary you need):
+
+| Word | Meaning |
+|---|---|
+| **Pride** | your crew of agents — AIA Prime, AIKI hunters, NEURO advisors |
+| **Trail** | one automation scenario — a JSON action tree a task executes |
+| **Patrol** | the scheduler that fires Trails on windows and schedules |
+| **NULL1** | the ONE identity sigil of every entity (`NULL1-XXXXX-…-C`) |
+| **Temple** | the memory & reincarnation carrier of the pride |
+| **Nest** | the control plane: up to 5 instances, invites+QR, SSO, limits — [README-NEST.md](README-NEST.md) |
+| **Issuer** | Temple Issuer — the unified NULL1 registry service (`temple-issuer/`) |
 
 Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com).  
 Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 
 > **AIA thinks. NEURO reasons. AIKI acts. Plugins extend.**
 
-**NEW — the Nest wave (v1.3.5):** [README-NEST.md](README-NEST.md) — the
-**TarelGo Nest** control plane (up to 5 instances, invites+QR, SSO JWT,
-limits, audit), the **Temple Issuer** unified NULL1 registry, the
-**sso-gate** plugin, and temple 3.2 with `issuer_mode=remote`. The core
-stays untouched.
+**NEW — the Nest wave (v1.3.6):** [README-NEST.md](README-NEST.md) — the
+**TarelGo Nest 1.1** control plane (up to 5 instances, invites+QR, SSO JWT,
+limits, audit, **and access WITHOUT any domains: every admin panel on its
+own port of one local IP — perfect for SSH port forwarding**), the
+**Temple Issuer** unified NULL1 registry, the **sso-gate** plugin, and
+temple 3.2 with `issuer_mode=remote`. The core stays untouched.
 
 ---
 
@@ -32,22 +52,22 @@ stays untouched.
 
 ### Publishers
 
-| Plugin | Action | Platform |
-|---|---|---|
-| `wordpress-publisher` | `wordpress_post` | REST + Application Passwords, draft-first |
-| `ghost-publisher` | `ghost_post` | Admin API, stdlib JWT |
-| `medium-publisher` | `medium_post` | Medium API |
-| `devto-publisher` | `devto_post` | Forem API |
-| `hashnode-publisher` | `hashnode_post` | GraphQL `publishPost` |
-| `telegram-publisher` | `tg_post` | Bot API channel posts |
-| `discord-publisher` | `discord_post` | Incoming webhook |
-| `mastodon-publisher` | `mastodon_post` | Statuses with visibility/CW |
-| `bluesky-publisher` | `bluesky_post` | ATProto with app password |
-| `vk-publisher` | `vk_post` | Wall posts, attachments |
-| `x-publisher` | `x_post` | X API v2, OAuth 2.0 |
-| `reddit-publisher` | `reddit_post` | Script-app OAuth |
-| `linkedin-publisher` | `linkedin_post` | Versioned Posts API |
-| `utm-link-builder` | `utm_build` | Deterministic UTM tagging, no network |
+| Plugin | Action | Platform | Access |
+|---|---|---|---|
+| `wordpress-publisher` | `wordpress_post` | REST + Application Passwords, draft-first | free |
+| `ghost-publisher` | `ghost_post` | Admin API, stdlib JWT | free |
+| `medium-publisher` | `medium_post` | Medium API | **frozen** — Medium paused new API integrations |
+| `devto-publisher` | `devto_post` | Forem API | free |
+| `hashnode-publisher` | `hashnode_post` | GraphQL `publishPost` | free |
+| `telegram-publisher` | `tg_post` | Bot API channel posts | free |
+| `discord-publisher` | `discord_post` | Incoming webhook | free |
+| `mastodon-publisher` | `mastodon_post` | Statuses with visibility/CW | free |
+| `bluesky-publisher` | `bluesky_post` | ATProto with app password | free |
+| `vk-publisher` | `vk_post` | Wall posts, attachments | free |
+| `x-publisher` | `x_post` | X API v2, OAuth 2.0 | **paid tier** — X API v2 posting needs a paid tier; the plugin refuses loudly (403/429) |
+| `reddit-publisher` | `reddit_post` | Script-app OAuth | **password grant** — script apps only, no OAuth app review |
+| `linkedin-publisher` | `linkedin_post` | Versioned Posts API | **limited** — approval-bound partner access |
+| `utm-link-builder` | `utm_build` | Deterministic UTM tagging, no network | free |
 
 ### Commenters
 
@@ -68,7 +88,7 @@ stays untouched.
 | `rss-reader` | `rss_poll`, `rss_tail` | RSS/Atom parsed with stdlib, per-feed hourly caps |
 | `page-watch` | `page_check`, `page_tail` | SHA-256 over normalized text, triggers task on change |
 | `searxng-search` | `searxng_search` | Web research through your self-hosted SearXNG (no API keys) |
-| `net-doctor` | `net_probe`, `net_dns_check`, `llm_ping`, `disk_check`, `net_report` | DNS/TCP/TLS probes, LLM API liveness, disk-space sensor for the audit wave |
+| `net-doctor` | `net_probe`, `net_dns_check`, `llm_ping`, `disk_check`, `net_report` | DNS/TCP/TLS probes, LLM API liveness (local first — Ollama via LOCAL_LLM_BASE_URL), disk-space sensor for the audit wave |
 | `files-io` | `files_read`, `files_write`, `files_list` | UTF-8 files inside kernel-jailed sandbox |
 
 ### Forum bridge
@@ -185,12 +205,14 @@ The security-wave plugins ship standalone suites (no kernel needed):
 make test          # or: bash tests/run_all.sh
 ```
 
-Nine suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave (chain continuity across archives, never-delete default), the fail-closed source scan (no `verify=False`, no `allow_unsigned`, defaults required), the NULL1 wave — sigil-directory, sigil-reputation and the security-audit `sigil` column + dlp per-NULL1 policies — and the log-deck wave — tarelgo-logs v1.3 (FTS5 sync, gc TTL/quota/never-delete, context, follow) and null1-core (per-entity viewer, per-class gc, quotas, archive). The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
+Fifteen suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave, the fail-closed source scan, the NULL1 wave (sigil-directory, sigil-reputation, the security-audit `sigil` column, dlp per-NULL1 policies, null1-core), the log-deck wave (tarelgo-logs v1.3), the Nest wave — issuer service, Nest service (51 checks), sso-gate, temple remote mode, Nest logging — and the Nest **port mode** (17 checks: domain-free access, SSH-tunnel redirects, deep panel links, proxy fragments skipped). The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
 
 ---
 
 ## Changelog
 
+- **1.3.6** — the «зафиналить красоту» wave: **Nest 1.1 port mode** (access WITHOUT domains — every admin panel on its own port of one local IP, built for SSH port forwarding; `access_mode: subdomain | port | both`), the **template library** (6 one-command Trails incl. the pet case, `scripts/template-install.py`), **Ollama offline mode** (net-doctor pings the local LLM first), honest publisher **Access column**, the pet-case GIF, glossary, ROADMAP (feature freeze), CODEOWNERS. See [CHANGELOG.md](CHANGELOG.md).
+- **1.3.5** — the Nest wave: **TarelGo Nest 1.0** control plane (logins/invites+QR/instances/systemd provisioning/SSO JWT/limits/audit/backups, dark RU/EN dashboard), **Temple Issuer 1.0** (the unified NULL1 registry, idempotent issue), **sso-gate 1.0** (instance-side SSO receiver), **temple 3.2** (issuer_mode remote, local sigils = disposable cache), flat grep-first logging everywhere, deploy units + installer, +114 test checks. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.4** — The log-deck wave: logs you can actually read. tarelgo-logs 1.3 gains a SQLite FTS5 search accelerator (full-corpus search incl. the .gz archives, `log_reindex` healing), the writer's NULL1 + event kind on every record and a real cleaning crew (`log_gc`: TTL per level, compaction, `max_total_mb` quota, never-delete kinds archived, every pass audited via `custom.logs.pruned`). NEW plugin `null1-core` — the entity-centric flight deck: per-NULL1 viewer (records + the «entity → day → events» tree, summary, export) with retention PER CLASS (CORE/PLUGIN/OTHER) and per-entity MB quotas. security-audit 1.2.1 journals the cleanup notices. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.3** — Temple 3.1 (the sigil ecosystem): the pack catches up with the Temple — NULL1 naming convention everywhere (field `sigil`, value `NULL1-…`, humans read NULL1), anti-spoofing on temple writes with the new `custom.temple.denied` event, per-NULL1 DLP policies (dlp-redaction 1.1), the `sigil` column on every audit line (security-audit 1.2) and TWO new passive plugins: `sigil-directory` + `sigil-reputation`. Temple 3.0 itself is the Discourse synthesis: write-behind sync queue, recall parity, reincarnation on a fresh instance, PII redaction + leak-guard. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.1-security1** — the fail-closed wave: email-link verdicts bound to one-time codes (spoofed `From:` without the code refuses + audits), webhook-hub HMAC required by default (breaking change for hooks without a secret), audit journals rotated to an archive and never deleted by default (`TARELGO_AUDIT_MAX_MB`), net-doctor `disk_check`, refusal audit events in the transports. See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
@@ -200,6 +222,8 @@ Nine suites must print ALL GREEN: the email-link one-time-code verdict, the webh
 ---
 
 ## Roadmap
+
+**Feature freeze: no new plugins until 20 live users.** The next work is templates, Ollama/offline and feedback — see [ROADMAP.md](ROADMAP.md).
 
 - **Free pack** (this repo) — grows by community PRs and Architect needs.
 - **Pro pack** — closed-source paid plugins (longer transports, premium integrations), distributed separately. Watch the main repo and [tarelgo.com](https://tarelgo.com) for the announcement.

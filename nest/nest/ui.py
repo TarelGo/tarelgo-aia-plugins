@@ -56,6 +56,11 @@ newPass:'Новый пароль', panelHint:'Скрытая панель экз
 при инвайте', running:'работает', stopped:'остановлен', none:'нет инвайтов',
 pass:'Пароль (>= 10)', panelPath:'Путь скрытой панели экземпляра', accept:'Создать логин и экземпляр',
 ready:'Экземпляр готов', savePath:'СОХРАЙТЕ путь панели — он больше нигде не показывается',
+url:'Адрес', tunnelTitle:'Доступ без доменов (port-режим)',
+tunnelHint:'Каждая админка — свой порт на том же IP. Проброс портов по SSH:
+ssh -L <порт>:127.0.0.1:<порт> user@vps — затем открывайте http://127.0.0.1:<порт>/',
+tunnelBoth:'Панели доступны и по поддоменам, и по портам одного IP.',
+toPanel:'Перейти в панель экземпляра',
 err:'Ошибка', copied:'Скопировано'};
 const EN = {instances:'Instances', open:'Open', start:'Start', stop:'Stop',
 restart:'Restart', del:'Delete', slug:'Slug', status:'Status', null1:'NULL1',
@@ -71,9 +76,15 @@ newPass:'New password', panelHint:'Instance hidden panel: the path you chose
  on the invite', running:'running', stopped:'stopped', none:'no invites',
 pass:'Password (>= 10)', panelPath:'Instance hidden panel path',
 accept:'Create login and instance', ready:'Instance is ready',
-savePath:'SAVE the panel path — it is never shown again', err:'Error',
-copied:'Copied'};
-let T = RU, csrf = '', isAdmin = false, lang =
+savePath:'SAVE the panel path — it is never shown again',
+url:'Address', tunnelTitle:'Domain-free access (port mode)',
+tunnelHint:'Every admin panel is its own port on the same IP. Forward the
+ ports over SSH: ssh -L <port>:127.0.0.1:<port> user@vps — then open
+ http://127.0.0.1:<port>/',
+tunnelBoth:'Panels are reachable both by subdomain and by ports on one IP.',
+toPanel:'Continue to the instance panel',
+err:'Error', copied:'Copied'};
+let T = RU, csrf = '', isAdmin = false, accessMode = 'subdomain', lang =
  localStorage.getItem('nest_lang') || 'ru';
 function t(k){return (T[k] !== undefined) ? T[k] : k}
 async function api(path, opts){
@@ -96,19 +107,42 @@ async function loadMe(){
 }
 async function loadInstances(){
   const d = await api('/instances');
+  accessMode = d.access_mode || 'subdomain';
   document.getElementById('limit').innerHTML = '<b>'+d.limit.used+' / '
    +d.limit.max+'</b> '+t('instances');
+  renderTunnel(d);
   const tb = document.getElementById('rows'); tb.innerHTML = '';
   for(const i of d.instances){
     const tr = document.createElement('tr');
     tr.innerHTML = '<td class="mono"><a href="#" onclick="return openInst(\''
      +i.slug+'\')">'+i.slug+'</a></td>'
      +'<td>'+badge(i.status)+'</td>'
+     +'<td class="mono">'+urlCell(i)+'</td>'
      +'<td class="mono hide-sm">'+i.null1+'</td>'
      +'<td class="mono hide-sm">'+(i.tga||'—')+'</td>'
      +'<td class="hide-sm">'+(i.version||'—')+'</td><td>'+actions(i)+'</td>';
     tb.appendChild(tr);
   }
+}
+function urlCell(i){
+  const a = (href,label)=>'<a href="'+href+'" target="_blank" rel="noopener"'
+   +' class="mono" title="'+label+'">'+href+'</a>';
+  if(accessMode==='port') return a(i.port_url, t('tunnelHint'));
+  if(accessMode==='both') return a(i.subdomain_url,'')+'<br>'
+    +'<span class="dim mono">'+i.port_url+'</span>';
+  return a(i.subdomain_url,'');
+}
+function renderTunnel(d){
+  const el = document.getElementById('tunnel');
+  if(!el) return;
+  if(accessMode==='subdomain'){ el.style.display='none'; return; }
+  el.style.display='';
+  const lines = d.instances.map(i=>
+    '<span class="mono dim">ssh -L '+i.port+':127.0.0.1:'+i.port
+    +' user@vps</span>');
+  el.innerHTML = '<h2>'+t('tunnelTitle')+'</h2><p class="dim">'
+   +(accessMode==='both'?t('tunnelBoth'):t('tunnelHint'))+'</p>'
+   +'<div>'+lines.join('<br>')+'</div>';
 }
 function actions(i){
   let h = '<div class="row">';
@@ -301,11 +335,14 @@ def panel_page():
 <button class="ghost" onclick="loadInstances()" data-t="refresh">
 Обновить</button></div></div>
 <table><thead><tr><th data-t="slug">Slug</th><th data-t="status">Статус</th>
+<th data-t="url">Адрес</th>
 <th class="hide-sm" data-t="null1">NULL1</th>
 <th class="hide-sm" data-t="tga">TGA</th>
 <th class="hide-sm" data-t="version">Версия</th>
 <th data-t="actions">Действия</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
+
+<div id="tunnel" class="card" style="display:none"></div>
 
 <div id="chpass" class="card" style="display:none">
 <h2 data-t="changePass">Сменить пароль</h2>
@@ -392,6 +429,8 @@ async function doAccept(){
       '<h2>Готово · Ready</h2><div class="big mono">' + j.slug + '</div>'
       + '<p>NULL1: <span class="mono">' + j.null1 + '</span></p>'
       + '<p>URL: <a class="mono" href="' + j.url + '">' + j.url + '</a></p>'
+      + (j.port_url && j.port_url !== j.url
+        ? '<p>Port: <a class="mono" href="' + j.port_url + '">'+ j.port_url + '</a></p>' : '')
       + '<p>Панель: <span class="mono">' + j.panel_path + '</span></p>'
       + '<p class="warn">СОХРАЙТЕ путь панели — он больше нигде не показывается.'
       + '<br>SAVE the panel path — it is never shown again.</p>';
@@ -401,23 +440,32 @@ async function doAccept(){
     return _shell("invite", body, js)
 
 
-def sso_landing_page(login, slug, ingest_url, token):
+def sso_landing_page(login, slug, ingest_url, token, panel_url=""):
     auto_post = ""
     if ingest_url:
         auto_post = ("""<form id="f" method="POST" action="%s">
 <input type="hidden" name="token" value="%s"></form>
 <script>document.getElementById('f').submit();</script>"""
                      % (ingest_url, token))
+    panel_link = ""
+    if panel_url:
+        panel_link = ('<p>' + RU_PANEL_LABEL
+                      + ': <a class="mono" href="%s">%s</a></p>'
+                      % (panel_url, panel_url))
     body = """<div class="wrap center"><div class="card">
 <h1 class="ok">SSO OK</h1>
 <p>Логин <b>%s</b> → экземпляр <b>%s</b>. JWT подтверждён, jti использован
 один раз.</p>
 <p>Login <b>%s</b> → instance <b>%s</b>. JWT verified, jti consumed once.</p>
+%s
 <p class="dim" data-hint>Скрытая панель экземпляра: путь вы выбрали при
 инвайте (закладка в браузере). The hidden panel path is the one you chose
 on the invite.</p>
-%s</div></div>""" % (login, slug, login, slug, auto_post)
+%s</div></div>""" % (login, slug, login, slug, panel_link, auto_post)
     return _shell("sso", body)
+
+
+RU_PANEL_LABEL = "Перейти в панель экземпляра · Continue to the instance panel"
 
 
 def message_page(title, text):

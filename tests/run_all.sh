@@ -18,6 +18,7 @@ SUITES=(
   tests/test_nest_logging.py
   tests/test_issuer_service.py
   tests/test_nest_service.py
+  tests/test_nest_port_mode.py
   tests/test_sso_gate.py
   tests/test_temple_remote_issuer.py
 )
