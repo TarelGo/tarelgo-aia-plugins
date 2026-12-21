@@ -165,6 +165,13 @@ temple 3.2 with `issuer_mode=remote`. The core stays untouched.
 | `tarelgo-logs` | Flight recorder with a search engine and a cleaning crew: one rotated JSONL stream with kernel event bus capture + a local FTS5 accelerator (`log_search` over the full corpus incl. .gz archives, `log_reindex`), the writer's NULL1 + event kind on every record, `log_gc` retention (TTL per level, compaction, `max_total_mb` quota, security_audit/compliance_evidence never deleted — only archived) and the reading deck (`log_group_by`, `log_summary`, `log_context`, `log_follow`) |
 | `null1-core` | NULL1 flight deck — the entity-centric viewer + retention manager over the logs: per-entity capsules with late-arrival identity backfill, the «entity → day → events» tree (`null1_logs`), summary/tail/export, `null1_gc` with retention PER CLASS (CORE/PLUGIN/OTHER) + per-entity MB quotas; never-delete kinds archived, cleanup audited via `custom.logs.pruned`; recorder down ⇒ DEGRADED, the deck keeps serving. Ships disabled |
 
+### Network access (SSH tunnels)
+
+| Plugin | Adds | Transport |
+|---|---|---|
+| `tunnel-keeper` | SSH port forwarding supervisor — the domain-free way to reach admin panels on plain ports (Nest port mode 8001-8099, Temple Issuer 9100, any server): tunnels configured once, kept up by a supervisor thread (auto_up, backoff, max_restarts), every forward TCP-verified (`tunnel_check`), surviving ssh children adopted by pid, `tunnel_command` prints the copy-paste line, snapshot export/import; `custom.tunnel.*` | local `ssh -N -L` children of the kernel — argv gates (the Nest 1.1 barrier), key auth only (BatchMode), no shell; a dark sidecar panel (`tunnel_board.py`, token on 127.0.0.1) with one-click open links like `http://127.0.0.1:8001/<panel-path>/` |
+
+
 ### Protocol
 
 | Plugin | What it does |
@@ -233,12 +240,13 @@ The security-wave plugins ship standalone suites (no kernel needed):
 make test          # or: bash tests/run_all.sh
 ```
 
-Fifteen suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave, the fail-closed source scan, the NULL1 wave (sigil-directory, sigil-reputation, the security-audit `sigil` column, dlp per-NULL1 policies, null1-core), the log-deck wave (tarelgo-logs v1.3), the Nest wave — issuer service, Nest service (51 checks), sso-gate, temple remote mode, Nest logging — and the Nest **port mode** (17 checks: domain-free access, SSH-tunnel redirects, deep panel links, proxy fragments skipped). The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
+Twenty-five suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave, the fail-closed source scan, the NULL1 wave (sigil-directory, sigil-reputation, the security-audit `sigil` column, dlp per-NULL1 policies, null1-core), the log-deck wave (tarelgo-logs v1.3), the Nest wave — issuer service, Nest service (51 checks), sso-gate, temple remote mode, Nest logging — the Nest **port mode** (17 checks: domain-free access, SSH-tunnel redirects, deep panel links, proxy fragments skipped), and the **tunnel-keeper** wave (146 checks: the argv gates, the exact argv list, CRUD + caps, the fake-ssh lifecycle, reconcile give-up, adoption, panel ops, snapshots, the action layer and the sidecar over real HTTP). The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
 
 ---
 
 ## Changelog
 
+- **1.3.10** — the windows bundle wave: **tunnel-keeper 1.0.0** (SSH port forwarding supervisor — the domain-free way to reach admin panels on plain ports; one supervisor owning every ssh child, argv gates, key auth only, auto_up with backoff, TCP verification, a dark sidecar panel with one-click open links) + the **Windows 10 offline bundle** recipe (embedded Python, all 80 plugins, START-AIA.bat). See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.6** — the «зафиналить красоту» wave: **Nest 1.1 port mode** (access WITHOUT domains — every admin panel on its own port of one local IP, built for SSH port forwarding; `access_mode: subdomain | port | both`), the **template library** (6 one-command Trails incl. the pet case, `scripts/template-install.py`), **Ollama offline mode** (net-doctor pings the local LLM first), honest publisher **Access column**, the pet-case GIF, glossary, ROADMAP (feature freeze), CODEOWNERS. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.5** — the Nest wave: **TarelGo Nest 1.0** control plane (logins/invites+QR/instances/systemd provisioning/SSO JWT/limits/audit/backups, dark RU/EN dashboard), **Temple Issuer 1.0** (the unified NULL1 registry, idempotent issue), **sso-gate 1.0** (instance-side SSO receiver), **temple 3.2** (issuer_mode remote, local sigils = disposable cache), flat grep-first logging everywhere, deploy units + installer, +114 test checks. See [CHANGELOG.md](CHANGELOG.md).
 - **1.3.4** — The log-deck wave: logs you can actually read. tarelgo-logs 1.3 gains a SQLite FTS5 search accelerator (full-corpus search incl. the .gz archives, `log_reindex` healing), the writer's NULL1 + event kind on every record and a real cleaning crew (`log_gc`: TTL per level, compaction, `max_total_mb` quota, never-delete kinds archived, every pass audited via `custom.logs.pruned`). NEW plugin `null1-core` — the entity-centric flight deck: per-NULL1 viewer (records + the «entity → day → events» tree, summary, export) with retention PER CLASS (CORE/PLUGIN/OTHER) and per-entity MB quotas. security-audit 1.2.1 journals the cleanup notices. See [CHANGELOG.md](CHANGELOG.md).

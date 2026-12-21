@@ -27,6 +27,7 @@ SUITES=(
   tests/test_null1_reputation.py
   tests/test_null1_security_wave.py
   tests/test_null1_nexus.py
+  tests/test_tunnel_keeper.py
   tests/test_tarelgo_logs_v13.py
   tests/test_null1_core.py
   tests/test_nest_logging.py

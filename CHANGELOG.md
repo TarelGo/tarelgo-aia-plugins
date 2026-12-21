@@ -5,6 +5,55 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.10] — the windows bundle wave (tunnel-keeper)
+
+The kernel is NOT touched (stays 1.3.2 everywhere). One new opt-in plugin,
+one new test suite (146 checks), the pack catalogs move to **80**.
+
+### Added
+
+- **tunnel-keeper 1.0.0** — the SSH port forwarding supervisor: the
+  domain-free way to reach admin panels that live on plain ports (Nest 1.1
+  port mode 8001-8099, Temple Issuer 9100, a second AIA instance, any
+  server). One config, one owner: a supervisor daemon thread inside the
+  kernel process is the ONLY spawner — trees (`tunnel_up` / `tunnel_down` /
+  `tunnel_restart` / `tunnel_check` / `tunnel_command` / ...) act
+  in-process, the sidecar panel (a separate process) writes ops rows into
+  the ONE shared SQLite deck the supervisor drains. Every value that
+  reaches an ssh argv passes strict fullmatch gates (the same argv-barrier
+  discipline Nest 1.1 applied to systemctl after the CodeQL
+  `py/command-line-injection` finding); ssh is spawned as an argv LIST with
+  `BatchMode=yes` + `ExitOnForwardFailure=yes` + `accept-new` host keys —
+  key auth only, no password ever enters the deck, a failed bind is a
+  failed tunnel. Remote ends are loopback-only until `allow_remote_any=1`;
+  `auto_up` tunnels restart with a fixed backoff up to `max_restarts` then
+  wait for a human; surviving ssh children are adopted by pid after a hard
+  kernel restart (Windows children survive the parent); every forwarded
+  port is TCP-verified; every transition lands in the flat grep-first
+  journal and the `custom.tunnel.*` event families; snapshot
+  export/import for recovery (no secrets inside). The stdlib sidecar
+  `tunnel_board.py` (the task-composer board pattern) serves the dark
+  single-page panel on 127.0.0.1 with a token: tunnel table, status dots,
+  up/down/restart/check, add/edit with mapping rows, one-click open links
+  (`http://127.0.0.1:8001/<panel-path>/`). Ships disabled — see
+  README.md inside.
+- **tests/test_tunnel_keeper.py** — 146 checks: the manifest, every argv
+  gate against hostile shapes, the exact argv list (no shell), CRUD + caps
+  + global local-port uniqueness, the lifecycle against a FAKE ssh binary
+  (spawn/up/TCP probe/stop), reconcile dead-child → waiting → give-up,
+  adoption of surviving children, panel ops → drain → done/error, snapshot
+  export/import, the action layer through FakeCtx (never-raises, journal,
+  declared events only) and the sidecar over real HTTP (token auth, 401/200,
+  gate refusals bubble to 400, ops queue). `run_all.sh` now carries **25
+  suites**.
+- **Windows 10 offline bundle** — the kernel + all 80 plugins + an embedded
+  Python 3.12 (amd64) runtime with pre-installed Windows wheels:
+  `START-AIA.bat` (first-run .env bootstrap with a generated hidden admin
+  path), `START-TUNNELS-PANEL.bat` (auto-enables tunnel-keeper, serves the
+  panel), `STOP-AIA.bat`; the Windows 10 built-in OpenSSH client
+  (`C:\Windows\System32\OpenSSH\ssh.exe`, Win10 1809+) is auto-detected —
+  no domain needed, every Nest admin panel becomes a localhost link.
+
 ## [1.3.9] — the composition wave merge + the Nest argv gate
 
 The **[1.3.1-p2]/[1.3.1-p3] delivery line** (six new plugins + pack
