@@ -5,6 +5,132 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.9] — the composition wave merge + the Nest argv gate
+
+The **[1.3.1-p2]/[1.3.1-p3] delivery line** (six new plugins + pack
+hygiene) lands on main, and Nest closes its one Critical CodeQL
+finding (`py/command-line-injection`, CWE-78/88, `nest/nest/instances.py`).
+The kernel is NOT touched.
+
+### Added — six new opt-in plugins (the p2/p3 waves)
+
+- **slack-adapter 1.0.0** — Slack joins the HITL transport family:
+  `slack_send`, `slack_hitl` (Block Kit Approve/Reject cards resolved
+  in place via `chat.update`), `slack_chat_read`. Verdicts attributed
+  `tarelgo:slack:<user_id>`, honored ONLY from the HITL channel and
+  ONLY from the admin member allowlist (empty = nobody, fail-closed).
+  Socket Mode or a localhost-only webhook receiver; Slack request
+  signing verified fail-closed (missing secret → 401 + audit, wrong
+  signature → 401 + audit, replayed timestamp → 403). A `chat.update`
+  timeout can never lose a verdict — the verdict row is fixed in state
+  FIRST, the stale card is repaired by the poller.
+- **broadcast 1.0.0** — one draft, every publisher, ONE HITL verdict:
+  `broadcast_plan` builds the per-platform draft map (280-char X fit,
+  tags for Dev.to/Hashnode, CW for Mastodon, markdown for
+  Telegram/Discord) shown to the leader BEFORE anything ships;
+  `broadcast_send` refuses without an approved plan (fail-closed);
+  per-platform idempotency ledger — a mid-send crash never
+  double-posts the next platform.
+- **feedback-loop 1.0.0** — closes the "published → what happened"
+  loop: self-hosted short links (localhost-only redirector, per-slug
+  hourly caps, optional HMAC), read-only `platform_stats` over a hard
+  host allowlist, `feedback_digest` gluing publication → clicks →
+  replies into one `{feedback.text}` block; a dead metric source is
+  marked DOWN, never crashes the patrol.
+- **oauth-token-manager 1.0.0** — the publishers' token housekeeper:
+  `oauth_register` / `oauth_refresh` / `oauth_status` / `oauth_revoke`;
+  an `after_tool_call` hook turns a publisher 401 into ONE debounced
+  transparent refresh; PKCE, reuse detection (refreshing a revoked
+  token revokes the whole family); https-only stdlib transport,
+  private/loopback endpoints refused by default.
+- **eval-runner 1.0.0** — **Trial**, the eval harness: golden cases
+  through the REAL kernel trail runner, five judges (deterministic +
+  pinned `llm_judge` with median-of-3), honest `eval_compare` labels
+  (`config_changed` is NOT a regression), fail-closed injection
+  screening of case inputs, dry-run action allowlist, a separate daily
+  eval budget. The one kernel-integration suite auto-skips cleanly
+  without a sibling tarelgo-aia checkout.
+- **mobile-bridge 1.0.0** — the schema-driven UI bridge for TarelGo
+  Mobile: `catalog.json` (5 groups, 22 user-facing actions with form
+  schemas) the phone renders WITHOUT an app-store update; read-only
+  `mobile_catalog` / `mobile_hitl_queue` / `mobile_summary`; ONE
+  command door over the kernel ingest with a SECOND factor
+  (`mobile_device_token` secret — the kernel bearer key alone refuses
+  everything) and a double allowlist on `run_action` (catalogue
+  `mobile_visible: true` + agent allowlist).
+
+### Changed — pack hygiene (found by the cross-plugin contract suite)
+
+- **tarelgo-github 1.0.1**: `gh_search` renamed to `gh_code_search` —
+  github-bridge owns `gh_search`, and the kernel refuses the second
+  registration, so the two plugins could never be enabled together.
+- **tarelgo-desk 1.0.1**: the three events the code emits
+  (`custom.tarelgo.desk.book.changed`, `.log.appended`, `.handoff.saved`)
+  are now DECLARED in the manifest — under the API 2.0 event rule an
+  undeclared `custom.*` emission is refused at runtime.
+- **courier / github-bridge / pride-call / scribe / web-eye 1.0.2** —
+  secret keys namespaced with the plugin prefix to make cross-plugin
+  collisions impossible: `courier_gmail_token`, `courier_graph_token`,
+  `github_bridge_token`, `pridecall_openai_key`,
+  `scribe_google_docs_token`, `scribe_graph_token`, `webeye_*`
+  (before: shared generic names like `gmail_token`, `graph_token`,
+  `openai_key`, `google_vision_key`). Rename the secret once after
+  pulling — the plugins refuse fail-closed without their key.
+
+### Fixed
+
+- **Nest — the Critical CodeQL finding** (`py/command-line-injection`,
+  CWE-78 + CWE-88, `nest/nest/instances.py`): every string that reaches
+  a subprocess argv now passes an explicit gate first — a hard
+  whitelist for the systemctl verb (not an `assert`: asserts vanish
+  under `python -O`) and strict `re.fullmatch` regex gates for the
+  slug, the unit prefix, the composed `<prefix><slug>.service` unit,
+  the `ws_<slug>` OS user, the `--home-dir` path and the venv/pip
+  paths. `_gate_unit()` is the single choke point shared by
+  `_systemctl()` and `is_active()`; the dry-run simulator keys its
+  units by the SAME gated name, so tests and production exercise the
+  identical contract. `op()` replaces its `assert` with a hard gate.
+- **Nest — canonical identity for every OS boundary**: `op()`,
+  `status()` and `delete()` rebind the slug to the DB row value after
+  the lookup — the request string is only the search key and never
+  reaches systemd, useradd, paths or the archive (this is what cuts
+  the CodeQL taint for good: the dashboard's raw input stops at the
+  parameterized SQLite query).
+- **Nest — the whole extended CodeQL sweep is clean**: the invite page
+  escapes every interpolated value and JSON-encodes the token
+  (`py/reflective-xss`); the six `str(exc)`-into-response handlers
+  return stable public messages and keep the detail in the audit
+  journal (`py/stack-trace-exposure` ×6); the backup restore hands the
+  CHECKED member list back to the extractor (`py/tarslip`);
+  `py/path-injection` ×2 and the Critical command-line finding are
+  gone — `nest/` is at **0 findings** on `python-security-extended`.
+- **null1-nexus — the QR-payload bug (found by the battery, 12% of
+  codes)**: the mod-37 check alphabet has 5 URL-hostile symbols
+  (`*~$=U` beyond the Crockford 32) and ~12% of minted NXS/NXA codes
+  carried one — the URL-payload extractor cut the check character off
+  and `nexus_access` refused the scanned QR. `_code_new` now rerolls
+  until the check character is URL-safe, and the payload parser
+  percent-decodes and accepts the full check alphabet — legacy codes
+  keep working.
+- **memory-guard**: the history record's `secret` key (a misnamed
+  variable holding only the masked SHAPE) renamed to
+  `secret_shape`/`shape` — the naming was itself the CodeQL
+  `py/clear-text-storage-sensitive-data` trigger; no values were ever
+  stored, now the naming says so too.
+- **atlas test**: the suite set `ATLAS_MAPBOX_TOKEN`-style UPPERCASE
+  secrets while the manifest and the code read lowercase keys — the
+  suite passed nowhere it ran and was absent from `run_all.sh`; fixed
+  to the real lowercase keys and added to the battery (24 suites now).
+
+### Tests
+
+- **+7 suites** in `tests/`: `test_p2_slack.py` (47),
+  `test_p2_broadcast.py` (46), `test_p2_feedback.py` (45),
+  `test_p2_oauth.py` (54), `test_p2_cross_plugins.py` (59 — the
+  pack-wide contract scan), `test_mobile_bridge.py` (51),
+  `test_eval_runner.py` (77, kernel-integration). The full battery is
+  green: `bash tests/run_all.sh` → 24 suites, ~850+ checks, ALL GREEN.
+
 ## [1.3.8] — the nexus wave (the starting zero)
 
 One new plugin and one companion bump. The kernel is NOT touched.

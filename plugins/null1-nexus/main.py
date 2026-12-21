@@ -68,6 +68,7 @@ import sqlite3
 import sys
 import threading
 import time
+import urllib.parse
 import uuid
 from pathlib import Path
 
@@ -164,9 +165,15 @@ def _code_validate(code):
 
 
 def _code_new(prefix):
-    serial = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(8))
-    check = _SIGIL_CHECK_ALPHABET[_check_value(serial)]
-    return "%s-%s-%s" % (prefix, serial, check)
+    # the mod-37 check alphabet has 5 URL-hostile symbols (*~$=U beyond the
+    # Crockford 32) — a code carrying one would be CUT by every URL/QR
+    # payload extractor, so minted access codes always carry a URL-safe
+    # check character (validation still accepts the full 37-symbol family)
+    while True:
+        serial = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(8))
+        check = _SIGIL_CHECK_ALPHABET[_check_value(serial)]
+        if re.fullmatch(r"[A-Za-z0-9-]", check):
+            return "%s-%s-%s" % (prefix, serial, check)
 
 
 # -------------------------------------------------------------- screening
@@ -1063,8 +1070,15 @@ def action_nexus_access(params, run_ctx):
         raw = str(p.get("code") or p.get("payload") or "").strip()
         if not raw:
             return False, "покажите код: NXS-/NXA-… или QR-payload"
-        # a full QR URL payload carries ?access=NXA-…; extract it
-        m = re.search(r"access=([A-Za-z0-9\-]+)", raw)
+        # a full QR URL payload carries ?access=NXS-…; extract it.
+        # QR scanners may percent-encode the value and legacy codes may
+        # carry one of the 5 non-Crockford check symbols — unquote first
+        # and let the extraction class cover the whole check alphabet
+        try:
+            raw = urllib.parse.unquote(raw)
+        except Exception:
+            pass
+        m = re.search(r"access=([A-Za-z0-9\-.~*$=]+)", raw)
         code = (m.group(1) if m else raw).upper()
         ok, kind, why = _code_validate(code)
         link = (_q("SELECT * FROM codes WHERE code=?", (code,), "one")

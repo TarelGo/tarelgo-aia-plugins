@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# TarelGo AIA plugins — standalone security-wave test runner.
+# TarelGo AIA plugins — standalone test runner (security + composition waves).
 # Every suite loads the plugins directly (no kernel needed) and must
 # print ALL GREEN. Non-zero exit on the first failing suite.
+#
+# test_eval_runner.py is the ONE kernel-integration suite: it auto-finds a
+# sibling tarelgo-aia checkout (or $AIA_KERNEL_ROOT) and runs the real
+# kernel path; without a kernel nearby it SKIPS cleanly so the battery
+# stays green standalone.
 set -uo pipefail
 cd "$(dirname "$0")/.."   # repo root
 
@@ -10,6 +15,14 @@ SUITES=(
   tests/test_webhook_hub_hmac.py
   tests/test_audit_rotation.py
   tests/test_fail_closed_scan.py
+  plugins/atlas/tests/test_atlas.py
+  tests/test_p2_slack.py
+  tests/test_p2_broadcast.py
+  tests/test_p2_feedback.py
+  tests/test_p2_oauth.py
+  tests/test_p2_cross_plugins.py
+  tests/test_mobile_bridge.py
+  tests/test_eval_runner.py
   tests/test_null1_directory.py
   tests/test_null1_reputation.py
   tests/test_null1_security_wave.py

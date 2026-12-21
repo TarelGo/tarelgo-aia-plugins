@@ -28,6 +28,22 @@ Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 
 > **AIA thinks. NEURO reasons. AIKI acts. Plugins extend.**
 
+**NEW — the composition wave (v1.3.9):** six new opt-in plugins —
+**slack-adapter** (Slack joins the HITL transport family), **broadcast**
+(one draft → every publisher, ONE HITL verdict, idempotent retries),
+**feedback-loop** (self-hosted short links + platform stats →
+`feedback_digest`), **oauth-token-manager** (the publishers' token
+housekeeper with transparent refresh), **eval-runner** (**Trial** —
+golden cases through the REAL trail runner) and **mobile-bridge** (the
+schema-driven UI bridge for TarelGo Mobile). Pack hygiene: `gh_search`
+renamed to `gh_code_search` in tarelgo-github (github-bridge owns
+`gh_search`), tarelgo-desk events declared, and the five bridge
+plugins now use plugin-namespaced secret keys (`courier_gmail_token`,
+`github_bridge_token`, `pridecall_openai_key`, `scribe_*`, `webeye_*`)
+— rename each secret once after pulling. Nest closes its Critical
+CodeQL finding (`py/command-line-injection`) with strict argv gates.
+The core stays untouched.
+
 **NEW — the Nest wave (v1.3.6):** [README-NEST.md](README-NEST.md) — the
 **TarelGo Nest 1.1** control plane (up to 5 instances, invites+QR, SSO JWT,
 limits, audit, **and access WITHOUT any domains: every admin panel on its
@@ -49,6 +65,15 @@ temple 3.2 with `issuer_mode=remote`. The core stays untouched.
 | `email-link` | Email HITL transport + inbox watcher — verdicts bound to a one-time code mailed with the approval; spoofed `From:` without the code is refused and audited | stdlib sockets (smtplib/imaplib) |
 | `notify-hub` | One queued dispatcher for Telegram, Discord, email, Discourse PM; `notify_send` / `notify_status` | worker thread, SQLite queue |
 | `webhook-hub` | Universal inbound receiver, HMAC required by default (hook without a secret refused + audited), allowlists, caps; `hub_tail` | token-gated `/ingest` door |
+| `slack-adapter` | Slack HITL approvals: `slack_send` / `slack_hitl` (Block Kit cards resolved in place) / `slack_chat_read`; verdicts only from the admin member allowlist | Socket Mode or localhost-only webhook; signing verified fail-closed |
+| `mobile-bridge` | TarelGo Mobile UI bridge: `mobile_catalog` / `mobile_hitl_queue` / `mobile_summary` + a two-factor command door (`hitl_resolve`, `run_action`) | renders `catalog.json` on the phone; kernel ingest door + device token |
+
+### Cross-publishing & feedback
+
+| Plugin | Action | What it does |
+|---|---|---|
+| `broadcast` | `broadcast_plan`, `broadcast_send`, `broadcast_status` | One draft → every publisher, ONE HITL verdict; per-platform idempotency ledger — a retry never double-posts |
+| `feedback-loop` | `utm_make`, `click_stats`, `platform_stats`, `feedback_digest` | Self-hosted short links + read-only platform stats; a dead source is marked DOWN, never crashes the patrol |
 
 ### Publishers
 
@@ -104,6 +129,7 @@ temple 3.2 with `issuer_mode=remote`. The core stays untouched.
 | `temple` | Memory AND reincarnation: Discourse as the durable Храм (strictly over the API), local SQLite+FTS5 hot cache, write-behind sync queue, PRIMARY-memory snapshots, `temple_reincarnate` (one AIKI or the whole pride), the Vow/Pyre/Warden rituals — and ONE NULL1 identifier per entity (v3.1 anti-spoofing: a foreign declaration is refused) |
 | `sigil-directory` | NULL1 Directory — the white pages: the entity catalog (sigil ↔ agent ↔ class, store/denial counters) built PASSIVELY from temple bus events; zero polling, zero network |
 | `sigil-reputation` | NULL1 Reputation — the trust ledger: good (stores/exports) vs bad (quarantines/leaks/denied) → clean/watch/flagged/trusted verdicts + decay for patrol trees; observes, never decides |
+| `null1-nexus` | NULL1 Nexus — the REGISTRY OF PRIMARY NULL1 RECORDS (the "starting zero"): every entity's starting prompt is stored and reachable again via `nexus_reincarnate` (system failure, data destruction, conscious reboot); invite intake via NXS claim codes, QR-encoded access codes (vendored segno, zero network), `$NULL1` tier ladder, 18 `nexus_*` actions. Ships disabled |
 
 ### Security (default ON, fail-closed)
 
@@ -129,6 +155,8 @@ temple 3.2 with `issuer_mode=remote`. The core stays untouched.
 |---|---|
 | `service-onboarder` | Registration checklists for GitHub, Telegram, Discord, Notion, Google Cloud, SMTP, Mastodon, Bluesky, OpenAI, Anthropic, Discourse; `onboard_verify` against official whoami endpoints |
 | `task-composer` | `compose_guide` → LLM drafts plan → `compose_validate` against frozen kernel contract → `compose_submit` turns approved plan into real task |
+| `oauth-token-manager` | `oauth_register` / `oauth_refresh` / `oauth_status` / `oauth_revoke` — PKCE, reuse detection, transparent 401-refresh hook; token values never leave the encrypted store |
+| `eval-runner` | **Trial**: golden cases through the REAL kernel trail runner, five judges, honest `eval_compare`, separate daily eval budget, fail-closed injection screening |
 
 ### Observability
 
