@@ -12,7 +12,7 @@ ExecStart=/opt/temple-issuer/venv/bin/python run.py
 Restart=on-failure
 RestartSec=3
 
-# hardening (ТЗ 2.5: loopback-only, no secrets stored)
+# hardening (spec 2.5: loopback-only, no secrets stored)
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

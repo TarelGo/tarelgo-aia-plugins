@@ -1,0 +1,31 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  audit:
+    name: plugin audit gate (14-point checklist)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Hard gates — version / copyright / help / tests
+        run: python3 tools/audit_plugins.py --ci
+      - name: Full report (advisory, non-blocking)
+        run: python3 tools/audit_plugins.py
+
+  battery:
+    name: standalone battery (run_all.sh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Every suite must print ALL GREEN
+        run: bash tests/run_all.sh

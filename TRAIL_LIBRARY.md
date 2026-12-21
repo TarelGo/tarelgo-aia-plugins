@@ -6,7 +6,7 @@ Every ready Trail in one place. **One install command each**, zero code.
 
 ## 🐾 The pet case (show this first — 3 minutes to a working scenario)
 
-### content-repurposer — «RSS → NEURO-пересказ → черновик → HITL в Telegram → публикация»
+### content-repurposer — "RSS → NEURO retelling → draft → HITL in Telegram → publish"
 
 ```bash
 python3 scripts/template-install.py content-repurposer \
@@ -21,7 +21,7 @@ Then: enable `rss-reader`, `text-guard`, `telegram-approval`, `telegram-publishe
 | # | Trail | The pain it closes | Install |
 |---|---|---|---|
 | 1 | [content-repurposer](templates/content-repurposer/) | one draft → every channel, human-approved | `python3 scripts/template-install.py content-repurposer --url ... --passphrase ...` |
-| 2 | [competitor-page-watch](templates/competitor-page-watch/) («Дозор») | "I don't see what competitors do" | `... competitor-page-watch ...` |
+| 2 | [competitor-page-watch](templates/competitor-page-watch/) ("Sentry") | "I don't see what competitors do" | `... competitor-page-watch ...` |
 | 3 | [github-issue-triage](templates/github-issue-triage/) | issues rot in the backlog | `... github-issue-triage ...` |
 | 4 | [morning-briefing](templates/morning-briefing/) | the morning starts with 10 tabs | `... morning-briefing ...` |
 | 5 | [forum-lead-harvesting](templates/forum-lead-harvesting/) | leads drown in forum noise | `... forum-lead-harvesting ...` |

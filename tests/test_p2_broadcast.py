@@ -63,7 +63,7 @@ def plan_and_vars(ctx, run_vars=None, **params):
 def test_manifest():
     check_("manifest: actions", [a["name"] for a in SPEC["actions"]] ==
            ["broadcast_plan", "broadcast_send", "broadcast_status"])
-    check_("manifest: api >=2.0", SPEC["api"] == ">=2.0")
+    check_("manifest: api >=2.1 (pack floor)", SPEC["api"] == ">=2.1")
     check_("manifest: tasks capability", SPEC["permissions"]["tasks"] is True)
     check_("manifest: approvals capability",
            SPEC["permissions"]["approvals"] is True)

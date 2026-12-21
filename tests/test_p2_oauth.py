@@ -108,7 +108,7 @@ def register(ctx, client="x-main", **over):
 def test_manifest():
     check_("manifest: actions", [a["name"] for a in SPEC["actions"]] ==
            ["oauth_register", "oauth_refresh", "oauth_status", "oauth_revoke"])
-    check_("manifest: api >=2.0", SPEC["api"] == ">=2.0")
+    check_("manifest: api >=2.1 (pack floor)", SPEC["api"] == ">=2.1")
     check_("manifest: transparent-refresh hook declared",
            "after_tool_call" in (SPEC.get("hooks") or []))
     check_("manifest: hook is fail-open (an optimizer, not a gate)",

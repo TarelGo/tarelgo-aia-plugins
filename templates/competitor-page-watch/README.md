@@ -1,4 +1,4 @@
-# Competitor Page Watch («Дозор»)
+# Competitor Page Watch ("Sentry")
 
 **Page changed -> NEURO explains what changed and why it matters -> ONE message in Telegram.**
 The most understandable pain in the pack: "I don't see what my competitor is doing". Setup once — every change surfaces in minutes, not weeks.

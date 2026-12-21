@@ -38,7 +38,7 @@ def check_(name, cond, detail=""):
     return check(name, cond, detail, state=state)
 
 
-SIG_A = "NULL1-K7M2Q-K7M2Q-K7M2Q-K7M2Q-K7M2Q-3"   # синтетический, но валидный
+SIG_A = "NULL1-K7M2Q-K7M2Q-K7M2Q-K7M2Q-K7M2Q-3"   # synthetic but valid
 SIG_B = "NULL1-H4N5L-H4N5L-H4N5L-H4N5L-H4N5L-Q"
 
 
@@ -104,14 +104,14 @@ DIR._observe(envelope("custom.temple.import",
 row = _row(DIR, SIG_A)
 check_("import signal counts", row and row["imports"] == 1)
 
-# идемпотентность апсерта идентичности
+# identity upsert idempotency
 DIR._observe(envelope("custom.temple.sigil",
                       {"agent_id": "worker_01", "sigil": SIG_A,
                        "class": "HNT"}))
 check_("identity upsert is idempotent",
        len(DIR._q("SELECT * FROM catalog", (), "all")) == 1)
 
-# отказ без сигила — на строке агента, когда каталог её знает
+# denial without a sigil — lands on the agent's row when the catalog knows it
 DIR._observe(envelope("custom.temple.denied",
                       {"agent_id": "worker_01", "reason": "cross-agent lock"}))
 row = _row(DIR, SIG_A)
@@ -142,7 +142,7 @@ check_("forget with confirm hides the row", ok)
 ok, d = DIR.action_sigil_dir_list({}, {})
 check_("hidden row leaves the list", json.loads(d)["count"] == 1)
 ok, d = DIR.action_sigil_dir_export({}, {})
-check_("export writes a snapshot", ok and "выгружено" in d)
+check_("export writes a snapshot", ok and "exported" in d)
 ok, d = DIR.action_sigil_dir_stats({}, {})
 st = json.loads(d)
 check_("stats counts entities and signals",

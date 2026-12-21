@@ -117,7 +117,7 @@ def main():
     check("issuer down -> issuance fails closed",
           okd is False and "issuer" in detd.lower(), detd)
     okd2, detd2 = mod.action_temple_sigil_resolve({"agent_id": "agent-1"}, {})
-    # resolve for a cached agent still works offline (cache!) — the ТЗ says
+    # resolve for a cached agent still works offline (cache!) — the spec says
     # the local table IS the cache, so cached resolve is by design
     check("cached resolve still answers while the issuer is down",
           okd2, detd2)

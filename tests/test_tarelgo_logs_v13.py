@@ -94,7 +94,8 @@ SIG_B = "NULL1-H4N5L-H4N5L-H4N5L-H4N5L-H4N5L-Q"
 print("== tarelgo-logs v1.3: manifest ==")
 spec = manifest("tarelgo-logs")
 check_("name matches the folder", spec["name"] == "tarelgo-logs")
-check_("version is 1.3.0", spec["version"] == "1.3.0")
+vt = tuple(int(x) for x in spec["version"].split(".")[:3])
+check_("version floor 1.3.0 kept", vt >= (1, 3, 0), spec["version"])
 check_("default-on recorder", spec["default_on"] is True)
 names = [a["name"] for a in spec["actions"]]
 check_("action names match the kernel regex",

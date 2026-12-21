@@ -22,7 +22,7 @@ The script logs into your panel with the passphrase (stdlib only, no extra depen
 
 | Template | Pain | Chain |
 |---|---|---|
-| **[competitor-page-watch](competitor-page-watch/)** («Дозор») | "I don't see what competitors do" | page changed -> NEURO explains -> one Telegram message |
+| **[competitor-page-watch](competitor-page-watch/)** ("Sentry") | "I don't see what competitors do" | page changed -> NEURO explains -> one Telegram message |
 | **[morning-briefing](morning-briefing/)** | "the morning starts with 10 tabs" | RSS + server + logs -> ONE briefing at 07:00 |
 | **[github-issue-triage](github-issue-triage/)** | "issues rot in the backlog" | issues feed -> triage report -> HITL -> chat |
 | **[forum-lead-harvesting](forum-lead-harvesting/)** | "leads drown in the forum noise" | Discourse latest -> qualification -> HITL -> chat |

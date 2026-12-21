@@ -1,4 +1,4 @@
-"""Nest port-mode suite — access WITHOUT any domains (the ТЗ add-on):
+"""Nest port-mode suite — access WITHOUT any domains (the spec add-on):
 several logins, each admin panel on its OWN port of the SAME local IP,
 built for SSH port forwarding (`ssh -L 8001:127.0.0.1:8001 user@vps`).
 

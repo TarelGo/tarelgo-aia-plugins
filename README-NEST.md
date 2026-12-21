@@ -1,7 +1,7 @@
 # TarelGo Nest — the Nest wave (v1.3.5)
 
 **Two new services + two plugin waves, the AIA core untouched (still
-1.3.2).** This is the "Гнездо" (Nest) delivery: one dashboard over up to
+1.3.2).** This is the "Nest" delivery: one dashboard over up to
 5 independent AIA instances, one unified NULL1 registry, invites with
 QR, SSO, hard limits, audit everywhere — and the flat grep-first logging
 the whole wave is built on.

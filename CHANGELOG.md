@@ -5,6 +5,85 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] — the audit wave (beauty & contract, all 80)
+
+The kernel is NOT touched (stays 1.3.2 everywhere). No new plugins: this
+wave audited the ENTIRE pack (80 plugins) against the 14-point beauty &
+contract checklist and fixed every finding. The audit engine, the report
+and the merge gate ship with the pack.
+
+### Added
+
+- **tools/audit_plugins.py** — the audit engine: runs the 14-point
+  checklist (semver, api floor, kernel-schema manifest, README
+  version/license/author, entry copyright header, CHANGELOG, config
+  tooltips, action descriptions + function wiring, tests, secrets
+  hygiene, timeouts, bounded state) over every plugin, assigns waves
+  0-3 and prints per-plugin scores. `--ci` turns the four hard gates
+  (version / copyright / help / tests) into a merge-blocking exit code.
+- **.github/workflows/ci.yml** — the pack's first CI: the audit gate
+  (`audit_plugins.py --ci`) plus the full standalone battery
+  (`tests/run_all.sh`). A new plugin without version/copyright/help/
+  tests does not merge.
+- **tests/test_manifest_spec.py** — the kernel-schema gate: every
+  manifest must parse under the API 2.2 rules the kernel enforces
+  (top-level keys, name/version/api/entry regexes, permissions/config/
+  action key sets, lowercase secret/config keys, the kernel event-bus
+  catalogue). This gate exists because the audit caught exactly this
+  bug being introduced: adding `author:`/`license:` to all 80 manifests
+  would have made the kernel refuse EVERY plugin
+  (`unknown manifest keys` — aia/plugins/spec.py). The keys were
+  removed the same day; author/license now live in each README's
+  metadata line and the entry-file copyright header.
+- **+32 contract test suites** (one per previously-untested plugin:
+  rss-reader, files-io, resource-limiter, tool-call-policy-enforcer,
+  memory-guard, session-isolation-guard, multimodal-preprocessor,
+  behavioral-anomaly-detector, security-regression-runner,
+  plugin-supply-chain-guard, diagnostics-station, page-watch,
+  searxng-search, tarelgo-github, mcp-bridge, discourse-bridge,
+  brand-mention-listener, hashtag-tracker, discourse-lead-tracker,
+  service-onboarder, utm-link-builder, example-hello, and the
+  publishers/commenters batch: telegram-comments, reddit-commenter,
+  reddit-publisher, x-commenter, discord-comments, vk-publisher,
+  wordpress-publisher, linkedin-publisher, medium-publisher,
+  ghost-publisher). Each: manifest wiring, on_load under a jailed fake
+  ctx, and an `(ok, detail)` shape check for EVERY declared action with
+  EMPTY params — refusals are data, never crashes; the refusal is
+  idempotent. Result: zero crashes across 80 plugins on the empty-param
+  probe. **run_all.sh now carries 59 suites.**
+- **docs/AUDIT-REPORT-1.4.0.md** — the per-plugin audit report
+  (waves 0-3, scores, fixes).
+
+### Changed
+
+- All 80 manifests: `api` pinned to the kernel contract `">=2.1"`
+  (77 were below), patch version bumped, README metadata line
+  (**Version / License / Author**) added — the kernel manifest schema
+  rejects top-level `author:`/`license:` keys, so the pack declares
+  them in README + entry header, and every entry file now carries the
+  `Copyright (c) 2026 TarelGo. License: MIT.` header.
+- **English-only user-facing surface** (the pack rule: code and READMEs
+  are English): temple (docstrings, ~60 refusal/HITL strings, 36
+  tooltips, README), null1-nexus (ALL tooltips + action descriptions —
+  the owner's explicit complaint), null1-core, sigil-directory,
+  sigil-reputation, sso-gate, whatsapp/wechat/max adapters, vk-publisher,
+  tunnel-keeper (manifest + panel UI), eval-runner, dlp-redaction, and
+  the example Trails + spec documents. Test data and assertions updated
+  in lockstep; every suite re-run green.
+- **README example/usage blocks** added to the 15 security-family
+  READMEs that lacked one; **PLUGINS.md** version columns synced to the
+  manifests on disk (the doc drift-guard rule).
+- Per-plugin **CHANGELOG.md** created for all 80 plugins (each states
+  exactly what the audit wave changed).
+
+### Fixed
+
+- version-asserting tests made manifest-driven (temple's suite
+  hardcoded `3.2.0`; null1-security-wave hardcoded dlp-redaction
+  `1.1.0`) — version bumps no longer break suites.
+- email-link: 3 config keys without tooltips (smtp_port/imap_port/
+  imap_folder); temple: max_fragments_per_agent tooltip.
+
 ## [1.3.10] — the windows bundle wave (tunnel-keeper)
 
 The kernel is NOT touched (stays 1.3.2 everywhere). One new opt-in plugin,
@@ -229,7 +308,7 @@ One new plugin and one companion bump. The kernel is NOT touched.
 
 ## [1.3.7] — the sandbox wave (kernel 1.3.3 sync)
 
-The **«Песочница» wave** synced from the main repo. No new plugins
+The **Sandbox («Песочница») wave** synced from the main repo. No new plugins
 (the feature freeze is in force); four existing plugins extend, the
 kernel grows additively to **v1.3.3** (see the kernel CHANGELOG).
 
@@ -261,8 +340,8 @@ kernel grows additively to **v1.3.3** (see the kernel CHANGELOG).
 
 ## [1.3.6] — 2026-12-20
 
-The **«зафиналить красоту» wave** — packaging, honesty and the
-domain-free Nest access the ТЗ add-on asked for. No new plugins (the
+The **"final polish" («зафиналить красоту») wave** — packaging, honesty and the
+domain-free Nest access the spec add-on asked for. No new plugins (the
 feature freeze is in force, see ROADMAP.md); the core stays **v1.3.2**.
 
 ### Added — Nest 1.1.0: port mode (access WITHOUT domains)
@@ -286,7 +365,7 @@ feature freeze is in force, see ROADMAP.md); the core stays **v1.3.2**.
 ### Added — the template library (6 one-command Trails)
 
 - `templates/` — Content Repurposer (THE pet case: RSS → NEURO → guard →
-  HITL in Telegram → publish), Competitor Page Watch («Дозор»), GitHub
+  HITL in Telegram → publish), Competitor Page Watch ("Sentry", «Дозор»), GitHub
   Issue Triage, Morning Briefing, Forum Lead Harvesting, Weekly VPS
   Audit. Each folder: `template.yaml` (panel-importable agent) +
   `trail.json` (the bare tree) + `README.md` (setup + honest notes).
@@ -323,7 +402,7 @@ feature freeze is in force, see ROADMAP.md); the core stays **v1.3.2**.
 
 ## [1.3.5] — 2026-12-20
 
-The **Nest wave** (the Гнездо ТЗ): two standalone services + two plugin
+The **Nest wave** (the Nest spec, «Гнездо»): two standalone services + two plugin
 waves around ONE identity registry. Core note: TarelGo AIA stays
 **v1.3.2**; everything below is plugins + services only.
 
@@ -331,7 +410,7 @@ waves around ONE identity registry. Core note: TarelGo AIA stays
 
 - **The control plane**: logins (argon2id, must-change flow), invites
   (link + QR + temp password + magic links), the instance lifecycle
-  (systemd+venv provisioning per ТЗ 3.4: OS user `ws_<slug>`, `.env`
+  (systemd+venv provisioning per spec 3.4: OS user `ws_<slug>`, `.env`
   600 with TARELGO_OWNER_NULL1/TGA/NEST_SSO_KEY/ISSUER vars, hardened
   unit with MemoryMax/CPUQuota/ProtectSystem=strict, Caddy fragment,
   ports 8001..8099), start/stop/restart/delete-with-archive,
@@ -353,7 +432,7 @@ waves around ONE identity registry. Core note: TarelGo AIA stays
 
 ### Added — Temple Issuer 1.0.0 (new service, `temple-issuer/`)
 
-- **The ONE registry of NULL1** (the Nest ТЗ section 2): POST
+- **The ONE registry of NULL1** (Nest spec section 2): POST
   /issue (idempotent by issuer|workspace|agent_id), /resolve, /lookup,
   /validate (format + check + registry), GET /stats, /audit, /health.
   Crockford Base32 25 symbols + mod-37 check — byte-compatible with
@@ -517,60 +596,61 @@ pack catches up with the Temple. Core note: TarelGo AIA stays **v1.3.2**
 
 ### Changed — temple 2.0.0 → 3.0.0 (THE DISCOURSE SYNTHESIS, same release)
 
-- **NULL1-сигилы (слой идентичности ТЗ)**: `NULL1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-C`
-  (25 символов Crockford Base32 + mod-37 контрольный символ), выдаётся
-  ОДИН раз на сущность, идемпотентно; класс из породы (AIA→PRM, AIKI→HNT,
-  NEURO→ADV, остальное — `sigil_class_default`). Таблица `sigils`, сигил в
-  meta каждого фрагмента, в recall-хитах, в аудите и в
-  заголовке темы агента в Discourse. Новые действия: `temple_sigil_issue`,
+- **NULL1 sigils (the identity layer of the spec)**: `NULL1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-C`
+  (25 Crockford Base32 chars + a mod-37 check character), issued ONCE
+  per entity, idempotently; the class follows the breed (AIA→PRM, AIKI→HNT,
+  NEURO→ADV, everything else — `sigil_class_default`). A `sigils` table, the
+  sigil in the meta of every fragment, in recall hits, in the audit and in
+  the agent's Discourse topic title. New actions: `temple_sigil_issue`,
   `temple_sigil_resolve`, `temple_sigil_lookup`, `temple_sigil_validate`.
-- **Очередь write-behind (`async_write=true`, v3-скорость)**: store пишет
-  локальный индекс мгновенно; transient-сбой Discourse (транспорт/429/5xx
-  после встроенных ретраев) кладёт конверт в `sync_queue` — действие
-  отвечает ok. Доставка: `temple_sync` / `temple_patrol` с бюджетом
-  (`sync_flush_budget`), backoff 30с × 2^attempts (cap 1 ч), dead-letter
-  для битых/отклонённых конвертов. `temple_sync_status` — честное
-  состояние очереди. `async_write=false` — громкий отказ как в v2.
-- **Recall-фолбэк из Храма**: пустой локальный кэш агента → TTL-страж
-  (`cache_ttl_sec`) → ресинк темы из Discourse → кэш обратно; recall
-  одинаков на горячем кэше и после потери кэша.
-- **Реинкарнация на чистом инстансе**: снимок PRIMARY-памяти тянется из
-  Discourse (ресинк темы по заголовку), primary-манифест ищется среди
-  манифестов — переезд ВПС больше не мешает ритуалу.
-- **Discourse API-волна**: реальные теги Discourse при создании темы
-  (тихий повтор без тегов, если тегинг выключен), автосоздание категории
-  Храма `POST /categories.json` (`auto_provision_category`), здоровье
-  Хранителя `GET /u/:username.json` и категории `GET /c/:id/show.json` в
-  `temple_ping`. Всё через ctx.http, без скрейпинга.
-- **Анти-утечки**: PII-редакция в DLP-волну (email, телефоны, TG-ники,
-  приватные IP, карты с Luhn — `redact_pii`) и **leak-guard** — финальная
-  сеть перед egress: собственные креды плагина и приватные ключи отказом
-  громко не пускаются в Храм (аудит + событие `custom.temple.leak`).
-- Новые события: `custom.temple.sync`, `custom.temple.leak`,
-  `custom.temple.sigil`. Новые конфиг-ключи: `sigils`,
+- **Write-behind queue (`async_write=true`, v3 speed)**: store writes the
+  local index instantly; a transient Discourse failure (transport/429/5xx
+  after the built-in retries) parks the envelope in `sync_queue` — the
+  action still answers ok. Delivery: `temple_sync` / `temple_patrol` with a
+  budget (`sync_flush_budget`), backoff 30s × 2^attempts (cap 1 h), a
+  dead-letter for broken/refused envelopes. `temple_sync_status` — the
+  honest queue state. `async_write=false` — the loud v2-style refusal.
+- **Recall fallback from the Temple**: empty local cache → TTL guard
+  (`cache_ttl_sec`) → topic re-sync from Discourse → cache back; recall is
+  identical on a hot cache and after cache loss.
+- **Reincarnation on a clean instance**: the PRIMARY memory snapshot is
+  pulled from Discourse (topic re-sync by title), the primary manifest is
+  found among the manifests — a VPS move no longer breaks the ritual.
+- **Discourse API wave**: real Discourse tags on topic creation (a silent
+  retry without tags when tagging is off), auto-provisioning of the Temple
+  category `POST /categories.json` (`auto_provision_category`), keeper
+  health `GET /u/:username.json` and category health `GET /c/:id/show.json`
+  in `temple_ping`. All through ctx.http, no scraping.
+- **Leak prevention**: PII redaction joins the DLP wave (emails, phones,
+  TG handles, private IPs, Luhn-checked cards — `redact_pii`) and the
+  **leak-guard** — the final net before egress: the plugin's own
+  credentials and private keys are loudly refused entry into the Temple
+  (audit + the `custom.temple.leak` event).
+- New events: `custom.temple.sync`, `custom.temple.leak`,
+  `custom.temple.sigil`. New config keys: `sigils`,
   `sigil_class_default`, `async_write`, `sync_flush_budget`,
   `sync_cooldown_sec`, `cache_ttl_sec`, `redact_pii`, `leak_guard`,
   `auto_provision_category`, `temple_category_name`.
-- Совместимость с TarelGo Gate / Gate AI зафиксирована в README:
-  ортогонально (серверные API-ключи Temple против OAuth SSO Gate);
-  будущий JWT-claim Gate AI сможет нести NULL1-сигил без смены контракта.
+- TarelGo Gate / Gate AI compatibility pinned in the README: orthogonal
+  (server-side Temple API keys vs the Gate OAuth SSO); a future Gate AI
+  JWT claim will be able to carry the NULL1 sigil without a contract change.
 
 ### Tests
 
-- `plugins/temple/tests/test_temple_v3.py` — offline-тесты по
-  чек-листу ТЗ (сигилы, write-behind, dead-letter, recall-паритет,
-  забвение/консолидация в Храме, реинкарнация чистого инстанса, DLP/PII,
-  leak-guard, shared-HITL, карантин с аудитом, API-здоровье).
-- `plugins/temple/tests/test_temple_v31.py` — 7 новых тестов конвенции
-  NULL1: ошибки «invalid NULL1»/«unknown NULL1», анти-спуфинг с
-  `null1_mismatch` + `custom.temple.denied`, `sigil` в аудите и в событиях
-  шины, `meta.sigil` с маппингом v3.0-данных.
+- `plugins/temple/tests/test_temple_v3.py` — offline tests per the spec
+  checklist (sigils, write-behind, dead-letter, recall parity,
+  Temple-side forgetting/consolidation, clean-instance reincarnation,
+  DLP/PII, leak-guard, shared-HITL, quarantine with audit, API health).
+- `plugins/temple/tests/test_temple_v31.py` — 7 new NULL1-convention
+  tests: the "invalid NULL1"/"unknown NULL1" errors, anti-spoofing with
+  `null1_mismatch` + `custom.temple.denied`, `sigil` in the audit and in
+  the bus events, `meta.sigil` with v3.0-data mapping.
 - Repo suites: `tests/test_null1_directory.py` (28 checks),
   `tests/test_null1_reputation.py` (25 checks),
-  `tests/test_null1_security_wave.py` (18 checks — sigil-колонка аудита
-  и per-sigil DLP-политики) — все в `make test`.
-- Итого по Temple: **71 passed** (легаси + драйверная волна + синтез +
-  конвенция NULL1).
+  `tests/test_null1_security_wave.py` (18 checks — the audit sigil column
+  and per-sigil DLP policies) — all wired into `make test`.
+- Temple total: **71 passed** (legacy + driver wave + synthesis +
+  NULL1 convention).
 
 
 ## [1.3.2-temple2] — 2026-12-20

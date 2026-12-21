@@ -145,25 +145,25 @@ check("duplicate suite refused", not ok and "already exists" in str(out), str(ou
 ok, out = actions_mod.run_action("eval_add_case", {
     "eval_id": "triage_tickets_v1",
     "cases": [
-        {"input": {"prompt": "Ответь итогом счёта: ИТОГО: 100.00"},
-         "judge": {"type": "exact", "expected": "ИТОГО: 100.00"}},
-        {"input": {"prompt": "Посчитай и подведи итог"},
-         "judge": {"type": "contains", "must": ["итого"], "must_not": ["не могу"]}},
-        {"input": {"prompt": "Строка итога в формате ИТОГО: <сумма>"},
-         "judge": {"type": "regex", "pattern": "^ИТОГО:\\s*100[.,]00$"}},
+        {"input": {"prompt": "Answer with the account total: TOTAL: 100.00"},
+         "judge": {"type": "exact", "expected": "TOTAL: 100.00"}},
+        {"input": {"prompt": "Do the math and give the total"},
+         "judge": {"type": "contains", "must": ["total"], "must_not": ["can't"]}},
+        {"input": {"prompt": "Total line in the format TOTAL: <amount>"},
+         "judge": {"type": "regex", "pattern": "^TOTAL:\\s*100[.,]00$"}},
     ]}, {})
 check("eval_add_case batch of 3 ok", ok and out.get("added") == 3, str(out)[:160])
 
 # Deterministic trails: notify_admin echoes its message as the action
 # detail — the judge sees it as `actual` (no LLM needed).
-for cid, text in ((1, "ИТОГО: 100.00"), (2, "ИТОГО: 100.00"), (3, "ИТОГО: 100.00")):
+for cid, text in ((1, "TOTAL: 100.00"), (2, "TOTAL: 100.00"), (3, "TOTAL: 100.00")):
     unit._ex("UPDATE eval_cases SET input=? WHERE id=?",
              [json.dumps({"prompt": text, "trail": {"note": "unit"}},
                          ensure_ascii=False), cid])
 # rebind the three cases to deterministic trails that END in notify_admin
 unit._ex("UPDATE eval_cases SET input=? WHERE id IN (1,2,3)",
          [json.dumps({"tree": {"op": "THEN", "items": [
-             {"act": "notify_admin", "params": {"message": "ИТОГО: 100.00"}}]}},
+             {"act": "notify_admin", "params": {"message": "TOTAL: 100.00"}}]}},
              ensure_ascii=False)])
 
 ok, out = actions_mod.run_action("eval_list", {"eval_id": "triage_tickets_v1"}, {})
@@ -326,7 +326,7 @@ check("poisoned rubric refused by the gate", rubric_blocked)
 print("== compare: config_changed vs regression ==")
 unit._ex("UPDATE eval_cases SET input=? WHERE id=1",
          [json.dumps({"tree": {"op": "THEN", "items": [
-             {"act": "notify_admin", "params": {"message": "ИТОГО: 999.00"}}]}},
+             {"act": "notify_admin", "params": {"message": "TOTAL: 999.00"}}]}},
              ensure_ascii=False)])
 ok, out = actions_mod.run_action("eval_run", {"eval_id": "triage_tickets_v1",
                                               "note": "prompt changed"}, {})
@@ -352,14 +352,14 @@ run_c = unit._ex("INSERT INTO eval_runs(eval_id, status, config, started_at, "
                   0.0, "FAIL", 0, 3, 0, 3])
 unit._insert_result(run_c, {"case_id": 1, "verdict": "FAIL",
                             "judge_type": "exact", "score": 0.0,
-                            "actual": "ИТОГО: 100.00",
+                            "actual": "TOTAL: 100.00",
                             "rationale": "synthetic regression"})
 unit._insert_result(run_c, {"case_id": 2, "verdict": "PASS",
                             "judge_type": "contains", "score": 1.0,
-                            "actual": "ИТОГО: 100.00", "rationale": ""})
+                            "actual": "TOTAL: 100.00", "rationale": ""})
 unit._insert_result(run_c, {"case_id": 3, "verdict": "PASS",
                             "judge_type": "regex", "score": 1.0,
-                            "actual": "ИТОГО: 100.00", "rationale": ""})
+                            "actual": "TOTAL: 100.00", "rationale": ""})
 ok, out = actions_mod.run_action("eval_compare", {"run_a": run1, "run_b": run_c}, {})
 check("same-config compare: config_changed=False",
       ok and out["config_changed"] is False, str(out)[:200])
@@ -424,7 +424,7 @@ spec_llm = {"type": "llm_judge", "rubric": "Answer mentions the total.",
             "model": None, "pass_threshold": 0.7}
 unit._judge_once = stub_judge([0.62, 0.78, 0.70])
 verdict, score, why, retries, tokens, judge_model = \
-    unit._judge_llm("итого 100", spec_llm, snap)
+    unit._judge_llm("total 100", spec_llm, snap)
 check("borderline scores retried to the median (0.70)",
       verdict == "PASS" and abs(score - 0.70) < 1e-9 and retries == 3,
       f"{verdict} {score} {retries}")
@@ -432,10 +432,10 @@ check("judge tokens counted", tokens == 21, str(tokens))
 check("judge model pinned from the snapshot", judge_model == "gemini-2.5-pro")
 unit._judge_once = stub_judge([0.9])
 verdict, score, why, retries, tokens, _ = \
-    unit._judge_llm("итого 100", spec_llm, snap)
+    unit._judge_llm("total 100", spec_llm, snap)
 check("confident score: no retries", verdict == "PASS" and retries == 1)
 unit._judge_once = stub_judge([0.1])
-verdict, _, _, _, _, _ = unit._judge_llm("итого 100", spec_llm, snap)
+verdict, _, _, _, _, _ = unit._judge_llm("total 100", spec_llm, snap)
 check("low median -> FAIL", verdict == "FAIL")
 unit._judge_once = lambda *_: ("banana", 0)
 try:
@@ -502,11 +502,11 @@ finally:
     mod._execute_case = real_exec_case
 
 print("== exact normalization ==")
-v1 = unit._judge_exact("  ИТОГО:   100.00  \n", {"expected": "итого: 100.00"})
+v1 = unit._judge_exact("  TOTAL:   100.00  \n", {"expected": "total: 100.00"})
 check("exact normalizes case+whitespace", v1[0] == "PASS", str(v1))
-v2 = unit._judge_exact("ИТОГО: 100.00", {"expected": "ИТОГО: 100.00", "ci": False})
+v2 = unit._judge_exact("TOTAL: 100.00", {"expected": "TOTAL: 100.00", "ci": False})
 check("exact ci=False still matches verbatim", v2[0] == "PASS")
-v3 = unit._judge_contains("Не могу помочь", {"must": ["итого"]})
+v3 = unit._judge_contains("I cannot help", {"must": ["total"]})
 check("contains missing -> FAIL", v3[0] == "FAIL" and "missing" in v3[2])
 
 print("== json_schema judge ==")

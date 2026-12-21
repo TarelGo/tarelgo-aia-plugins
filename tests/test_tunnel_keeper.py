@@ -204,7 +204,7 @@ def test_crud(tk):
     ok, detail, tid = tk.add_tunnel(conn, {
         "name": "nest-acme", "ssh_host": "203.0.113.10", "ssh_port": "22",
         "ssh_user": "root", "identity_path": "/keys/id_ed25519",
-        "auto_up": "1", "note": "гнездо acme",
+        "auto_up": "1", "note": "nest acme",
         "mappings": [{"local_port": "8001", "remote_host": "127.0.0.1",
                       "remote_port": "8001", "label": "nest admin",
                       "open_path": "/panel-abc/"}]}, max_tunnels=20,

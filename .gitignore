@@ -16,3 +16,6 @@ Thumbs.db
 # Editor noise
 .idea/
 .vscode/
+
+# Runtime / test residue (the kernel data dir, tunnel-keeper decks)
+data/

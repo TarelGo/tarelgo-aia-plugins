@@ -1,4 +1,4 @@
-"""Standalone Nest acceptance suite — walks the ТЗ section 4 checklist
+"""Standalone Nest acceptance suite — walks the spec section 4 checklist
 end-to-end in dry-run mode: real issuer app in-process, real provisioning
 files, real JWT math; the only simulated boundary is systemd/OS users.
 
@@ -157,7 +157,7 @@ def main():
           and me.get("is_admin") and len(me.get("csrf", "")) > 10,
           str(me)[:120])
 
-    # two sessions alive simultaneously (ТЗ: два логина одновременно) -------
+    # two sessions alive simultaneously (spec: two logins at once) -------
     # -- invites: create (admin) -> link + QR ------------------------------
     r = post("/invites", {"slug": "acme", "class": "PLUGIN", "ttl_hours": 24})
     check("admin creates invite", r.status_code == 200 and r.json()["ok"],
@@ -176,7 +176,7 @@ def main():
     r = post("/invites", {"slug": "ab", "class": "PLUGIN"})
     check("too-short slug refused", r.status_code == 400)
 
-    # -- user cannot create logins/invites (ТЗ 3.2) -------------------------
+    # -- user cannot create logins/invites (spec 3.2) -------------------------
     anon = TestClient(app)  # fresh client: no session cookie at all
     r = anon.post("/invites", json={"slug": "hack", "class": "PLUGIN"})
     check("no session -> no invite creation", r.status_code == 401)
@@ -217,7 +217,7 @@ def main():
     check("issuer registry holds the owner NULL1",
           stats.get("total", 0) >= 1, str(stats))
 
-    # -- 1 логин = 1 экземпляр; лимит 5 -> шестой отклонён -------------------
+    # -- 1 login = 1 instance; limit 5 -> the sixth is refused -------------------
     tokens = []
     for i in range(2, 6):
         r = post("/invites", {"slug": "ws%d" % i, "class": "PLUGIN"})
@@ -306,7 +306,7 @@ def main():
           bool(payload2) and payload2.get("slug") == "ws2",
           str(payload2)[:80])
 
-    # -- magic link: вход и сброс пароля --------------------------------------
+    # -- magic link: sign-in and password reset --------------------------------------
     r = post("/auth/magic", {"login": "ws2"})
     link = r.json().get("link", "")
     check("admin mints a magic link", link.startswith("/auth/magic/verify?"))
@@ -385,7 +385,7 @@ def main():
     check("Caddy fragment per instance",
           "acme.nest.test" in text and "reverse_proxy 127.0.0.1:8001" in text)
 
-    # -- backup -> restore (ТЗ: на чистом сервере) --------------------------------
+    # -- backup -> restore (spec: on a clean server) --------------------------------
     from nest import backup as bmod
     open(os.path.join(cfg.instances_root, "acme", "data", "note.txt"),
          "w").write("precious")

@@ -36,6 +36,39 @@ SUITES=(
   tests/test_nest_port_mode.py
   tests/test_sso_gate.py
   tests/test_temple_remote_issuer.py
+  tests/test_manifest_spec.py
+  tests/test_behavioral_anomaly_detector.py
+  tests/test_brand_mention_listener.py
+  tests/test_diagnostics_station.py
+  tests/test_discord_comments.py
+  tests/test_discourse_bridge.py
+  tests/test_discourse_lead_tracker.py
+  tests/test_example_hello.py
+  tests/test_files_io.py
+  tests/test_ghost_publisher.py
+  tests/test_hashtag_tracker.py
+  tests/test_linkedin_publisher.py
+  tests/test_mcp_bridge.py
+  tests/test_medium_publisher.py
+  tests/test_memory_guard.py
+  tests/test_multimodal_preprocessor.py
+  tests/test_page_watch.py
+  tests/test_plugin_supply_chain_guard.py
+  tests/test_reddit_commenter.py
+  tests/test_reddit_publisher.py
+  tests/test_resource_limiter.py
+  tests/test_rss_reader.py
+  tests/test_searxng_search.py
+  tests/test_security_regression_runner.py
+  tests/test_service_onboarder.py
+  tests/test_session_isolation_guard.py
+  tests/test_tarelgo_github.py
+  tests/test_telegram_comments.py
+  tests/test_tool_call_policy_enforcer.py
+  tests/test_utm_link_builder.py
+  tests/test_vk_publisher.py
+  tests/test_wordpress_publisher.py
+  tests/test_x_commenter.py
 )
 
 FAILED=0

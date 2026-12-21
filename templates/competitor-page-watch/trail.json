@@ -1,6 +1,6 @@
 {
   "name": "competitor-page-watch: page changed -> NEURO explains -> one Telegram message",
-  "description": "The Дозор scenario. page-watch diffs the page, NEURO explains what changed and why it matters, one guarded message lands in Telegram. Baseline first check is silent.",
+  "description": "The Sentry scenario. page-watch diffs the page, NEURO explains what changed and why it matters, one guarded message lands in Telegram. Baseline first check is silent.",
   "op": "THEN",
   "items": [
     {"act": "generate_text", "params": {

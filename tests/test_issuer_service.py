@@ -1,6 +1,6 @@
 """Standalone suite for the Temple Issuer (no network, in-process ASGI).
 
-Covers the ТЗ test list: issue -> valid NULL1; idempotent re-issue;
+Covers the spec test list: issue -> valid NULL1; idempotent re-issue;
 validate catches a typo; lookup/resolve work; key auth; audit trail.
 Run: python3 tests/test_issuer_service.py
 """

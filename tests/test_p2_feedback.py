@@ -63,7 +63,7 @@ def make_ctx(cfg=None, secrets=None, http_responses=None):
 def test_manifest():
     check_("manifest: actions", [a["name"] for a in SPEC["actions"]] ==
            ["utm_make", "click_stats", "platform_stats", "feedback_digest"])
-    check_("manifest: api >=2.0", SPEC["api"] == ">=2.0")
+    check_("manifest: api >=2.1 (pack floor)", SPEC["api"] == ">=2.1")
     events = SPEC.get("events") or []
     for needed in ("custom.feedback.bad_link_hmac",
                    "custom.feedback.slug_refused",

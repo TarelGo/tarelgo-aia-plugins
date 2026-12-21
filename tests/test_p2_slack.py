@@ -94,7 +94,7 @@ def sign(body: str, secret: str = SIGNING_SECRET, ts: str = NOW) -> str:
 # ------------------------------------------------------------------ manifest
 def test_manifest():
     check_("manifest: entry is main.py", SPEC["entry"] == "main.py")
-    check_("manifest: api >=2.0", SPEC["api"] == ">=2.0")
+    check_("manifest: api >=2.1 (pack floor)", SPEC["api"] == ">=2.1")
     actions = [a["name"] for a in SPEC["actions"]]
     check_("manifest: three contract actions",
            actions == ["slack_send", "slack_hitl", "slack_chat_read"], str(actions))

@@ -44,8 +44,8 @@ def envelope(event, data):
             "data": data}
 
 
-SIG_A = "NULL1-K7M2Q-K7M2Q-K7M2Q-K7M2Q-K7M2Q-3"   # рабочая лошадка
-SIG_B = "NULL1-H4N5L-H4N5L-H4N5L-H4N5L-H4N5L-Q"   # нарушитель
+SIG_A = "NULL1-K7M2Q-K7M2Q-K7M2Q-K7M2Q-K7M2Q-3"   # the workhorse
+SIG_B = "NULL1-H4N5L-H4N5L-H4N5L-H4N5L-H4N5L-Q"   # the offender
 
 
 def _row(mod, sigil):
@@ -147,13 +147,13 @@ print("== sigil-reputation: edges ==")
 ok, d = REP.action_sigil_rep_show({"sigil": "NULL1-NOPE-NOPE-NOPE-NOPE-NOPE-0"}, {})
 check_("unknown NULL1 refuses NULL1-led",
        not ok and d.startswith("unknown NULL1:"), d[:80])
-# сигнал без sigil, но с известным agent_id — на строку агента
+# a signal with no sigil but a known agent_id — lands on the agent's row
 REP._observe(envelope("custom.temple.leak", {"agent_id": "scout_02",
                                              "reason": "own credential"}))
 row = _row(REP, SIG_B)
 check_("sigil-less bad signal lands on the agent's row",
        row and row["bad"] == 1 and "credential" in row["last_bad_reason"])
-# предел реестра: 60 тихих идентичностей при cap=50
+# ledger bound: 60 quiet identities at cap=50
 for i in range(60):
     REP._observe(envelope("custom.temple.sigil",
                           {"agent_id": "filler_%d" % i,
