@@ -1,4 +1,4 @@
-"""Standalone contract tests — diagnostics-station v1.0.1 (the audit wave).
+"""Standalone contract tests — diagnostics-station v2.0.0 (the Manager).
 
 The pack-wide minimum battery:
   - manifest: semver version, api >=2.1, author/license fields,
@@ -8,7 +8,11 @@ The pack-wide minimum battery:
     ((ok, detail), ok: bool, detail: str) even when called with EMPTY
     params — refusals are data, never crashes;
   - the empty-param refusal is idempotent (same shape on the repeat);
-  - on_unload() (when present) runs without a crash.
+  - on_unload() (when present) runs without a crash;
+  - the Manager (v2): hooks declared, priority 150, the decision engine
+    (order / rules / pin / NULL1 bindings), the hook roundtrip, the NULL1
+    prompt modes, usage recording, A/B against a fake transport, the deck
+    files present.
 
 Run:  python3 tests/test_diagnostics_station.py     (expect ALL GREEN)
 """
@@ -165,5 +169,136 @@ if callable(onunload):
         check_("on_unload runs cleanly", False, f"{type(e).__name__}: {e}")
 else:
     check_("on_unload (not declared)", True)
+
+# -- 6. the Neural Network Manager (v2) ----------------------------------
+core = MOD._core()
+check_("manager: all three hooks declared",
+       set(SPEC.get("hooks") or []) ==
+       {"before_llm_call", "provider_select", "after_llm_call"},
+       str(SPEC.get("hooks")))
+check_("manager: priority 150 (the last routing word)",
+       int(SPEC.get("priority", 500)) == 150, str(SPEC.get("priority")))
+check_("manager: default_on true (ships enabled)",
+       SPEC.get("default_on") is True, str(SPEC.get("default_on")))
+check_("manager: identity event declared",
+       "custom.temple.sigil" in (SPEC.get("events") or []))
+check_("manager: on_load subscribed to custom.temple.sigil",
+       "custom.temple.sigil" in CTX.subscribed, str(CTX.subscribed))
+
+DB = MOD._DB(CTX)
+ok, _ = MOD.action_station_add(
+    {"id": "srv-a", "label": "Provider A",
+     "base_url": "https://api.example.com/v1", "model": "big-model",
+     "kind": "openai", "category": "paid", "api_key_ref": "secret:custom_1"}, {})
+check_("manager: station_add works", ok)
+MOD.action_station_model_set({"server_id": "srv-a", "model": "big-model",
+                              "context_k": 128, "cost_in_per_m": 0.5,
+                              "cost_out_per_m": 1.5}, {})
+MOD.action_station_route_set({"id": "r-big", "server_id": "srv-a",
+                              "model": "big-model", "pos": 10}, {})
+MOD.action_station_route_set({"id": "r-fast", "server_id": "srv-a",
+                              "model": "fast-model", "pos": 20}, {})
+
+d = core.decide(CTX, DB, {"source": "chat"}, "hello there friend")
+check_("manager: order fallback picks pos 10",
+       bool(d) and d["route_id"] == "r-big" and d["why"] == "order", str(d))
+sp = core.build_spec(CTX, DB, d)
+check_("manager: spec carries kind/base/model",
+       bool(sp) and sp["provider"]["kind"] == "openai"
+       and sp["provider"]["base_url"] == "https://api.example.com/v1"
+       and sp["provider"]["model"] == "big-model", str(sp)[:160])
+check_("manager: failover fallbacks bounded 0..3",
+       bool(sp) and 0 <= len(sp["fallbacks"]) <= 3, str(len((sp or {}).get("fallbacks", []))))
+check_("manager: classifier sees code",
+       "code" in core.classify("please fix def broken(): pass"))
+check_("manager: classifier sees ru",
+       "ru" in core.classify("Привет, как дела? Ответь вопросом?"))
+
+CTX.configs["auto_rules_json"] = '[{"match": "code", "route": "r-big"}, {"match": "*", "route": "r-fast"}]'
+d = core.decide(CTX, DB, {"source": "chat"}, "fix def broken(): pass")
+check_("manager: rule routes code -> r-big",
+       bool(d) and d["route_id"] == "r-big" and d["why"] == "rule:code", str(d))
+CTX.configs["override_mode"] = "auto"
+DB.kv_set("pinned_route", "r-fast")
+d = core.decide(CTX, DB, {"source": "chat"}, "fix def broken(): pass")
+check_("manager: pinned beats rules in auto",
+       bool(d) and d["route_id"] == "r-fast" and d["why"] == "pinned", str(d))
+
+core.learn_identity(DB, {"agent_id": "7", "sigil": "N-0001-PRM", "class": "PRM"})
+MOD.action_station_bind_set({"scope_type": "sigil", "scope_value": "N-0001-PRM",
+                             "route_id": "r-big"}, {})
+DB.kv_set("pinned_route", "")
+CTX.configs["override_mode"] = "always"
+d = core.decide(CTX, DB, {"agent_id": "7", "source": "task"}, "hello")
+check_("manager: sigil binding wins (souls distribution)",
+       bool(d) and d["route_id"] == "r-big" and d["why"].startswith("bound:")
+       and d["sigil"] == "N-0001-PRM", str(d))
+
+out = MOD.hook_before_llm_call({"prompt": "hello", "system": "persona",
+                                "meta": {"agent_id": "7", "source": "task"}})
+check_("manager: before hook allows in manual prompt mode",
+       out is None or out.get("verdict") == "allow", str(out)[:120])
+out = MOD.hook_provider_select({"meta": {"agent_id": "7", "source": "task"}})
+prov = (out or {}).get("payload", {}).get("provider", {})
+check_("manager: provider_select pins the bound spec",
+       (out or {}).get("verdict") == "modify" and prov.get("model") == "big-model",
+       str(out)[:160])
+check_("manager: the secret ref never leaks as text",
+       "secret:" not in str(prov.get("key", "")))
+MOD.hook_after_llm_call({"text": "a fine answer", "prompt": "hello",
+                         "meta": {"agent_id": "7", "source": "task"}})
+u = core.usage_of(DB, "r-big", core.buckets()[0])
+check_("manager: after hook records usage",
+       u["calls"] == 1 and u["ok"] == 1 and u["tokens"] > 0, str(dict(u)))
+
+MOD.action_station_prompt_set({"id": "p-analyst", "title": "Analyst",
+                               "body": "You are a strict analyst.",
+                               "bind_class": "PRM"}, {})
+CTX.configs["null1_prompt_mode"] = "auto"
+out = MOD.hook_before_llm_call({"prompt": "hello", "system": "persona",
+                                "meta": {"agent_id": "7", "source": "task"}})
+sys2 = (out or {}).get("payload", {}).get("system", "")
+check_("manager: NULL1 auto prompt prepends to the persona",
+       sys2.startswith("You are a strict analyst.") and "persona" in sys2,
+       sys2[:80])
+CTX.configs["null1_prompt_mode"] = "off"
+out = MOD.hook_before_llm_call({"prompt": "hello", "system": "persona",
+                                "meta": {"agent_id": "7", "source": "task"}})
+check_("manager: NULL1 prompt mode off never touches the system",
+       out is None or (out.get("payload") or {}).get("system") == "persona",
+       str(out)[:120])
+CTX.configs["null1_prompt_mode"] = "manual"
+
+CTX.http_responses = [
+    {"ok": True, "status": 200, "error": "",
+     "text": '{"choices":[{"message":{"content":"A says hi"}}]}'},
+    {"ok": True, "status": 200, "error": "",
+     "text": '{"choices":[{"message":{"content":"B says hi"}}]}'},
+]
+ok, detail = MOD.action_station_ab_test({"prompt": "hi", "a": "r-big",
+                                         "b": "srv-a|fast-model"}, {})
+check_("manager: A/B works against the fake transport",
+       ok and "A/B done" in detail, str(detail))
+check_("manager: A/B recorded two answers",
+       len(CTX.http_calls) >= 2 and "api.example.com" in CTX.http_calls[-2]["url"])
+
+ok, detail = MOD.action_station_routes_list({"sort": "cost"}, {})
+check_("manager: routes_list sorts by cost", ok and "sort=cost" in detail, detail)
+ok, detail = MOD.action_station_usage_report({"span": "day"}, {})
+check_("manager: usage report aggregates", ok and "routed call" in detail, detail)
+ok, detail = MOD.action_station_soul_next({}, {})
+check_("manager: soul_next points at temple",
+       ok and "temple_sigil_issue" in detail, detail)
+ok, detail = MOD.action_station_deck_info({}, {})
+check_("manager: deck_info returns the command", ok and "station_deck.py" in detail, detail)
+
+import py_compile as _py_compile  # noqa: E402
+_PLUGIN_DIR = pathlib.Path(HERE.parent / "plugins" / PID)
+try:
+    _py_compile.compile(str(_PLUGIN_DIR / "station_deck.py"), doraise=True)
+    check_("deck: sidecar compiles", True)
+except Exception as e:  # noqa: BLE001
+    check_("deck: sidecar compiles", False, str(e))
+check_("deck: ui/deck.html exists", (_PLUGIN_DIR / "ui" / "deck.html").is_file())
 
 finish(state, PID + " contract battery")

@@ -5,6 +5,34 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.5.0] — 2026-12-21 — the neural network manager (diagnostics-station v2.0.0)
+
+The kernel is NOT touched (stays 1.3.2 everywhere). One plugin upgraded:
+**diagnostics-station 1.0.1 -> 2.0.0** — the Station becomes the Neural
+Network Manager, the 25-point "НейроСеть Менеджер" spec:
+
+- **Override + failover**: `before_llm_call` / `provider_select` /
+  `after_llm_call` hooks, priority 150 — the LAST routing word (after
+  ways-pro 100); `override_mode` always/auto/off (default always,
+  `default_on: true`); the dynamic spec + up to 3 kernel-capped fallbacks,
+  dead and limit-burned routes skipped, the built-in OR-chain stays the
+  last resort; hooks are fail-open by contract.
+- **Auto selection**: the rule classifier (code/long/short/question/ru/en)
+  + `auto_rules_json`; quick switch (`station_route_pin`) and six sorts
+  (manual/cost/reliability/speed/frequent/name).
+- **Limits + accounting**: per-route hourly/daily caps with warn
+  notifications, real latency (before->after), token and cost estimates
+  from the per-1M price sheet, hourly/daily usage buckets.
+- **NULL1**: identities learned from `custom.temple.sigil` (temple stays
+  the single issuer), souls distribution agent > sigil > class,
+  auto_class / round_robin assign modes, the system-prompt library in
+  manual / auto / first_connect / off modes, `station_soul_next` (NEXT).
+- **Ops**: version pinning with the live /models watch, A/B tests,
+  multi-model chains (up to 5), outage notifications (one bell per window),
+  the loopback deck console (`ui/deck.html` + `station_deck.py`, token).
+- **tests/test_diagnostics_station.py** grew the Manager battery:
+  141 checks, ALL GREEN.
+
 ## [1.4.0] — the audit wave (beauty & contract, all 80)
 
 The kernel is NOT touched (stays 1.3.2 everywhere). No new plugins: this
