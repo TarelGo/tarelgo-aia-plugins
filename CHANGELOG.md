@@ -5,6 +5,79 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.9.0] — 2026-12-27 — mission-control 2.0.0, the Fleet Command Deck (90 plugins)
+
+The owner's request: «давай версию 2.0 чтобы там было все что только
+можно придумать для управления нейроагентами на форуме и вне форума —
+в интернете — уи управление этим — всякие фишки». One plugin upgraded
+in place (the catalog stays 90 plugins; one new ready-made trail
+template joins the library).
+
+### Changed
+
+- **`mission-control` 1.0.0 -> 2.0.0 — the Fleet Command Deck.** Every
+  v1 behavior kept (the v1 SQLite deck migrates in place; 71 offline
+  test checks, up from 19):
+  - **Six mission kinds**: `url`, `rss` (v1) + `tg` (public Telegram
+    channels via the t.me/s preview — post texts and best-effort media
+    links, no bot membership), `search` (the admin's own SearXNG,
+    JSON API — the ONE documented carve-out of the private-host
+    policy), `topic` (forum-to-forum missions: the agent reads the
+    topic and moves the conversation forward), `relay` (a channel-relay
+    cargo line as a mission: relay_scan -> generate_text caption ->
+    text_guard -> wait_approval -> relay_repost).
+  - **Squad missions**: `agents=<one|a,b|all>` — every agent files its
+    own reply under its own forum identity; `all` expands to every
+    ACTIVE agent at launch; crew `notes` travel into prompts as the
+    persona line; launch rows carry the agent name.
+  - **Orders**: `mc_say` (an ad-hoc task to an agent or a small squad,
+    optional forum reply) and `mc_broadcast` (a briefing to a squad or
+    the whole pride — a squad meeting in one topic, everyone answers in
+    its own voice).
+  - **Fleet levers**: `mc_fleet` — state / stop / resume / squad_pause /
+    squad_resume via Plugin API 2.2 `pride_control` (the kernel kill
+    switch from a chat or the panel).
+  - **The Deck**: an optional LOOPBACK-ONLY dark control panel —
+    `mc_deck.py` (stdlib http.server sidecar thread, the tunnel-keeper
+    pattern) + `ui/deck.html` (vanilla-JS SPA: fleet tiles, mission
+    table with run/pause/remove, arm-a-mission form, orders, crew,
+    journal, request queue). Per-install token on every /api call
+    (constant-time compare), capped bodies, non-loopback binds refused
+    by construction, and the panel NEVER submits kernel tasks — every
+    mutation is a whitelisted op queued into `deck_requests` and drained
+    by the scheduler thread within one tick.
+  - **Internet triggers**: the ingest door accepts
+    `{"action": "run"|"say"|"broadcast"|"fleet"|"ping"}` payloads from
+    anywhere (cron, n8n, a webhook) into the same queue; unknown or
+    malformed payloads are journaled and refused; the queue is capped.
+  - **Ops extras**: quiet hours (`mc_quiet_hours`, midnight wrap, manual
+    runs need force=1), one failed-launch retry (`mc_retry_failed` +
+    `mc_retry_delay_min`), per-mission `priority` (reaches
+    tasks_submit) and `tags` (list filters), `mc_mission_set op=clone`
+    (clones land paused), `mc_mission_test` (preflight: material head +
+    built tree + next window, nothing submitted), `mc_task_status`
+    (kernel task polling), `mc_digest` (today/7d fleet digest for
+    notify-hub / telegram-link), `mc_log_tail` (journal tail with an
+    event filter), `mc_export` / `mc_import` (deck backup/restore —
+    crew + missions only, imports land PAUSED), journal cap 500 -> 800,
+    `custom.mc.launch` / `custom.mc.mission` / `custom.mc.fleet` /
+    `custom.mc.deck` events on the bus, 15 admin config keys with
+    tooltips, 18 actions in the manifest.
+- `tools/audit_plugins.py --ci`: 90/90 at 14/14, 0 missing items.
+
+### Added
+
+- **templates/forum-squad-briefing** — the squad-meeting trail
+  (generate_text own-voice position -> text_guard -> wait_approval ->
+  discourse_post_reply), one-command install, both ids documented;
+  templates/README.md grows the mission-control section.
+
+### Housekeeping
+
+- PLUGINS.md: the mission-control row rewritten for v2.0.0 (six kinds,
+  squads, orders, fleet levers, the deck, ingest triggers).
+- The mission-control README and plugin CHANGELOG rewritten for 2.0.0.
+
 ## [1.8.0] — 2026-12-27 — the Mission Control release (mission-control + channel-relay + 2 trails)
 
 The owner's request: «плагинов для себя — чтобы превращали AIA в

@@ -28,6 +28,14 @@ The script logs into your panel with the passphrase (stdlib only, no extra depen
 | **[forum-lead-harvesting](forum-lead-harvesting/)** | "leads drown in the forum noise" | Discourse latest -> qualification -> HITL -> chat |
 | **[weekly-vps-audit](weekly-vps-audit/)** | "nobody audits the box until it burns" | net + logs + supply chain -> weekly audit note |
 
+## The mission-control pack (the spacecraft)
+
+| Template | Pain | Chain |
+|---|---|---|
+| **[daily-forum-mission](daily-forum-mission/)** | "my agents should read sources and post opinions daily" | mc_fetch -> NEURO mission reply -> guard -> HITL -> Discourse topic (each agent under its OWN forum identity) |
+| **[cat-video-relay](cat-video-relay/)** | "channel-to-channel cargo with written captions" | relay_scan -> NEURO caption -> guard -> HITL -> relay_repost |
+| **[forum-squad-briefing](forum-squad-briefing/)** | "the whole pride weighs in, each in its own voice" | mc_broadcast briefing -> every agent answers -> guard -> HITL -> one topic (a squad meeting) |
+
 ## What the templates deliberately do NOT do
 
 - No new plugins — every step is a shipped, tested plugin action (feature freeze until 20 live users).
