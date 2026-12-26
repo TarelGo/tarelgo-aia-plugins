@@ -1,4 +1,4 @@
-"""temple 3.2.0 — offline unit suite (fake kernel + fake Discourse, no AIA).
+"""temple 3.1.0 — offline unit suite (fake kernel + fake Discourse, no AIA).
 
 Covers: manifest validity, store/retrieve/list/search roundtrip (FTS5),
 search mode=all|any and the LIKE fallback, DLP redaction (string + structured,
@@ -16,7 +16,6 @@ signatures against the manifest, fs-jail discipline.
 """
 import json
 import pathlib
-import re
 import sys
 
 import pytest
@@ -37,8 +36,8 @@ RUN_B = {"agent_id": "agentB", "agent_name": "Beta"}
 def test_manifest_valid(tmp_path):
     spec = spec_parse(HERE / "plugin.yaml")
     assert spec["name"] == "temple"
-    assert re.match(r"^\d+\.\d+\.\d+$", spec["version"])
-    assert re.match(r"^>=\d+\.\d+$", spec["api"])
+    assert spec["version"] == "3.1.0"
+    assert spec["api"] == ">=2.0"
     assert spec["entry"] == "main.py"
     assert spec["permissions"]["fs"] is True
     assert spec["permissions"]["approvals"] is True
@@ -96,18 +95,18 @@ def test_store_retrieve_list_search_roundtrip(tmp_path):
 def test_search_mode_any_and_like_fallback(tmp_path):
     mod, ctx, disc = make_temple(tmp_path)
     mod.action_temple_store({"kind": "fact", "key": "transport",
-                             "value": "metro train"}, RUN_A)
+                             "value": "поезд метро"}, RUN_A)
     mod.action_temple_store({"kind": "fact", "key": "colors",
-                             "value": "red blue"}, RUN_A)
+                             "value": "красный синий"}, RUN_A)
     ok, found = mod.action_temple_search(
-        {"query": "metro blue", "mode": "any"}, RUN_A)
+        {"query": "поезд синий", "mode": "any"}, RUN_A)
     assert json.loads(found)["count"] == 2
     ok, found = mod.action_temple_search(
-        {"query": "metro blue", "mode": "all"}, RUN_A)
+        {"query": "поезд синий", "mode": "all"}, RUN_A)
     assert json.loads(found)["count"] == 0
     # LIKE fallback: pretend the box has no FTS5
     mod._FTS_OK = False
-    ok, found = mod.action_temple_search({"query": "metro"}, RUN_A)
+    ok, found = mod.action_temple_search({"query": "метро"}, RUN_A)
     res = json.loads(found)
     assert res["backend"] == "sqlite-like" and res["count"] == 1
 
@@ -173,8 +172,8 @@ def test_rebuild_finds_forum_tampering(tmp_path):
     assert ok
     body = json.loads(listed)
     assert {f["key"] for f in body["fragments"]} == {"k1"}  # tampered is gone
-    # the forum is the source of truth: the damaged fragment is removed from
-    # the index and quarantined, not merely "skipped" by the resync
+    # форум — источник истины: повреждённый фрагмент удалён из индекса и
+    # попал в карантин, а не просто «пропущен» ресинком
     assert mod._q("SELECT COUNT(*) c FROM quarantine", (), "one")["c"] == 1
 
 
@@ -424,11 +423,11 @@ def test_deleted_topic_self_heals(tmp_path):
 def test_discourse_search_fallback_no_tags_needed(tmp_path):
     mod1, ctx1, disc = make_temple(tmp_path, sub="inst1")
     mod1.action_temple_store({"kind": "fact", "key": "launch",
-                              "value": "east rocket"}, RUN_A)
+                              "value": "восток ракета"}, RUN_A)
     mod2, ctx2, _ = make_temple(tmp_path, disc=disc, sub="inst2",
                                 cfg={"search_backend": "none"})
     ok, found = mod2.action_temple_search(
-        {"query": "east", "agent_id": "agentA"}, RUN_A)
+        {"query": "восток", "agent_id": "agentA"}, RUN_A)
     res = json.loads(found)
     assert res["backend"] == "discourse" and res["count"] == 1
     assert res["results"][0]["key"] == "launch"     # resynced from the forum
@@ -494,14 +493,14 @@ def test_consolidate_sleep_and_summary_key(tmp_path):
     mod, ctx, disc = make_temple(tmp_path)
     for i in range(3):
         mod.action_temple_store({"kind": "episode", "key": "e%d" % i,
-                                 "value": "event %d" % i}, RUN_A)
+                                 "value": "событие %d" % i}, RUN_A)
     ok, detail = mod.action_temple_consolidate({"archive": "false"}, RUN_A)
     body = json.loads(detail)
     assert body["episodes"] == 3 and body["archived"] == 0
-    assert "event 1" in body["text"]              # VALUE text, not JSON noise
+    assert "событие 1" in body["text"]              # VALUE text, not JSON noise
 
     ok, detail = mod.action_temple_consolidate(
-        {"summary_text": "end-of-day summary", "summary_key": "night-1", "archive": "true"},
+        {"summary_text": "итог дня", "summary_key": "night-1", "archive": "true"},
         RUN_A)
     body = json.loads(detail)
     assert body["archived"] == 3
@@ -528,7 +527,7 @@ def test_stats_and_event_signatures(tmp_path):
     body = json.loads(detail)
     assert body["fragments"]["total"] == 1
     assert body["fragments"]["by_kind"] == {"fact": 1}
-    assert body["backend"] == "sqlite-fts" and body["version"] == spec_parse(HERE / "plugin.yaml")["version"]
+    assert body["backend"] == "sqlite-fts" and body["version"] == "3.1.0"
     emitted = {name for name, _ in ctx.events}
     assert emitted <= declared, (emitted, declared)
     assert "custom.temple.store" in emitted

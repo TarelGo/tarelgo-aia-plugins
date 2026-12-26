@@ -1,6 +1,5 @@
 # page-watch — who moved my page
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 Diff monitoring without a single new dependency: pages are fetched on a
 schedule, HTML is stripped with the stdlib HTMLParser, the normalized text

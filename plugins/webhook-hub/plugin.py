@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — webhook-hub: universal inbound webhooks (Plugin API 1.4).
 
 The universal receiver: ANY service that can POST JSON (GitHub, Grafana,

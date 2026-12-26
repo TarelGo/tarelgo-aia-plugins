@@ -1,5 +1,5 @@
 name: task-composer
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   The PROMPT-PLUGIN: complex tasks from a fuzzy goal, in two halves.

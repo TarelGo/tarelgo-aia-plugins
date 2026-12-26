@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — tarelgo-github: the pride's GitHub integration (Plugin API 1.4+).
 
 GitHub becomes just another surface the pride can work on: trees READ repos,
@@ -530,7 +529,7 @@ def action_gh_release_list(params, run_ctx):
     return _run(_release_list, params, run_ctx)
 
 
-def action_gh_code_search(params, run_ctx):
+def action_gh_search(params, run_ctx):
     """Search repos/issues/code -> {gh.results}, {gh.total_count}."""
     return _run(_search, params, run_ctx)
 

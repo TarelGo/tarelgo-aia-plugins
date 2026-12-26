@@ -1,6 +1,5 @@
 # tarelgo-github
-
-**Version:** 1.0.2 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 The pride's GitHub integration. Trees **read and write GitHub** through
 explicit, capability-scoped actions; GitHub **events** arrive through the
@@ -64,7 +63,7 @@ server.
 | `gh_issue_close` | `repo`, `number`, `comment` (optional) | `state` |
 | `gh_release_create` | `repo`, `tag`, `name`, `body`, `target` | `tag_name`, `html_url` |
 | `gh_release_list` | `repo` | `releases` |
-| `gh_code_search` | `kind` (repos/issues/code), `q`, `repo`, `n` | `results`, `total_count` (`repo:` qualifier added automatically for issues/code) |
+| `gh_search` | `kind` (repos/issues/code), `q`, `repo`, `n` | `results`, `total_count` (`repo:` qualifier added automatically for issues/code) |
 
 Every action is one explicit side effect: nothing merges, closes or pushes
 unless a tree node says so — the universal HITL pattern

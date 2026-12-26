@@ -1,6 +1,5 @@
 # brand-mention-listener (mention.listen → `mentions_check`)
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 The `mention.listen` contract adapter: polls admin-configured **RSS/Atom
 feeds**, matches every item against a keyword list, and reports the NEW

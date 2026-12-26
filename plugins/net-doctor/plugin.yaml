@@ -1,5 +1,5 @@
 name: net-doctor
-version: 1.1.1
+version: 1.1.0
 api: ">=2.1"
 description: >
   Network, LLM connectivity AND disk-space diagnostics: DNS resolution

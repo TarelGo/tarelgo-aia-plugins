@@ -1,6 +1,5 @@
 # vk-publisher
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 **TarelGo VK Publisher** — content publishing on VKontakte via the
 classic `wall.post`: group and user walls, posting as the group,
@@ -28,7 +27,7 @@ future content-calendar runner).
 
 ```json
 {"act": "vk_post",
- "params": {"title": "Weekly digest",
+ "params": {"title": "Дайджест недели",
             "message": "{text}\n\n{utm.link}",
             "from_group": true}}
 ```

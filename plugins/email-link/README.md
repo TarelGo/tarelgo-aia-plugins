@@ -1,6 +1,5 @@
 # email-link — the email HITL transport + inbox watcher
-
-**Version:** 1.1.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.1.0 · **License:** MIT · **Author:** TarelGo
 
 The transport trio is complete: Telegram (telegram-link), Discord
 (discord-approval) and **email** — the channel every business already has.

@@ -1,6 +1,5 @@
 # bluesky-publisher
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 **TarelGo Bluesky Publisher** — content publishing on Bluesky through
 the ATProtocol with a revocable **app password**: two documented XRPC

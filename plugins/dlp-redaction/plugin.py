@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — dlp-redaction v1.1 (Plugin API 2.0, default ON).
 
 The data-loss-prevention layer of the security wave (Wave S2).
@@ -308,7 +307,7 @@ def _mark(meta: dict, findings: list, action: str, sigil: str = "") -> dict:
     mark = {"families": [f["family"] for f in findings],
             "count": _total(findings), "action": action}
     if sigil:
-        mark["sigil"] = sigil          # NULL1 convention: the sigil field
+        mark["sigil"] = sigil          # NULL1-конвенция: поле sigil
     meta["security"] = {**(meta.get("security") or {}), "dlp": mark}
     return meta
 

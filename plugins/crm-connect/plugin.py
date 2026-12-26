@@ -1,5 +1,5 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-"""TarelGo AIA — crm-connect: ten CRMs behind one hardened REST bridge.
+"""TarelGo AIA — crm-connect: twelve CRMs behind one hardened REST bridge.
 
 The user-ordered integrations wave. Instead of ten near-identical plugins
 each carrying its own auth plumbing, ONE plugin owns the CRM category and
@@ -15,6 +15,8 @@ every provider is an adapter row in PROVIDERS:
     NetSuite      OAuth 1.0a token-based auth (HMAC-SHA256), SuiteTalk REST
     Freshsales    Token-token header, portal host in the JSON secret
     Insightly     HTTP basic (api key + ":"), pod via config
+    Битрикс24     inbound webhook URL (auth in the URL), POST-only
+    AmoCRM        Bearer OAuth token, API v4, array create payloads
 
 Actions (all return (ok, detail), never raise):
     crm_providers     the catalog + the exact secret format per CRM
@@ -130,6 +132,22 @@ PROVIDERS = {
         "format": "API key as plain text (HTTP basic: <key>:)",
         "base": None,   # https://api.<pod>.insightly.com/v3.1
         "test": ("GET", "Contacts", {"top": "1"}),
+    },
+    "bitrix24": {
+        "label": "Битрикс24 (inbound webhook)", "cred": "json",
+        "cred_keys": ("webhook_url",),
+        "format": '{"webhook_url": "https://yourco.bitrix24.ru/rest/1/xxxxxxxx"}  '
+                  '(the vendor inbound webhook; auth travels in the URL)',
+        "secret": "bitrix24_creds",
+        "test": ("POST", "crm.lead.list", {}),
+    },
+    "amocrm": {
+        "label": "AmoCRM (OAuth, API v4)", "cred": "json",
+        "cred_keys": ("subdomain", "access_token"),
+        "format": '{"subdomain": "yourco", "access_token": "..."}  '
+                  '(Bearer, https://<subdomain>.amocrm.ru/api/v4)',
+        "secret": "amocrm_creds",
+        "test": ("GET", "leads", {"limit": "1"}),
     },
 }
 
@@ -247,6 +265,14 @@ def _zoho_domain() -> str:
                             "zoho_api_domain")
 
 
+def _validate_subdomain(value: str) -> str:
+    clean = str(value or "").strip().lower()
+    if not re.match(r"^[a-z0-9][a-z0-9-]{1,61}$", clean):
+        raise _Refused(f"amocrm subdomain must be letters/digits/dashes "
+                       f"(got {clean[:40]!r})")
+    return clean
+
+
 def _insightly_base() -> str:
     pod = _validate_pod(_cfg("insightly_pod", "na1"))
     return f"https://api.{pod}.insightly.com/v3.1"
@@ -282,6 +308,12 @@ def _base_url(provider: str, creds) -> str:
         return f"{_zoho_domain()}/{spec['prefix']}"
     if provider == "insightly":
         return _insightly_base()
+    if provider == "bitrix24":
+        return _valid_https_url(str(creds["webhook_url"]).strip(),
+                                "bitrix24 webhook_url")
+    if provider == "amocrm":
+        sub = _validate_subdomain(creds["subdomain"])
+        return f"https://{sub}.amocrm.ru/api/v4"
     if provider == "odoo":
         return _odoo_base(creds)
     if provider == "netsuite":
@@ -337,6 +369,11 @@ def _auth_headers(provider: str, creds, method: str, url: str,
         return {**headers, "Authorization": f"Token token={creds['api_key']}"}, params
     if provider == "zoho":
         return {**headers, "Authorization": f"Zoho-oauthtoken {creds}"}, params
+    if provider == "bitrix24":
+        return headers, params   # auth travels in the webhook URL itself
+    if provider == "amocrm":
+        return {**headers,
+                "Authorization": f"Bearer {creds['access_token']}"}, params
     if provider == "odoo":
         return headers, params   # creds travel in the JSON-RPC envelope
     if provider == "netsuite":
@@ -406,6 +443,14 @@ def _api_call(provider: str, method: str, path: str, params: dict | None = None,
             if len(body) > MAX_BODY_BYTES:
                 raise _Refused(f"JSON body is {len(body)} bytes — cap is {MAX_BODY_BYTES}")
             headers = {**headers, "Content-Type": "application/json"}
+    if provider == "bitrix24" and method != "POST":
+        raise _Refused("bitrix24 inbound webhooks are POST-only")
+    if provider == "amocrm" and data is not None:
+        # AmoCRM v4 create endpoints take a JSON ARRAY of objects
+        body = json.dumps([data]).encode()
+        if len(body) > MAX_BODY_BYTES:
+            raise _Refused(f"JSON body is {len(body)} bytes — cap is {MAX_BODY_BYTES}")
+        headers = {**headers, "Content-Type": "application/json"}
     status, text = _http_request(method, url, headers=headers,
                                  params=call_params, body=body)
     return 200 <= status < 300, status, text
@@ -428,6 +473,13 @@ def _extract_id(parsed) -> str:
     if isinstance(parsed, dict):
         if parsed.get("id") is not None:
             return str(parsed["id"])[:64]
+        embedded = parsed.get("_embedded")
+        if isinstance(embedded, dict):
+            for value in embedded.values():
+                if isinstance(value, list) and value \
+                        and isinstance(value[0], dict) \
+                        and value[0].get("id") is not None:
+                    return str(value[0]["id"])[:64]
         for key in ("data", "result"):
             value = parsed.get(key)
             if isinstance(value, dict) and "id" in value:
@@ -526,7 +578,7 @@ def action_crm_create_record(params: dict, run_ctx: dict) -> tuple[bool, str]:
         "salesforce": "Contact", "hubspot": "contacts", "dynamics": "contacts",
         "zoho": "Contacts", "odoo": "crm.lead", "pipedrive": "deals",
         "sugar": "Accounts", "netsuite": "customer", "freshsales": "contacts",
-        "insightly": "Contacts",
+        "insightly": "Contacts", "bitrix24": "lead", "amocrm": "leads",
     }[provider]
     obj = _validate_object(params.get("object") or default_object, "object")
     try:
@@ -542,6 +594,11 @@ def action_crm_create_record(params: dict, run_ctx: dict) -> tuple[bool, str]:
         elif provider == "freshsales":
             ok, status, text = _run(provider, "POST", obj, data=data)
         elif provider == "insightly":
+            ok, status, text = _run(provider, "POST", obj, data=data)
+        elif provider == "bitrix24":
+            ok, status, text = _run(provider, "POST", f"crm.{obj}.add",
+                                    data={"fields": data})
+        elif provider == "amocrm":
             ok, status, text = _run(provider, "POST", obj, data=data)
         else:   # salesforce / dynamics / pipedrive / sugar / netsuite
             ok, status, text = _run(provider, "POST", obj, data=data)
@@ -577,7 +634,7 @@ def action_crm_search(params: dict, run_ctx: dict) -> tuple[bool, str]:
         "salesforce": "", "hubspot": "contacts", "dynamics": "contacts",
         "zoho": "Contacts", "odoo": "crm.lead", "pipedrive": "",
         "sugar": "Accounts", "netsuite": "customer", "freshsales": "",
-        "insightly": "",
+        "insightly": "", "bitrix24": "lead", "amocrm": "leads",
     }[provider]
     obj = str(params.get("object") or default_object).strip()
     try:
@@ -622,6 +679,16 @@ def action_crm_search(params: dict, run_ctx: dict) -> tuple[bool, str]:
         elif provider == "freshsales":
             ok, status, text = _run(provider, "GET", "search",
                                     params={"q": query[:200]})
+        elif provider == "bitrix24":
+            module = _validate_object(obj or "lead", "object")
+            ok, status, text = _run(provider, "POST", f"crm.{module}.list",
+                                    data={"filter": {"TITLE": query[:200]},
+                                          "limit": limit})
+        elif provider == "amocrm":
+            entity = _validate_object(obj or "leads", "entity")
+            ok, status, text = _run(provider, "GET", entity,
+                                    params={"query": query[:200],
+                                            "limit": str(limit)})
         else:   # insightly
             ok, status, text = _run(provider, "GET", "Search",
                                     params={"q": query[:200]})
@@ -641,6 +708,12 @@ def action_crm_search(params: dict, run_ctx: dict) -> tuple[bool, str]:
                 if isinstance(parsed.get(key), list):
                     count = len(parsed[key])
                     break
+            if not count:
+                embedded = parsed.get("_embedded")
+                if isinstance(embedded, dict):
+                    for value in embedded.values():
+                        if isinstance(value, list):
+                            count = max(count, len(value))
             if not count and isinstance(parsed.get("result"), list):
                 count = len(parsed["result"])
         elif isinstance(parsed, list):
@@ -654,7 +727,7 @@ def action_crm_search(params: dict, run_ctx: dict) -> tuple[bool, str]:
 def on_load(ctx) -> None:
     global CTX
     CTX = ctx
-    ctx.log("info", "crm-connect ready — 10 CRMs behind one REST bridge; "
+    ctx.log("info", "crm-connect ready — 12 CRMs behind one REST bridge; "
             "set per-provider secrets on the Plugins page (see crm_providers)")
 
 

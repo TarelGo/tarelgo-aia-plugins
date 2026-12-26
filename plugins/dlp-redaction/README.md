@@ -1,6 +1,5 @@
 # dlp-redaction
-
-**Version:** 1.1.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.1.0 · **License:** MIT · **Author:** TarelGo
 
 The free, **default-on** data-loss-prevention plugin of TarelGo AIA
 (Plugin API 2.0, Wave S2). It screens credentials and personal data
@@ -54,16 +53,11 @@ plugin — only family names and counts.
 - Masked text is not recoverable by the agent — by design. The admin owns
   the original data.
 
-## Example
 
-`dlp-redaction` has no tree actions: it registers kernel decision-point hooks
-(before_llm_call, after_llm_call, before_tool_call, after_tool_call), and the kernel invokes it
-automatically on every matching call — no Trail node needed. Watch its
-verdicts on the Plugins page and in the `security-audit` journal:
+## Usage
 
 ```json
-{"event": "custom.guard.verdict", "plugin": "dlp-redaction"}
+{"act": "", "params": {}}
 ```
 
-Enable the plugin on the Plugins page; every config key has a hover
-tooltip there. See `plugin.yaml` for the full manifest.
+See `plugin.yaml` for the full parameter contract of every action.

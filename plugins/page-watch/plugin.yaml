@@ -1,5 +1,5 @@
 name: page-watch
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: Page diff monitoring — SHA-256 on normalized text, baselines, per-page intervals, and change triggers that submit real kernel tasks
 entry: plugin.py

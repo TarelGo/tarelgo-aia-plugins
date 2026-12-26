@@ -107,7 +107,8 @@ def test_manifest_contract():
     assert set(m["permissions"]["secrets"]) == {
         "salesforce_creds", "hubspot_token", "dynamics_creds", "zoho_token",
         "odoo_creds", "pipedrive_token", "sugar_creds", "netsuite_creds",
-        "freshsales_creds", "insightly_token"}
+        "freshsales_creds", "insightly_token",
+        "bitrix24_creds", "amocrm_creds"}
 
 
 def test_module_exposes_declared_functions(mod):
@@ -119,7 +120,7 @@ def test_module_exposes_declared_functions(mod):
 # --------------------------------------------------------------- catalog
 def test_providers_catalog(mod, ctx):
     ok, detail = run(mod, mod.action_crm_providers, {}, ctx)
-    assert ok and "10 CRM providers" in detail
+    assert ok and "12 CRM providers" in detail
     catalog = ctx and mod.CTX and None  # catalog lands in vars, not ctx
     payload = mod.CTX
     assert payload is not None
@@ -397,3 +398,113 @@ def test_lifecycle_and_timeout_constants(mod):
     assert mod.TIMEOUT_S == 25.0
     assert mod.RESPONSE_TEXT_CAP == 20480
     assert mod.MAX_BODY_BYTES == 64 * 1024
+
+
+# ------------------------------------------------- bitrix24 + amocrm (1.1)
+BITRIX_CREDS = json.dumps({"webhook_url": "https://yourco.bitrix24.ru/rest/1/abc123"})
+AMO_CREDS = json.dumps({"subdomain": "YourCo", "access_token": "amo_tok"})
+
+
+class Transport:
+    def __init__(self, status=200, text="{}"):
+        self.calls = []
+        self.status = status
+        self.text = text
+
+    def __call__(self, method, url, headers=None, params=None, body=None):
+        self.calls.append({"method": method, "url": url,
+                           "headers": dict(headers or {}),
+                           "params": dict(params or {}),
+                           "body": body})
+        return self.status, self.text
+
+
+def test_catalog_lists_twelve(mod):
+    run_ctx = {"vars": {}}
+    mod.CTX = FakeCtx()
+    ok, _ = mod.action_crm_providers({}, run_ctx)
+    providers = run_ctx["vars"]["crm"]["providers"]
+    assert len(providers) == 12
+    assert {"bitrix24", "amocrm"} <= set(providers)
+
+
+def test_bitrix24_webhook_auth_and_create(mod):
+    mod.CTX = FakeCtx(secrets={"bitrix24_creds": BITRIX_CREDS})
+    transport = Transport(200, json.dumps({"result": 77}))
+    mod._http_request = transport
+    run_ctx = {"vars": {}}
+    ok, detail = mod.action_crm_create_record(
+        {"provider": "bitrix24", "data": {"TITLE": "Лид из AIA"}},
+        run_ctx)
+    call = transport.calls[0]
+    assert ok, detail
+    assert run_ctx["vars"]["crm"]["record_id"] == "77"
+    assert call["url"] == "https://yourco.bitrix24.ru/rest/1/abc123/crm.lead.add"
+    assert call["method"] == "POST"
+    assert json.loads(call["body"]) == {"fields": {"TITLE": "Лид из AIA"}}
+    assert "Authorization" not in call["headers"]
+
+
+def test_bitrix24_search_and_post_only(mod):
+    mod.CTX = FakeCtx(secrets={"bitrix24_creds": BITRIX_CREDS})
+    transport = Transport(200, json.dumps({"result": []}))
+    mod._http_request = transport
+    run_ctx = {"vars": {}}
+    ok, detail = mod.action_crm_search(
+        {"provider": "bitrix24", "query": "printer"}, run_ctx)
+    assert ok
+    call = transport.calls[0]
+    assert call["url"].endswith("/crm.lead.list")
+    assert json.loads(call["body"])["filter"] == {"TITLE": "printer"}
+    ok, detail = mod.action_crm_call(
+        {"provider": "bitrix24", "method": "GET", "path": "crm.lead.list"},
+        {"vars": {}})
+    assert not ok and "POST-only" in detail
+
+
+def test_bitrix24_webhook_https_enforced(mod):
+    mod.CTX = FakeCtx(secrets={"bitrix24_creds": json.dumps(
+        {"webhook_url": "http://yourco.bitrix24.ru/rest/1/abc123"})})
+    transport = Transport()
+    mod._http_request = transport
+    ok, detail = mod.action_crm_test({"provider": "bitrix24"}, {"vars": {}})
+    assert not ok and "https://" in detail
+    assert mod.CTX.events[-1][0] == "custom.crm.refused"
+    assert transport.calls == []   # refused BEFORE any network call
+
+
+def test_amocrm_bearer_and_array_body(mod):
+    mod.CTX = FakeCtx(secrets={"amocrm_creds": AMO_CREDS})
+    transport = Transport(200, json.dumps({"_embedded": {"leads": [{"id": 501}]}}))
+    mod._http_request = transport
+    run_ctx = {"vars": {}}
+    ok, detail = mod.action_crm_create_record(
+        {"provider": "amocrm", "data": {"name": "Сделка AIA"}}, run_ctx)
+    assert ok, detail
+    assert run_ctx["vars"]["crm"]["record_id"] == "501"
+    call = transport.calls[0]
+    assert call["url"] == "https://yourco.amocrm.ru/api/v4/leads"
+    assert call["headers"]["Authorization"] == "Bearer amo_tok"
+    body = json.loads(call["body"])
+    assert isinstance(body, list) and body[0]["name"] == "Сделка AIA"
+
+
+def test_amocrm_search_query(mod):
+    mod.CTX = FakeCtx(secrets={"amocrm_creds": AMO_CREDS})
+    transport = Transport(200, json.dumps({"_embedded": {"leads": [1, 2, 3]}}))
+    mod._http_request = transport
+    ok, detail = mod.action_crm_search(
+        {"provider": "amocrm", "query": "Контрагент", "limit": 3}, {"vars": {}})
+    assert ok and "~3 hit(s)" in detail
+    assert transport.calls[0]["params"]["query"] == "Контрагент"
+    assert transport.calls[0]["url"] == "https://yourco.amocrm.ru/api/v4/leads"
+
+
+def test_amocrm_subdomain_validated(mod):
+    mod.CTX = FakeCtx(secrets={"amocrm_creds": json.dumps(
+        {"subdomain": "bad sub!", "access_token": "t"})})
+    transport = Transport()
+    mod._http_request = transport
+    ok, detail = mod.action_crm_test({"provider": "amocrm"}, {"vars": {}})
+    assert not ok and ("subdomain" in detail or "refused" in detail)
+    assert transport.calls == []   # nothing leaves the process on a refusal

@@ -1,0 +1,131 @@
+name: 🐛 Bug report
+description: Report a defect in the kernel, a Connect, an Action Tree, a plugin, or the installer.
+title: "[bug]: "
+labels: ["bug", "triage"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **AIA thinks. NEURO reasons. AIKI acts. You decide.**
+
+        Before filing, please check:
+        - [README.md](https://github.com/TarelGo/tarelgo-aia/blob/main/README.md) → **Troubleshooting**
+        - [QUICKSTART.md](https://github.com/TarelGo/tarelgo-aia/blob/main/QUICKSTART.md)
+        - Existing issues / discussions
+
+        ⚠️ **Security vulnerability?** Do **not** open a public issue.
+        Follow [SECURITY.md](https://github.com/TarelGo/tarelgo-aia/blob/main/SECURITY.md) and report privately.
+
+        Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com)
+
+  - type: input
+    id: version
+    attributes:
+      label: AIA version / commit
+      description: Output of `/health`, the Dashboard footer, or `git rev-parse --short HEAD`.
+      placeholder: "e.g. v0.9.4 (a1b2c3d)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Where did the problem happen?
+      options:
+        - Core / scheduler / Patrol
+        - Action Tree (Trail) execution
+        - Connect / http_call / Gate AI proxy
+        - HITL / wait_approval / approval transport
+        - Plugin (specify below)
+        - Security guard / audit / DLP / limiter
+        - Installer (install.sh) / deploy-my.sh / systemd
+        - Panel UI / API
+        - MCP bridge
+        - Documentation
+        - Other / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin name (if applicable)
+      description: Exact folder name under `plugins/`.
+      placeholder: "e.g. telegram-link, discourse-bridge, prompt-injection-guard"
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, RAM/VPS size, install type.
+      placeholder: "Ubuntu 22.04, Python 3.11, 2 GB VPS, install.sh --no-demo"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Actual behavior, error messages, and which agent/run was involved.
+      placeholder: "Run #42 of AIKI price-watcher failed at action http_call with..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce / Action Tree JSON
+      description: |
+        Paste the minimal Action Tree or steps. **Remove secrets, API keys, tokens and private URLs.**
+      render: json
+      placeholder: |
+        {
+          "op": "THEN",
+          "items": [
+            {"act": "http_call", "params": {"connect": "example", "method": "GET", "path": "/ping"}}
+          ]
+        }
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        Attach the first failing action from the Journal, `log_search` / `log_health` output, or:
+        `journalctl -u tarelgo-aia -n 50 --no-pager`
+        **Scrub all secrets before pasting.**
+      render: text
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Low — cosmetic / docs / workaround exists
+        - Medium — feature broken, workaround exists
+        - High — core flow broken (Patrol / HITL / Connects)
+        - Critical — data loss, security bypass, or service down
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and Troubleshooting first.
+          required: true
+        - label: I removed all secrets, API keys, tokens and private URLs from logs/JSON.
+          required: true
+        - label: This is not a private security vulnerability (those go via SECURITY.md).
+          required: true

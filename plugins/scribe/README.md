@@ -1,6 +1,5 @@
 # scribe — documents and PDF for TarelGo AIA
-
-**Version:** 1.0.3 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
 
 Official TarelGo Development plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
 **scribe — the notary of the pride**: turns the text of a task into paper the
@@ -20,8 +19,8 @@ artifact to the next link in the chain through HITL.
 | Provider | `sc_provider` | Secrets | Note |
 | --- | --- | --- | --- |
 | WeasyPrint bridge (default) | `bridge` | `scribe_bridge_token` (optional) | local, no clouds and no keys: `python main.py serve` |
-| Google Docs API | `google-docs` | `scribe_google_docs_token` | create → insertText → Drive export PDF |
-| Microsoft Graph | `ms-graph` | `scribe_graph_token` | upload → `/content?format=pdf` |
+| Google Docs API | `google-docs` | `google_docs_token` | create → insertText → Drive export PDF |
+| Microsoft Graph | `ms-graph` | `graph_token` | upload → `/content?format=pdf` |
 
 Russian government template packs (loan self-ban, Gosuslugi) and Chinese
 government forms are **template folders** (`sc_template_dirs`), not the

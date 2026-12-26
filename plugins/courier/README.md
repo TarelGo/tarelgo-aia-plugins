@@ -1,6 +1,5 @@
 # courier — email and digests for TarelGo AIA
-
-**Version:** 1.0.3 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
 
 Official TarelGo Development plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
 The adapters are the *voice*, github-bridge the *hands*, web-eye the *eyes*;
@@ -22,8 +21,8 @@ without a human are a bad idea.
 | Provider | `mail_provider` | Secrets | Note |
 | --- | --- | --- | --- |
 | IMAP bridge (default) | `bridge-imap` | `courier_bridge_token` (opt.) | local sidecar on stdlib imaplib — any server: Yandex, Mail.ru, QQ, NetEase, corporate IMAP |
-| Gmail API | `gmail` | `courier_gmail_token` | direct HTTP via ctx.http, no bridge |
-| Microsoft Graph (Outlook) | `graph` | `courier_graph_token` | direct HTTP, `$search`/`$filter` |
+| Gmail API | `gmail` | `gmail_token` | direct HTTP via ctx.http, no bridge |
+| Microsoft Graph (Outlook) | `graph` | `graph_token` | direct HTTP, `$search`/`$filter` |
 
 ## Digest — the cursor and delivery
 

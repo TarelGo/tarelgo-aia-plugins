@@ -1,6 +1,6 @@
 # crm-connect — ten CRMs behind one hardened REST bridge
 
-**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.1.0 · **License:** MIT · **Author:** TarelGo
 
 Part of the **cross-system integrations wave** (user-ordered). One plugin
 instead of ten near-identical ones: every CRM is an adapter row with its
@@ -19,6 +19,8 @@ own auth plumbing, so Action Trees address them uniformly.
 | SugarCRM | OAuth access token (Bearer) | `sugar_creds` = `{"access_token": "...", "instance_url": "https://..."}` | your instance |
 | NetSuite | OAuth 1.0a TBA (HMAC-SHA256) | `netsuite_creds` = `{"account", "consumer_key", "consumer_secret", "token_id", "token_secret"}` | `https://<account>.suitetalk.api.netsuite.com` |
 | Freshsales | `Token token=<key>` header | `freshsales_creds` = `{"portal": "tenant.myfreshworks.com", "api_key": "..."}` | your portal |
+| Битрикс24 | `bitrix24_creds` — JSON `{webhook_url}` | the vendor inbound webhook (auth in the URL), POST-only, `crm.<object>.add` / `crm.<object>.list` |
+| AmoCRM | `amocrm_creds` — JSON `{subdomain, access_token}` | Bearer on `https://<subdomain>.amocrm.ru/api/v4`; create payloads sent as JSON arrays (the v4 contract) |
 | Insightly | HTTP basic (`key:`) | `insightly_token` = plain API key | config `insightly_pod` (default `api.na1.insightly.com`) |
 
 Access tokens expire on most platforms — this plugin consumes ready

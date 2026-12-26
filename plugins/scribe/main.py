@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — scribe plugin v1.0.0 (Plugin API 2.x, free pack).
 
 The notary of the pride. "Draft a loan self-ban application", "Fix errors
@@ -331,7 +330,7 @@ def _render_bridge(html: str, name: str) -> dict:
 
 
 def _render_google_docs(html: str, name: str) -> dict:
-    token = TARELGO.secret("scribe_google_docs_token")
+    token = TARELGO.secret("google_docs_token")
     auth = {"Authorization": f"Bearer {token}",
             "Content-Type": "application/json"}
     doc = _http_ok(TARELGO.ctx.http(
@@ -355,7 +354,7 @@ def _render_google_docs(html: str, name: str) -> dict:
 
 
 def _render_ms_graph(html: str, name: str) -> dict:
-    token = TARELGO.secret("scribe_graph_token")
+    token = TARELGO.secret("graph_token")
     auth = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     item = _http_ok(TARELGO.ctx.http(
         "POST", "https://graph.microsoft.com/v1.0/me/drive/root:/tarelgo:/children",

@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — compliance-evidence-chain v1.1 (Plugin API 2.0, S4).
 
 The part2 spec (2.1): security-audit answers "what happened"; the

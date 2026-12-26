@@ -1,6 +1,5 @@
 # sigil-directory — NULL1 Directory (the white pages of the pride)
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 Every entity of TarelGo AIA carries ONE global identifier — its NULL1
 (`NULL1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-C`, Crockford Base32 + a mod-37
@@ -66,17 +65,11 @@ out of the box next to temple 3.1 (no keys, no endpoints). For patrol
 trees: `sigil_dir_stats` → `sigil_dir_list` → publish the summary where
 your humans read it.
 
-## Example
 
-Call `sigil_dir_list` from a Trail node (the action description: Catalog of NULL1 entities: filters class (PRM|HNT|ADV|EXT|SQD|TRL) and q (by agent_id/NULL1), sorted by last activity).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
+## Usage
 
 ```json
 {"act": "sigil_dir_list", "params": {}}
 ```
 
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 5 action(s) and
-`CHANGELOG.md` for the version history.
+See `plugin.yaml` for the full parameter contract of every action.

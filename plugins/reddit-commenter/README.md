@@ -1,6 +1,5 @@
 # reddit-commenter (social.comment → `reddit_comment`)
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 Comments through the **official Reddit OAuth API** (`POST
 https://oauth.reddit.com/api/comment`). Hosts are fixed — the adapter

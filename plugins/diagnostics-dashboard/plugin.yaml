@@ -1,5 +1,5 @@
 name: diagnostics-dashboard
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   Official TarelGo Development plugin (free) — the aggregator. Does not

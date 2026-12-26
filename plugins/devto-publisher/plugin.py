@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — devto-publisher: articles through the Forem API
 (Plugin API 1.2).
 

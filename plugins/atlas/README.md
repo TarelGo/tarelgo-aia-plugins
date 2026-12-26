@@ -1,6 +1,5 @@
 # atlas — maps and local search for TarelGo AIA
-
-**Version:** 1.0.2 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
 
 Official TarelGo Development plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
 **atlas — the cartographer of the pride**: searches places by category and

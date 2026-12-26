@@ -82,6 +82,9 @@ WAVES = {
         "eval-runner",
         "crm-connect", "calendar-connect", "chat-connect",
         "storage-connect", "meetings-connect", "collab-connect",
+        "analytics-connect", "backup-connect", "auth-connect",
+        "payments-connect", "servicedesk-connect", "projects-connect",
+        "documents-connect", "erp-connect", "cn-work-connect",
     ],
     3: ["example-hello"],
 }

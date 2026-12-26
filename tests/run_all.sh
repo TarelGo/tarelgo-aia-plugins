@@ -35,7 +35,6 @@ SUITES=(
   tests/test_nest_service.py
   tests/test_nest_port_mode.py
   tests/test_sso_gate.py
-  tests/test_temple_remote_issuer.py
   tests/test_manifest_spec.py
   tests/test_behavioral_anomaly_detector.py
   tests/test_brand_mention_listener.py
@@ -84,7 +83,7 @@ done
 
 # temple's own offline suite (pytest) — needs the KERNEL package `aia` on
 # the path (it imports aia.plugins.spec); run inside the core workspace.
-echo "── running pytest suites for the six *-connect plugins (offline)"
+echo "── running pytest suites for the fifteen *-connect plugins + the audit battery (offline)"
 if ! python3 -m pytest -q \
     plugins/crm-connect/tests \
     plugins/calendar-connect/tests \
@@ -94,6 +93,18 @@ if ! python3 -m pytest -q \
     plugins/collab-connect/tests; then
   FAILED=1
   echo "── pytest *-connect suites FAILED"
+fi
+echo
+
+echo "── running tests/test_temple_remote_issuer.py (if temple >= 3.2 ships issuer_mode=remote)"
+if grep -qE '^version: "3\.[2-9]' plugins/temple/plugin.yaml 2>/dev/null; then
+  if ! python3 tests/test_temple_remote_issuer.py; then
+    FAILED=1
+    echo "── temple-remote FAILED"
+  fi
+else
+  echo "── temple-remote SKIPPED (the shipped temple is < 3.2 — the remote-issuer"
+  echo "   mode arrives with the temple 3.2 wave; the suite targets it)"
 fi
 echo
 

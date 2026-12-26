@@ -1,6 +1,5 @@
 # tool-call-policy-enforcer — deterministic policy on every tool call
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 Enforces declarative policy on **every tool call before execution** — no
 second LLM, nothing to talk around. Rules per action (and a global `*`
@@ -47,17 +46,11 @@ ghost params the LLM invented beyond the action's schema are stripped
 Ships **default on** with an empty policy (zero defaults, full
 compatibility). Write the policy, watch the report, then flip to `enforce`.
 
-## Example
 
-Call `enforcer_report` from a Trail node (the action description: Summarize the last enforcer decisions (in-memory window): blocked / cleaned / flagged counts by action -> facts.enforcer_report).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
+## Usage
 
 ```json
 {"act": "enforcer_report", "params": {}}
 ```
 
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 1 action(s) and
-`CHANGELOG.md` for the version history.
+See `plugin.yaml` for the full parameter contract of every action.

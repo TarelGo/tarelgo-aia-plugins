@@ -1,5 +1,5 @@
 name: vk-publisher
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: TarelGo VK Publisher — content publishing on VKontakte via wall.post (groups and pages, attachments, scheduled posts); host fixed to api.vk.com
 entry: plugin.py

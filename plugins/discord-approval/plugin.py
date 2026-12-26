@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — discord-approval transport plugin (Plugin API 1.1).
 
 Free plugin. Brings the HITL approval queue to a Discord channel:

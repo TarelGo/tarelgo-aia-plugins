@@ -1,6 +1,5 @@
 # multimodal-preprocessor — hidden text in media, before the prompt
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 Pulls the hidden text out of media and documents **before** it reaches a
 prompt: PNG `tEXt`/`iTXt`/`zTXt` metadata chunks, JPEG `COM` segments, GIF
@@ -43,17 +42,11 @@ The extracted text is screened with the same injection-pattern families as
 Ships **default on** (Wave S4 security finale). Pair it with a `store` flow
 and `memory-guard` covers the second half of the delayed-injection story.
 
-## Example
 
-Call `mm_extract` from a Trail node (the action description: Extract the hidden text layer of a file from the fs jail or an absolute allowlisted path -> facts.mm_text/facts.mm_findings, run_ctx.mm_text).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
+## Usage
 
 ```json
 {"act": "mm_extract", "params": {}}
 ```
 
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 1 action(s) and
-`CHANGELOG.md` for the version history.
+See `plugin.yaml` for the full parameter contract of every action.

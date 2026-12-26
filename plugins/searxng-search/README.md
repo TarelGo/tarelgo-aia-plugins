@@ -1,6 +1,5 @@
 # searxng-search (free, Plugin API >= 1.2)
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 The pride's eyes: **web research through your own SearXNG instance**.
 SearXNG is a self-hosted metasearch engine — no API keys, no per-vendor

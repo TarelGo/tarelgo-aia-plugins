@@ -1,6 +1,5 @@
 # TarelGo Logs v1.3 — the pride's flight recorder, now with a search engine
-
-**Version:** 1.3.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.3.0 · **License:** MIT · **Author:** TarelGo
 
 **TarelGo Logs** gives the pride a memory it can grep — and since v1.2 it
 records EVERYTHING, not only what trees choose to write. One rotated

@@ -1,6 +1,5 @@
 # wordpress-publisher
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 **TarelGo WordPress Publisher** — posts and pages through the
 WordPress REST API with **Application Passwords** (no OAuth, revocable

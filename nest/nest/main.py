@@ -1,4 +1,4 @@
-"""nest/main.py — the control plane (spec 3.9): auth, invites (QR + link),
+"""nest/main.py — the control plane (ТЗ 3.9): auth, invites (QR + link),
 instances, SSO JWT, limits, audit, backup, dashboard UI.
 
 Design notes:
@@ -143,7 +143,7 @@ def create_app(cfg=None, issuer=None, log=None):
             int(row["login_id"]) == int(sess["login"]["id"])
 
     # ------------------------------------------- access modes (no domains)
-    # "port" mode answers the spec add-on: several logins, each reaching its
+    # "port" mode answers the ТЗ add-on: several logins, each reaching its
     # instance admin panel on its OWN port of the SAME local IP — perfect
     # for SSH port forwarding, zero domains/subdomains involved.
     def _access_mode():
@@ -207,7 +207,7 @@ def create_app(cfg=None, issuer=None, log=None):
         except IssuerError as exc:
             _audit("setup_failed", actor=login, ip=ip, reason=str(exc)[:160])
             return JSONResponse(
-                {"ok": False, "error": "issuer unavailable"},
+                {"ok": False, "error": "issuer unavailable: %s" % exc},
                 status_code=503)
         db.exec("INSERT INTO logins (login, slug, password_hash, null1,"
                 " role, is_admin, created_at, active) VALUES (?,?,?,?,"
@@ -240,7 +240,7 @@ def create_app(cfg=None, issuer=None, log=None):
                    (login,), "one")
         if not row or not sec.verify_password(row["password_hash"], password):
             db.throttle_fail("login:%s" % login, 10, 900, 900)
-            db.throttle_fail("ip:%s" % ip, 5, 60, 60)   # 5/min per IP (spec 3.6)
+            db.throttle_fail("ip:%s" % ip, 5, 60, 60)   # 5/min per IP (ТЗ 3.6)
             _audit("login_fail", actor=login, ip=ip)
             return JSONResponse({"ok": False, "error": "bad login/password"},
                                 status_code=401)
@@ -474,7 +474,7 @@ def create_app(cfg=None, issuer=None, log=None):
         if db.q("SELECT 1 FROM logins WHERE login=?", (slug,), "one"):
             return JSONResponse({"ok": False, "error": "login exists"},
                                 status_code=409)
-        # 0) the HARD instance limit (spec 3.1: max 5 — refusal is explicit)
+        # 0) the HARD instance limit (ТЗ 3.1: max 5 — refusal is explicit)
         used = db.q("SELECT COUNT(*) n FROM instances", mode="one")["n"]
         max_i = int(db.setting("max_instances", cfg.max_instances))
         if used >= max_i:
@@ -494,7 +494,7 @@ def create_app(cfg=None, issuer=None, log=None):
             _audit("invite_failed", actor=slug, ip=ip, reason=str(exc)[:160],
                    stage="issuer")
             return JSONResponse(
-                {"ok": False, "error": "issuer unavailable"},
+                {"ok": False, "error": "issuer unavailable: %s" % exc},
                 status_code=503)
         # 2) login row
         db.exec("INSERT INTO logins (login, slug, password_hash, null1,"
@@ -511,14 +511,13 @@ def create_app(cfg=None, issuer=None, log=None):
             db.exec("DELETE FROM logins WHERE id=?", (login_row["id"],))
             _audit("invite_failed", actor=slug, ip=ip, reason=str(exc)[:160],
                    stage="provision")
-            return JSONResponse(
-                {"ok": False, "error": "invite provisioning failed"},
-                status_code=500)
+            return JSONResponse({"ok": False, "error": str(exc)},
+                                status_code=500)
         db.exec("UPDATE invites SET used_at=? WHERE token=?", (_now(), token))
         rows = db.q("SELECT COUNT(*) n FROM instances", mode="one")["n"]
         _audit("invite_used", actor=slug, ip=ip, target=slug,
                null1=null1, class_=str(row["class"]))
-        # the proxy fragment lands WITH the instance (spec 3.7) — port mode
+        # the proxy fragment lands WITH the instance (ТЗ 3.7) — port mode
         # skips subdomain fragments entirely (no domains involved)
         proxymod.write_all(cfg, log, db.q("SELECT * FROM instances"))
         inst_row = db.q("SELECT * FROM instances WHERE slug=?", (slug,), "one")
@@ -589,15 +588,13 @@ def create_app(cfg=None, issuer=None, log=None):
             return JSONResponse({"ok": False, "error": "not found"},
                                 status_code=404)
         try:
-            mgr.op(row["slug"], verb)
+            mgr.op(slug, verb)
         except InstanceError as exc:
-            _audit("instance_op_failed", actor=sess["login"]["login"],
-                   ip=_ip(request), target=row["slug"], reason=str(exc)[:160])
-            return JSONResponse({"ok": False, "error": "instance op failed"},
+            return JSONResponse({"ok": False, "error": str(exc)},
                                 status_code=500)
         _audit("instance_%s" % verb, actor=sess["login"]["login"],
                ip=_ip(request), target=slug)
-        now_running = mgr.is_active(row["slug"])
+        now_running = mgr.is_active(slug)
         return {"ok": True, "slug": slug,
                 "status": "running" if now_running else "stopped"}
 
@@ -611,13 +608,10 @@ def create_app(cfg=None, issuer=None, log=None):
             return JSONResponse({"ok": False, "error": "not found"},
                                 status_code=404)
         try:
-            info = mgr.status(row["slug"])
+            info = mgr.status(slug)
         except InstanceError as exc:
-            _audit("instance_status_failed", actor=sess["login"]["login"],
-                   ip=_ip(request), target=row["slug"], reason=str(exc)[:160])
-            return JSONResponse(
-                {"ok": False, "error": "instance status failed"},
-                status_code=500)
+            return JSONResponse({"ok": False, "error": str(exc)},
+                                status_code=500)
         return {"ok": True, **info}
 
     @app.post("/instances/{slug}/open")
@@ -661,11 +655,8 @@ def create_app(cfg=None, issuer=None, log=None):
         try:
             archive = mgr.delete(slug, actor=sess["login"]["login"])
         except InstanceError as exc:
-            _audit("instance_delete_failed", actor=sess["login"]["login"],
-                   ip=_ip(request), target=slug, reason=str(exc)[:160])
-            return JSONResponse(
-                {"ok": False, "error": "instance delete failed"},
-                status_code=500)
+            return JSONResponse({"ok": False, "error": str(exc)},
+                                status_code=500)
         _audit("instance_delete", actor=sess["login"]["login"],
                ip=_ip(request), target=slug, archive=archive)
         proxymod.write_all(cfg, log, db.q("SELECT * FROM instances"))
@@ -774,7 +765,7 @@ def create_app(cfg=None, issuer=None, log=None):
                                 status_code=400)
         _audit("limits_changed", actor=sess["login"]["login"],
                ip=_ip(request), **changed)
-        # the limits live ON the units (spec 3.5) — existing instances get
+        # the limits live ON the units (ТЗ 3.5) — existing instances get
         # their unit files rewritten + daemon-reload immediately
         mgr.reapply_limits()
         return {"ok": True, "changed": changed}

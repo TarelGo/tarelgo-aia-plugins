@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — medium-publisher: articles through the Medium API
 (Plugin API 1.2).
 

@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — discord-comments: replies via the Discord Bot API
 (Plugin API 1.2).
 

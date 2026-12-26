@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — discourse-bridge: maximum Discourse integration (API 1.4).
 
 The inbound half of the forum integration (the outbound half — posts and

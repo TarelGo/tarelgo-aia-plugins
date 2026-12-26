@@ -1,6 +1,5 @@
 # security-audit
-
-**Version:** 1.3.2 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.2.2 · **License:** MIT · **Author:** TarelGo
 
 The free, **default-on** flight recorder of TarelGo AIA (Plugin API 2.0,
 Wave S2). It decides nothing and blocks nothing — it records.
@@ -40,9 +39,6 @@ Subscribes to the kernel event bus and appends one JSON line per event to
   (webhook-hub), `custom.telegram.refused` / `custom.discord.refused`
   (transports), `custom.audit.rotated` (evidence chain), `custom.disk.low`
   (net-doctor) — every refusal of the wave is on the record here
-- the log-deck wave (v1.2.1): `custom.logs.pruned` — every APPLIED log
-  cleanup (tarelgo-logs `log_gc`, null1-core `null1_gc`) lands here as
-  the audit trail of what was pruned, by which source, how much
 
 ## Honest limits
 
@@ -53,17 +49,3 @@ Subscribes to the kernel event bus and appends one JSON line per event to
 
 Zero network, zero new dependencies, zero ports, fail-closed by manifest
 (though it holds no decision hooks — it is pure observation).
-
-## v1.3 — the sandbox / budgets / federation waves (kernel 1.3.3)
-
-Three new event families land in the journal:
-
-- `custom.sandbox.spawned` / `.exceeded` / `.killed` / `.refused` — the
-  plugin subprocess sandbox: every spawn (pid, budgets), every kill
-  (timeout / CPU / OOM) and every fail-closed refusal
-  (`AIA_PLUGIN_SANDBOX=0` with `sandbox: true` in the manifest);
-- `custom.null1.limit_exceeded` / `custom.null1.budget_reset` — the
-  per-NULL1 budget alerts and period clears;
-- `federation.stale` / `federation.unavailable` / `federation.revoked` —
-  the hub client's graceful-degradation transitions and revocation
-  signals.

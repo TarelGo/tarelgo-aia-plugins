@@ -1,6 +1,5 @@
 # files-io (free, Plugin API >= 1.2)
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 The pride's scratchpad: **read/write/list UTF-8 text files** inside the
 plugin's private data dir, which the kernel jails to

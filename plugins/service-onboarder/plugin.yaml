@@ -1,5 +1,5 @@
 name: service-onboarder
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   The onboarding desk for external services: honest registration

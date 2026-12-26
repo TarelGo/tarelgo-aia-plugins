@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — hashtag-tracker: hashtag listening over official public
 platform APIs (Plugin API 1.2, the `mention.listen` contract).
 

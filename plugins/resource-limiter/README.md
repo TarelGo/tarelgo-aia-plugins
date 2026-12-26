@@ -1,6 +1,5 @@
 # resource-limiter
-
-**Version:** 1.1.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.1.0 · **License:** MIT · **Author:** TarelGo
 
 The free, **default-on** resource governor of TarelGo AIA (Plugin API 2.0,
 Wave S2). Closes OWASP LLM10 — Unbounded Consumption: the kernel's
@@ -68,16 +67,11 @@ null1-core — this plugin is the enforcement arm only.
 - A kernel restart loses per-run counters (runs are short-lived); the
   daily budget and the null1 snapshot persist.
 
-## Example
 
-`resource-limiter` has no tree actions: it registers kernel decision-point hooks
-(before_llm_call, before_tool_call), and the kernel invokes it
-automatically on every matching call — no Trail node needed. Watch its
-verdicts on the Plugins page and in the `security-audit` journal:
+## Usage
 
 ```json
-{"event": "custom.guard.verdict", "plugin": "resource-limiter"}
+{"act": "", "params": {}}
 ```
 
-Enable the plugin on the Plugins page; every config key has a hover
-tooltip there. See `plugin.yaml` for the full manifest.
+See `plugin.yaml` for the full parameter contract of every action.

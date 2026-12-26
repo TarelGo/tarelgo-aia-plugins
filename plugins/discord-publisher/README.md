@@ -1,6 +1,5 @@
 # discord-publisher
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 **TarelGo Discord Publisher** — content publishing into server channels
 through the channel's own incoming webhook: the most restricted Discord

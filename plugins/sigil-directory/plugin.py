@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — sigil-directory v1.0 (Plugin API 2.0, opt-in).
 
 NULL1 Directory — the white pages of the sigil ecosystem. Temple 3.1 issues
@@ -208,14 +207,14 @@ def _observe(envelope):
         if fn:
             fn(envelope.get("data") or {})
     except Exception:
-        pass  # the observer stays silent — the bus and emitter must not notice it
+        pass  # наблюдатель молчит — шина и эмиттер не должны его заметить
 
 
 # ---------------------------------------------------------------- actions
 
 def action_sigil_dir_list(params, run_ctx):
-    """sigil_dir_list: list the NULL1 catalog entries — class/q filters,
-    sorted by last activity. Humans read NULL1."""
+    """sigil_dir_list: список записей каталога NULL1 — фильтры class/q,
+    сортировка по последней активности. Человек читает NULL1."""
     try:
         if not _ready():
             return False, "sigil-directory is not loaded (on_load did not run)"
@@ -246,7 +245,7 @@ def action_sigil_dir_list(params, run_ctx):
 
 
 def action_sigil_dir_show(params, run_ctx):
-    """sigil_dir_show: one catalog entry — by NULL1 or by agent_id."""
+    """sigil_dir_show: одна запись каталога — по NULL1 или по agent_id."""
     try:
         if not _ready():
             return False, "sigil-directory is not loaded (on_load did not run)"
@@ -256,9 +255,9 @@ def action_sigil_dir_show(params, run_ctx):
         if row is None and p.get("agent_id"):
             row = _row_by_agent(p.get("agent_id"))
         if row is None:
-            return False, ("unknown NULL1: %s — this node's catalog has "
-                           "never seen that entry (the catalog is passive: "
-                           "an entity gets here via temple events)"
+            return False, ("unknown NULL1: %s — каталог этого узла такой "
+                           "записи не видел (каталог пассивен: сущность "
+                           "попадает сюда через события temple)"
                            % (sigil or str(p.get("agent_id") or ""),))
         return True, json.dumps(row, ensure_ascii=False)
     except Exception as e:
@@ -266,8 +265,8 @@ def action_sigil_dir_show(params, run_ctx):
 
 
 def action_sigil_dir_stats(params, run_ctx):
-    """sigil_dir_stats: catalog health — how many NULL1s, by class,
-    store/denial signals, cap bounds."""
+    """sigil_dir_stats: здоровье каталога — сколько NULL1, по классам,
+    сигналы store/denial, границы cap."""
     try:
         if not _ready():
             return False, "sigil-directory is not loaded (on_load did not run)"
@@ -291,30 +290,29 @@ def action_sigil_dir_stats(params, run_ctx):
 
 
 def action_sigil_dir_forget(params, run_ctx):
-    """sigil_dir_forget: hide a catalog entry (double confirmation).
-    Temple issues the NULL1 and stays the source of uniqueness — here
-    the entry merely stops appearing in the list."""
+    """sigil_dir_forget: скрыть запись каталога (двойное подтверждение).
+    NULL1 выдаёт Temple и он же остаётся источником уникальности — здесь
+    запись лишь перестаёт показываться в списке."""
     try:
         if not _ready():
             return False, "sigil-directory is not loaded (on_load did not run)"
         p = params or {}
         if str(p.get("confirm") or "").strip().upper() != "FORGET":
             return False, ("double confirmation required: confirm='FORGET' "
-                           "— without it the catalog hides nothing")
+                           "— без него каталог ничего не скрывает")
         sigil = str(p.get("sigil") or "").strip().upper()
         if not _row_by_sigil(sigil):
             return False, "unknown NULL1: %s" % (sigil or "(empty)")
         _exec("UPDATE catalog SET active=0 WHERE sigil=?", (sigil,))
-        return True, ("NULL1 %s hidden from the catalog (status hidden; "
-                      "temple events may return it to the list)" % sigil)
+        return True, ("NULL1 %s скрыт из каталога (hidden; события temple "
+                      "могут вернуть его в список)" % sigil)
     except Exception as e:
         return False, "sigil_dir_forget failed: %s" % e
 
 
 def action_sigil_dir_export(params, run_ctx):
-    """sigil_dir_export: JSON snapshot of the catalog (key sigil, value
-    NULL1-...; hidden entries are not exported) — file in fs-jailed
-    exports/."""
+    """sigil_dir_export: снимок каталога в JSON (ключ sigil, значение
+    NULL1-...; скрытые записи не выгружаются) — файл в fs-jailed exports/."""
     try:
         if not _ready():
             return False, "sigil-directory is not loaded (on_load did not run)"
@@ -328,7 +326,7 @@ def action_sigil_dir_export(params, run_ctx):
             "version": 1, "exported_at": _now(), "count": len(rows),
             "entries": rows,
         }, ensure_ascii=False, indent=1), encoding="utf-8")
-        return True, "exported NULL1 entries: %d → %s" % (len(rows), fname)
+        return True, "выгружено NULL1-записей: %d → %s" % (len(rows), fname)
     except Exception as e:
         return False, "sigil_dir_export failed: %s" % e
 

@@ -1,6 +1,5 @@
 # plugin-supply-chain-guard — the supply-chain watcher
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 Pins a SHA-256 fingerprint of every loaded plugin's **manifest + entry file**
 at first sight (`hashes.json` in the fs jail) and re-checks on every
@@ -45,17 +44,11 @@ It cannot un-load a plugin (the kernel owns loading) — it makes the change
 Ships **default on** (Wave S4 security finale). After a deliberate plugin
 update, run `supply_repin` — that is the whole update ceremony.
 
-## Example
 
-Call `supply_report` from a Trail node (the action description: The pinned fingerprint: per plugin — manifest hash, entry hash, permission review verdict, drift status -> facts.supply_report).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
+## Usage
 
 ```json
 {"act": "supply_report", "params": {}}
 ```
 
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 2 action(s) and
-`CHANGELOG.md` for the version history.
+See `plugin.yaml` for the full parameter contract of every action.

@@ -5,6 +5,106 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.7.0] — 2026-12-27 — the integrations waves II + III (analytics, backup, auth, payments, desks, trackers, e-sign, ERP, China)
+
+The user's «давай продолжим если что не доделали» follow-up plus the
+strategy note (интеграция.txt): first the THREE categories the first
+wave (1.6.0) had not covered — analytics & reporting, backup tools,
+authentication — then the remaining global-core + regional categories:
+payments (Stripe / PayPal / ЮKassa / Razorpay / CloudPayments / Alipay),
+service desks, work trackers, e-signatures, ERP & accounting (1C, Tally)
+and the Chinese corporate suites (WeCom, DingTalk, Feishu). Nine new
+plugins (the remote `main` carried 70 valid manifests — this release
+brings it to 88), plus the audit wave RE-APPLIED mechanically over every
+shipping plugin (copyright + MIT header on 73 entries, api floor pinned
+to >=2.1 on 71 manifests, README Version/License/Author metadata on 73,
+CHANGELOGs for 72, the four missing config tips). The kernel untouched
+(stays 1.3.x).
+
+### Added — three new plugins (wave 2.5, same category-per-plugin shape)
+
+- **`analytics-connect`** — Google Analytics 4 (Data API v1beta
+  runReport), Microsoft Power BI (executeQueries, DAX) and Tableau
+  (PAT sign-in on the admin-provisioned https server): an_providers /
+  an_test / an_report / an_call; exception-safe answer shaping, PAT
+  never echoed.
+- **`backup-connect`** — S3-compatible backup targets (Amazon S3,
+  Backblaze B2, Wasabi, ANY custom endpoint) with AWS Signature v4
+  implemented on the STANDARD LIBRARY and pinned to the published AWS
+  General Reference test vector: bk_targets / bk_test / bk_put
+  (auto-dated snapshot keys, payload cap) / bk_list (entity-hardened
+  XML) / bk_get. NO delete action — by design.
+- **`auth-connect`** — Sign in with Google / Sign in with Apple: OIDC
+  ID tokens verified LOCALLY (RS256, RSA + PKCS#1 v1.5 on the standard
+  library, keys from the vendor JWKS), alg pinned to RS256,
+  iss/exp checked and aud ENFORCED against the configured client id /
+  Services ID (refuses while unset); auth_decode_claims is the
+  explicitly-labeled UNSAFE debug path. Zero secrets.
+
+All three: api >=2.1, copyright headers, README metadata lines,
+per-plugin CHANGELOGs, offline pytest suites (43 new checks:
+13 + 14 + 16 — including the AWS signature vector and a real RSA test
+key), refusals audited as custom.analytics/backup/auth.refused,
+registered in the audit engine WAVES.
+
+### Changed — crm-connect 1.0.0 -> 1.1.0
+
+Two more CRMs from the regional strategy note: **Битрикс24** (the vendor
+inbound webhook — https-validated URL, POST-only, `crm.<object>.add` /
+`crm.<object>.list`) and **AmoCRM** (Bearer OAuth on
+`https://<subdomain>.amocrm.ru/api/v4`, create payloads as JSON arrays
+per the v4 contract, `query`-based search, `_embedded` responses parsed
+into the hit counter and the record-id extractor). The catalog is now
+TWELVE CRMs — the global-core list plus both Russian sales CRMs. Seven
+new offline checks (28 total in the suite).
+
+### Added — six new plugins (wave III, same category-per-plugin shape)
+
+- **`payments-connect`** — Stripe, PayPal REST, ЮKassa, Razorpay,
+  CloudPayments and Alipay behind one bridge. PayPal OAuth2
+  client-credentials token cached in-process (expires 60 s early);
+  Alipay signed with RSA2 on the STANDARD LIBRARY (PKCS#1 v1.5 over
+  `pow`, merchant key parsed from PKCS#1/PKCS#8 PEM, gateway pinned to
+  alipay.com / alipaydev.com); YooKassa gets an Idempotence-Key on every
+  write; pay_providers / pay_test / pay_call / pay_create_payment /
+  pay_get_payment. WeChat Pay deliberately out of scope (certificate-
+  heavy v3 protocol).
+- **`servicedesk-connect`** — Zendesk, Freshdesk and Intercom:
+  sd_providers / sd_test / sd_call / sd_create_ticket / sd_search;
+  subdomain hosts https-validated, Freshdesk search strings escaped,
+  Intercom's native ticket envelope.
+- **`projects-connect`** — Jira Cloud, Asana and Monday.com:
+  pr_providers / pr_test / pr_call / pr_create_item / pr_search;
+  Monday GraphQL queries built with json.dumps TYPED VARIABLES (no
+  string interpolation), Jira search pinned to key/summary/status.
+- **`documents-connect`** — DocuSign eSignature and PandaDoc:
+  dcm_providers / dcm_test / dcm_call / dcm_create_document /
+  dcm_document_status; the admin api_host is PINNED to *.docusign.net,
+  `{account_id}` substituted from the secret, envelope ids strict-charset.
+- **`erp-connect`** — 1C:Enterprise (OData /standard.odata) and
+  TallyPrime (local XML gateway): erp_providers / erp_test / erp_call /
+  erp_odata_query / erp_tally_export; https enforced for public 1C hosts
+  (plain http LAN-only), Tally restricted to loopback/private targets
+  outright (the gateway has NO authentication), Cyrillic entity paths
+  percent-encoded, OData options and Tally XML escaped.
+- **`cn-work-connect`** — WeCom (WeChat Work), DingTalk and Feishu /
+  Lark: cn_providers / cn_test / cn_call / cn_send_message; tokens
+  cached per suite and never logged, vendor errcode/code envelopes fail
+  the action instead of hiding inside ok, message/task ids land in
+  vars["cnwork"]["message_id"].
+
+All six: api >=2.1, copyright headers, README metadata lines,
+per-plugin CHANGELOGs, offline pytest suites (98 new checks: 18 + 17 +
+14 + 16 + 18 + 15 — including the Alipay RSA2 known-answer signature
+verified with an independent pow() check), refusals audited as
+custom.payments/servicedesk/projects/documents/erp/cnwork.refused,
+registered in the audit engine WAVES, the pack suite extended to the
+fifteen *-connect plugins, run_all.sh rebuilt (57 standalone suites + the fifteen *-connect
+pytest dirs), tests/test_audit_wave_170.py (the 14-point contract
+re-asserted for ALL 88 plugins), the 39 era-lost repo-level suites
+regenerated (contract checks for shipped plugins, honest skips for the
+closed-source Pro plugins), SHA256SUMS regenerated (771 files).
+
 ## [1.6.0] — 2026-12-27 — the integrations wave (cross-system bridges)
 
 The user-ordered wave: «для всех сделать интеграцию» — the categories the

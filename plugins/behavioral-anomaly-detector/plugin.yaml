@@ -1,5 +1,5 @@
 name: behavioral-anomaly-detector
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   Wave S3 (security part 2): the drift sensor. Builds a behavioral

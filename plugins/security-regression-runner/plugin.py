@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — security-regression-runner v1.0 (Plugin API 2.0, S3).
 
 The part2 spec, verbatim: there is no way to check that protection

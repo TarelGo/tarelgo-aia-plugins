@@ -1,5 +1,5 @@
 name: tool-call-policy-enforcer
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   Wave S3 (security part 2): deterministic enforcement of declarative

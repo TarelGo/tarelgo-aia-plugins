@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — reddit-commenter: comments via the official Reddit
 OAuth API (Plugin API 1.2).
 

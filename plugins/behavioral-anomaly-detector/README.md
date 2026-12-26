@@ -1,6 +1,5 @@
 # behavioral-anomaly-detector — the drift sensor
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 Learns how every agent **actually behaves** — which tools it runs, in what
 order, which hosts `http_call` touches, how wide a run bursts — and flags the
@@ -47,47 +46,11 @@ profile keeps refreshing, legitimate drift quietly becomes the new normal.
 Ships **default on** (Wave S3 security set). Observe-only by design: it
 never blocks anything — it makes drift visible.
 
-## Example
 
-Call `anomaly_profile` from a Trail node (the action description: The behavioral profile for one agent (or all): tools, transitions, hosts, events -> facts.anomaly_profile).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
+## Usage
 
 ```json
 {"act": "anomaly_profile", "params": {}}
 ```
 
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 2 action(s) and
-`CHANGELOG.md` for the version history.
-
-## Example
-
-Call `anomaly_profile` from a Trail node (the action description: The behavioral profile for one agent (or all): tools, transitions, hosts, events -> facts.anomaly_profile).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
-
-```json
-{"act": "anomaly_profile", "params": {}}
-```
-
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 2 action(s) and
-`CHANGELOG.md` for the version history.
-
-## Example
-
-Call `anomaly_profile` from a Trail node (the action description: The behavioral profile for one agent (or all): tools, transitions, hosts, events -> facts.anomaly_profile).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
-
-```json
-{"act": "anomaly_profile", "params": {}}
-```
-
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 2 action(s) and
-`CHANGELOG.md` for the version history.
+See `plugin.yaml` for the full parameter contract of every action.

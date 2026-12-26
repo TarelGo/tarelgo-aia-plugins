@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — discord-publisher: content publishing via an incoming
 webhook (Plugin API 1.2).
 

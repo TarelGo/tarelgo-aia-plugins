@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — bluesky-publisher: content publishing via the ATProtocol
 (Plugin API 1.2).
 

@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — tool-call-policy-enforcer v1.0 (Plugin API 2.0, Wave S3).
 
 The part2 spec, verbatim: intercept every tool call BEFORE execution,

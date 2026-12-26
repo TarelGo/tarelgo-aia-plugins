@@ -1,4 +1,4 @@
-"""nest/backup.py — cron-friendly backup + restore (spec 3.11).
+"""nest/backup.py — cron-friendly backup + restore (ТЗ 3.11).
 
 Backup: tar.gz every instance data_dir + nest.db + issuer.db into
 backups/<date>/, prune older than keep_days. No shell, no S3 (v1).
@@ -71,7 +71,7 @@ def _main():  # pragma: no cover - CLI path
 
 
 def restore_instance(cfg, slug, archive):
-    """Restore one instance data_dir from an archive (spec 3.11)."""
+    """Restore one instance data_dir from an archive (ТЗ 3.11)."""
     target_root = str(cfg.instances_root)
     dest = os.path.join(target_root, slug)
     if not os.path.exists(archive):
@@ -84,10 +84,7 @@ def restore_instance(cfg, slug, archive):
             if not resolved.startswith(os.path.realpath(dest)):
                 raise ValueError("archive traversal refused: %s" % m.name)
         os.makedirs(dest, exist_ok=True)
-        # members= hands the CHECKED list back to the extractor (the
-        # traversal gate above re-resolved and verified every entry);
-        # nothing outside dest is ever written
-        tar.extractall(dest, members=members)
+        tar.extractall(dest)
     return dest
 
 

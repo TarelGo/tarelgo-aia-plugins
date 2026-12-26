@@ -1,11 +1,13 @@
 name: crm-connect
-version: 1.0.0
+version: 1.1.0
 api: ">=2.1"
 description: >
-  Cross-system integrations — CRM edition. One plugin, TEN CRMs behind a
-  single hardened REST bridge: Salesforce, HubSpot, Microsoft Dynamics 365,
-  Zoho CRM, Odoo, Pipedrive, SugarCRM, NetSuite (OAuth 1.0a token-based
-  auth, HMAC-SHA256) and Freshsales + Insightly. Per-provider auth adapters
+  Cross-system integrations — CRM edition. One plugin, TWELVE CRMs behind
+  a single hardened REST bridge: Salesforce, HubSpot, Microsoft Dynamics
+  365, Zoho CRM, Odoo, Pipedrive, SugarCRM, NetSuite (OAuth 1.0a
+  token-based auth, HMAC-SHA256), Freshsales, Insightly, Битрикс24 (the
+  vendor inbound webhook, POST-only) and AmoCRM (OAuth Bearer, API v4
+  with array create payloads). Per-provider auth adapters
   (Bearer / OAuth access token / Zoho-oauthtoken / API token in query /
   HTTP basic / Token-token header / JSON-RPC), secrets stay Fernet-encrypted
   in the panel, https is enforced on every target including the
@@ -35,6 +37,8 @@ permissions:
     - netsuite_creds
     - freshsales_creds
     - insightly_token
+    - bitrix24_creds
+    - amocrm_creds
   fs: false
   approvals: false
   tasks: false

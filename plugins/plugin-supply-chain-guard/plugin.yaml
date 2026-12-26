@@ -1,5 +1,5 @@
 name: plugin-supply-chain-guard
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   Wave S4 (security finale): the supply-chain watcher (part1 spec 2.2).

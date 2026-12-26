@@ -1,6 +1,5 @@
 # service-onboarder
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 The onboarding desk for external services — the honest answer to
 "automate the registration on GitHub / Telegram / Notion / ...":

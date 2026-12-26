@@ -1,0 +1,155 @@
+name: ✨ Feature request
+description: Propose a new Connects recipe, Action Tree capability, plugin, transport, or core improvement.
+title: "[feat]: "
+labels: ["enhancement", "triage"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **AIA thinks. NEURO reasons. AIKI acts. You decide.**
+
+        Before proposing, please check:
+        - [README.md](https://github.com/TarelGo/tarelgo-aia/blob/main/README.md) → **Paradigm**
+        - [PLUGINS.md](https://github.com/TarelGo/tarelgo-aia/blob/main/PLUGINS.md) — maybe it already exists
+        - [RECIPES.md](https://github.com/TarelGo/tarelgo-aia/blob/main/RECIPES.md) & [PLAYBOOKS.md](https://github.com/TarelGo/tarelgo-aia/blob/main/PLAYBOOKS.md)
+        - [OPEN_CORE.md](https://github.com/TarelGo/tarelgo-aia/blob/main/OPEN_CORE.md) → **Roadmap**
+
+        Remember the project rule: **thin kernel, thick plugins**. Platform-specific integrations, publishers and listeners usually belong in `plugins/`, not in core.
+
+        Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com)
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: What kind of improvement is this?
+      options:
+        - New plugin / Connect adapter
+        - Existing plugin improvement
+        - Action Tree / Trail operators or variables
+        - HITL / approval transport
+        - Patrol / Squads / scheduling
+        - Security guard / audit / compliance
+        - Observability (Journal, tarelgo-logs, replay)
+        - Installer / deployment / VPS footprint
+        - Panel UI / UX / API
+        - MCP bridge
+        - Documentation / recipe / playbook
+    validations:
+      required: true
+
+  - type: dropdown
+    id: placement
+    attributes:
+      label: Where should it live?
+      description: Help us keep the core lean.
+      options:
+        - Plugin (preferred for external platforms/services)
+        - Kernel / core (only if truly universal)
+        - Docs / recipe / playbook only
+        - Not sure — open to maintainers' advice
+    validations:
+      required: true
+
+  - type: dropdown
+    id: skill-contract
+    attributes:
+      label: Skill contract (for publishers / listeners / adapters)
+      description: If applicable, which contract does it implement?
+      options:
+        - Not applicable
+        - content.publish
+        - social.comment
+        - message.send
+        - lead.capture
+        - mention.listen
+        - Security / observability / internal
+    validations:
+      required: false
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What task are you trying to accomplish through Connects + Trails?
+      placeholder: |
+        Example: I want to check a wallet balance via a public Solana RPC every hour,
+        store the value, and notify Telegram if it drops below a threshold.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: |
+        Describe the desired behavior, action names, parameters, or variables.
+        If it's a plugin, mention the platform, official API endpoint(s), and auth shape.
+      placeholder: |
+        Action: solana_balance
+        Params: wallet, rpc_url
+        Output variable: {solana.balance}
+        No write side effects — read-only RPC call.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Can this already be done with a generic `http_call`, existing plugin, or Connects recipe?
+      placeholder: "I can do it with raw http_call, but a dedicated plugin would normalize the response and respect quotas."
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Example Action Tree (optional)
+      description: |
+        Show how a Trail would use this. **Never include real secrets or tokens.**
+      render: json
+      placeholder: |
+        {
+          "op": "THEN",
+          "items": [
+            {"act": "my_action", "params": {"query": "{read_text}"}},
+            {"act": "wait_approval", "params": {"prompt": "Proceed?", "via": "telegram"}}
+          ]
+        }
+
+  - type: dropdown
+    id: side-effects
+    attributes:
+      label: Does it perform irreversible / external side effects?
+      description: |
+        Side effects require HITL support (`wait_approval` / propose-mode) and quotas.
+      options:
+        - No — read-only / computation / local files only
+        - Yes — publishes, sends, writes, pays, or deletes externally
+        - Mixed — both read and write actions
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: security
+    attributes:
+      label: Security & footprint notes
+      description: |
+        Does it need network access, secrets, filesystem, MCP, or new dependencies?
+        Does it stay compatible with a 150–200 MB RAM VPS and no-Docker core?
+      placeholder: "Fixed host api.example.com, Bearer token in Fernet secret, stdlib urllib only, zero new deps."
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked existing docs/plugins/roadmap and this isn't already covered.
+          required: true
+        - label: I understand platform-specific logic should usually be a plugin, not kernel core.
+          required: true
+        - label: Any side-effect action should support human approval (HITL) and quotas.
+          required: true
+        - label: I did not include any real secrets, API keys, or private tokens in this request.
+          required: true

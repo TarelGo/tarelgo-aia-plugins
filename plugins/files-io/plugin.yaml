@@ -1,5 +1,5 @@
 name: files-io
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   The pride's scratchpad: read/write/list UTF-8 text files inside the

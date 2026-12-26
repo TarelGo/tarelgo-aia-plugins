@@ -1,6 +1,5 @@
 # telegram-link — the full assistant bot
-
-**Version:** 1.1.2 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.1.1 · **License:** MIT · **Author:** TarelGo
 
 The pride in your pocket: everything the transport plugins do, plus the
 task/pride hooks as chat commands — and since v0.8.0 the pride's actual
@@ -77,17 +76,11 @@ in the security-audit journal (v1.3.1-security1). Verdicts are attributed
 in the event bell with the actor. The poller is a daemon thread: the kernel
 is never blocked, and disabling the plugin stops it within one poll cycle.
 
-## Example
 
-Call `tl_send` from a Trail node (the action description: Post a message to the configured chat (also used by the built-in /ask chain)).
-Accepts a params object — every accepted key is listed in the manifest
-and on the Plugins page:
+## Usage
 
 ```json
 {"act": "tl_send", "params": {}}
 ```
 
-The action answers in the pack-wide contract shape
-`(ok: bool, detail: str)` — a refusal is a data response, never a
-crash. See `plugin.yaml` for all 1 action(s) and
-`CHANGELOG.md` for the version history.
+See `plugin.yaml` for the full parameter contract of every action.

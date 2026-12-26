@@ -1,5 +1,5 @@
 name: scribe
-version: 1.0.3
+version: 1.0.1
 api: ">=2.1"
 description: >
   Official TarelGo Development plugin for TarelGo AIA — the notary of the pride.
@@ -30,8 +30,8 @@ permissions:
     - graph.microsoft.com
   secrets:
     - scribe_bridge_token
-    - scribe_google_docs_token
-    - scribe_graph_token
+    - google_docs_token
+    - graph_token
   fs: true
   approvals: true
   tasks: true

@@ -1,6 +1,5 @@
 # null1-nexus — the Registry of PRIMARY NULL1 Records (the "starting zero")
-
-**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.0 · **License:** MIT · **Author:** TarelGo
 
 NULL1 Nexus keeps, for every NULL1 in the ecosystem, the **starting
 prompt**: the primary setting snapshot the entity can always return to —
@@ -15,7 +14,7 @@ NULL1 (identity, temple-issued)          NXS-/NXA- (NULL1-code, nexus-minted)
       │  custom.temple.sigil                    │  QR payload
       ▼                                         ▼
  records: starting prompt                nexus_access → the primary entity
- + category + tags + visibility          (by invitation → claim → QR)
+ + category + tags + visibility          (по приглашению → клейм → QR)
 ```
 
 ## The naming (the NULL1 convention)

@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — x-publisher: content publishing via the X API v2
 (Plugin API 1.2).
 

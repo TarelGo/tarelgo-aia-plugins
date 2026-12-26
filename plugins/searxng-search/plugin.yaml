@@ -1,5 +1,5 @@
 name: searxng-search
-version: 1.0.1
+version: 1.0.0
 api: ">=2.1"
 description: >
   The pride's eyes: web research through YOUR self-hosted SearXNG instance

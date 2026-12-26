@@ -1,0 +1,31 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: 🔐 Report a security vulnerability (private)
+    url: https://github.com/TarelGo/tarelgo-aia/blob/main/SECURITY.md
+    about: |
+      Do NOT open a public issue for vulnerabilities, bypasses, secret leaks, or guard failures.
+      Follow SECURITY.md and report privately with reproduction steps and impact.
+
+  - name: 📖 Read the documentation first
+    url: https://github.com/TarelGo/tarelgo-aia/blob/main/README.md
+    about: |
+      Paradigm, architecture, install on a VPS, security posture, Connects, Trails, Patrol, HITL.
+      A quick answer in Troubleshooting often saves an issue round-trip.
+
+  - name: ⚡ Quick Start — first useful agent in 15 minutes
+    url: https://github.com/TarelGo/tarelgo-aia/blob/main/QUICKSTART.md
+    about: |
+      One-line install via install.sh, first-run wizard, Telegram bot, first Connect and Trail.
+
+  - name: 🧩 Plugins, Recipes & Playbooks
+    url: https://github.com/TarelGo/tarelgo-aia/blob/main/PLUGINS.md
+    about: |
+      Check the 51 bundled plugins, real Connects recipes, forum swarm / outreach / conversation playbooks.
+      Maybe your feature already exists or belongs in a plugin rather than the kernel.
+
+  - name: 🌐 TarelGo ecosystem
+    url: https://tarelgo.com
+    about: |
+      AIA thinks. NEURO reasons. AIKI acts. You decide.
+      Neighbors: Gate, Gate AI, Captcha AI, Pay.

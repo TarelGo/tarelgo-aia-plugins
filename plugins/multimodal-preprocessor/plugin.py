@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — multimodal-preprocessor v1.0 (Plugin API 2.0, S4).
 
 The part1 spec (2.3): injections hide in pictures, metadata, audio,

@@ -1,6 +1,5 @@
 # pride-call — the pride's voice and telephony for TarelGo AIA
-
-**Version:** 1.0.3 · **License:** MIT · **Author:** TarelGo
+**Version:** 1.0.1 · **License:** MIT · **Author:** TarelGo
 
 Official TarelGo Development plugin for [TarelGo AIA](https://github.com/TarelGo/tarelgo-aia).
 The adapters give AIKI a *voice* in the messengers and github-bridge gives it *hands*;
@@ -27,7 +26,7 @@ in a README".
 | Telephony | `sip-webhook` | `sip_webhook_token` (opt.) | a universal POST to your SIP gateway |
 | TTS | `piper-bridge` | — | local bridge `python main.py serve-tts`, LAN url back |
 | TTS | `elevenlabs` | `elevenlabs_key` | multilingual v2 |
-| TTS | `openai` | `pridecall_openai_key` | gpt-4o-mini-tts |
+| TTS | `openai` | `openai_key` | gpt-4o-mini-tts |
 | TTS (Russia) | `yandex-speechkit` | `yandex_speechkit_api_key`, `yandex_folder_id` | filipp/oksana and more |
 
 China adapters (Alibaba Cloud Voice, Tencent Cloud Call) follow the same scheme:

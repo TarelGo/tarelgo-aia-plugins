@@ -117,8 +117,7 @@ check_("legacy agent_sigil maps onto the sigil column",
 
 print("== dlp-redaction 1.1: per-sigil policies ==")
 dspec = manifest("dlp-redaction")
-vt = tuple(int(x) for x in str(dspec.get("version", "0")).split(".")[:3])
-check_("version floor 1.1.0 kept", vt >= (1, 1, 0), dspec.get("version"))
+check_("version bumped to 1.1.0", dspec["version"] == "1.1.0")
 check_("sigil_policies config declared",
        "sigil_policies" in {c["key"] for c in
                             (dspec.get("permissions") or {}).get("config", [])})

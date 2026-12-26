@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — behavioral-anomaly-detector v1.0 (Plugin API 2.0, S3).
 
 The part2 spec: static rules miss the slow drift — an agent formally

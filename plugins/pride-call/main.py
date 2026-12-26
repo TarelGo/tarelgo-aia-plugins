@@ -1,5 +1,4 @@
 # Copyright (c) 2026 TarelGo. License: MIT.
-
 """TarelGo AIA — pride-call plugin v1.0.0 (Plugin API 2.x, official TarelGo Development pack).
 
 The voice of the pride. "Call me as soon as you leave the meeting",
@@ -51,7 +50,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import re
 import json
 import threading
 import time
@@ -287,11 +285,8 @@ def _zadarma_sign(params: dict) -> str:
     secret = TARELGO.secret("zadarma_secret")
     key = TARELGO.secret("zadarma_key")
     raw = "".join(f"{k}={v}" for k, v in sorted(params.items()))
-    # the Zadarma protocol itself mandates this double-MD5 signature;
-    # it is a wire format, not a security primitive
-    inner = hashlib.md5(raw.encode(), usedforsecurity=False).hexdigest()
-    outer = hashlib.md5(base64.b64encode(inner.encode()).decode().encode(),
-                        usedforsecurity=False).hexdigest()
+    inner = hashlib.md5(raw.encode()).hexdigest()
+    outer = hashlib.md5(base64.b64encode(inner.encode()).decode().encode()).hexdigest()
     return key, outer
 
 
@@ -393,7 +388,7 @@ def _tts_elevenlabs(text: str, voice: str) -> dict:
 
 
 def _tts_openai(text: str, voice: str) -> dict:
-    key = TARELGO.secret("pridecall_openai_key")
+    key = TARELGO.secret("openai_key")
     resp = TARELGO.ctx.http(
         "POST", "https://api.openai.com/v1/audio/speech",
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
@@ -676,9 +671,7 @@ def serve_tts(host: str = "127.0.0.1", port: int = 8796) -> None:
         text = (payload.get("text") or "").strip()
         if not text:
             raise SystemError("text required")
-        voice = str(payload.get("voice") or "ru_RU-irina-medium")
-        if not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", voice):
-            raise SystemError("voice must match [A-Za-z0-9._-]{1,64}")
+        voice = payload.get("voice") or "ru_RU-irina-medium"
         out = os.path.join(tempfile.gettempdir(), f"tarelgo-tts-{int(time.time())}.wav")
         subprocess.run(["piper", "--model", f"{voice}.onnx", "--output_file", out],
                        input=text.encode(), check=True, timeout=120)
