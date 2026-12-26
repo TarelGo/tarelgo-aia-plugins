@@ -5,6 +5,66 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.8.0] — 2026-12-27 — the Mission Control release (mission-control + channel-relay + 2 trails)
+
+The owner's request: «плагинов для себя — чтобы превращали AIA в
+космический аппарат» — agents that fly DAILY MISSIONS to assigned
+sources and file their reports into the owner's Discourse forum, plus a
+channel-to-channel cargo relay (Telegram/MAX, videos included, captions
+written automatically). Two new plugins (88 -> 90 in the free pack), two
+ready-made trail templates, and the audit wave re-applied over the new
+entries.
+
+### Added
+
+- **`mission-control` v1.0.0** (wave 2) — the Mission Control Center of
+  the pride. The CREW roster maps every AIKI to its forum identity (the
+  key itself stays on the agent card in Registry — the kernel attaches
+  X-Agent-Key / X-Agent-Username automatically, so each agent posts under
+  its own login); MISSIONS say which agent, on which weekdays and from
+  which window, flies to a URL or RSS source, reads it under the reading
+  assignment, and files the report as a Discourse topic reply. Daily
+  launches run through an in-plugin clock (the page-watch pattern) that
+  hands each pre-built tree (mc_fetch -> generate_text -> text_guard ->
+  wait_approval -> discourse_post_reply) to the kernel with
+  ctx.tasks_submit — the kernel keeps every guard. Fail-closed: the
+  scheduler ships OFF, auto-publish is refused without an explicit admin
+  switch, sources pass a private-host-refusing glob allowlist, a
+  fleet-wide daily submit cap bounds the schedule. `read_last_posts=N`
+  feeds the topic transcript into the prompt so replies CONTINUE the
+  conversation. Actions: `mc_crew`, `mc_mission_add`, `mc_mission_list`,
+  `mc_mission_run`, `mc_mission_set`, `mc_fetch`, `mc_mission_report`,
+  `mc_status`.
+- **`channel-relay` v1.0.0** (wave 1) — the cargo deck: a channel-to-
+  channel retranslator. Sources: public Telegram channels via the t.me/s
+  preview (no bot membership needed), bot-admin channels via channel_post
+  updates (real media file_ids), MAX chats via the Bot API history.
+  Targets: Telegram (sendMessage / copyMessage with caption / multipart
+  sendVideo+sendPhoto) and MAX (POST /messages text; the two-step upload
+  pipeline POST /uploads?type=... -> multipart "data" -> attachment token
+  for downloaded media, with the attachment.not.ready retry). Captions:
+  per-entry templates ({channel} {text} {url} {title}) drive the
+  background conveyor; LLM captions via relay_scan -> generate_text ->
+  relay_repost (caption={llm_output}) drive the curated pipeline. Dedup
+  by (channel, post id), per-source and fleet-wide daily caps, media
+  downloads size-capped (hard 45 MB) and host-allowlisted to Telegram
+  CDN suffixes, media dir with a 12 h retention sweep, JSONL journal
+  (retention-capped). Ships with the conveyor OFF. Actions:
+  `relay_source`, `relay_scan`, `relay_repost`, `relay_run`,
+  `relay_status`.
+- **templates/daily-forum-mission** — the Mission Control trail: agent +
+  kernel task (mc_fetch -> generate_text -> text_guard -> wait_approval
+  -> discourse_post_reply), one-command install, both ids documented.
+- **templates/cat-video-relay** — the cargo trail: relay_scan ->
+  generate_text (caption) -> text_guard -> wait_approval -> relay_repost,
+  one-command install.
+
+### Pack housekeeping
+
+- `tools/audit_plugins.py`: mission-control joined wave 2, channel-relay
+  wave 1.
+- PLUGINS.md: both entries added (Onboarding & composition / Channels).
+
 ## [1.7.0] — 2026-12-27 — the integrations waves II + III (analytics, backup, auth, payments, desks, trackers, e-sign, ERP, China)
 
 The user's «давай продолжим если что не доделали» follow-up plus the
