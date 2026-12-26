@@ -11,7 +11,7 @@ python3 scripts/template-install.py content-repurposer \
 
 Thin kernel, thick plugins: every extension here is a self-contained folder with a `plugin.yaml` manifest and a single `plugin.py`, dropped into your `plugins/` directory and switched on from the admin panel.
 
-Every plugin passes the **14-point beauty & contract checklist** (semver, kernel-schema manifest, entry copyright, README version/license/author, CHANGELOG, tooltips on every config key, wired action functions, tests, secrets hygiene, timeouts, bounded state) — enforced in CI by [tools/audit_plugins.py](tools/audit_plugins.py) since the audit wave ([report](docs/AUDIT-REPORT-1.4.0.md)). The battery: [tests/run_all.sh](tests/run_all.sh) — 57 standalone suites + the fifteen *-connect pytest dirs.
+Every plugin passes the **14-point beauty & contract checklist** (semver, kernel-schema manifest, entry copyright, README version/license/author, CHANGELOG, tooltips on every config key, wired action functions, tests, secrets hygiene, timeouts, bounded state) — enforced in CI by [tools/audit_plugins.py](tools/audit_plugins.py) since the audit wave ([report](docs/AUDIT-REPORT-1.4.0.md)). The battery: [tests/run_all.sh](tests/run_all.sh) — 58 standalone suites + the fifteen *-connect pytest dirs. The newest wave: **aiki-hands 1.0.0** — the desktop hands of the pride (template-driven mouse/keyboard automation on the operator's own desktop via a token-gated pyautogui sidecar, with a built-in recorder, serial runner, HITL gate, dark deck and forum reporting); **mission-control 2.0.1** hotfixes the ISO-weekday mapping (a Monday mission fired on Sunday).
 
 **The seven words** (the whole vocabulary you need):
 

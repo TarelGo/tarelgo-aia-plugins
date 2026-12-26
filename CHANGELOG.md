@@ -5,6 +5,60 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.10.0] — 2026-12-27 — aiki-hands 1.0.0, the desktop hands (91 plugins)
+
+The owner's request: «нужен плагин который позволит моей AIKI повторять
+нужные мне нажатия и движения мышью куда надо, набор чего надо, нажатия
+кнопок и так далее — короче за меня повторяла по шаблону что-то, потом
+отчитывалась». One NEW plugin joins the catalog (91 now) and one hotfix
+lands in mission-control.
+
+### Added
+
+- **`aiki-hands` 1.0.0 — the desktop hands of the pride.** Templates of
+  mouse/keyboard steps (move, click, drag, scroll, tap combos, typed
+  text, waits, screenshots, loop blocks) replayed step by step on the
+  operator's own desktop through a token-gated desktop sidecar
+  (`hands_bridge.py`: pyautogui + pynput + pyperclip + pillow), then a
+  plain-text REPORT: journal + `custom.aikihands.*` events + optional
+  Discourse topic filed by a reporter agent (the house tree:
+  generate_text -> text_guard -> discourse_post_reply). Highlights:
+  - **Strict fail-closed step schema** — whitelisted types, per-type
+    field whitelists (unknown fields refused), int-bounded geometry,
+    text <= 500 chars, loop depth 1, expanded-step cap (an exploding
+    loop is refused before the first move).
+  - **Serial runner** — one desktop = one mouse: FIFO runs,
+    pause/resume/cancel landing between steps, cursor-based resume
+    after restarts, per-step results with timings, screenshots in the
+    fs jail (size cap + retention), fleet-wide and per-template daily
+    caps, fleet kill-switch aware.
+  - **The bridge** — loopback by construction, token ALWAYS required
+    (constant-time), re-validates every step (defense in depth),
+    clamps coordinates to the real screen, paces ops server-side,
+    keeps the pyautogui FAILSAFE corner abort armed (the panic abort),
+    plus `POST /api/screen` and the pynput **RECORDER** that turns real
+    operator actions into a steps JSON (record once — the AIKI repeat).
+  - **Scheduler** — daily window (ISO days + HH:MM) or interval mode;
+    fail-closed (idle until `ah_scheduler_enabled=1`).
+  - **HITL** — `ah_require_hitl=1` defers scheduled/deck launches
+    behind kernel approvals; silence before the TTL is a REJECT.
+  - **The Deck** — loopback-only dark control panel
+    (`ah_deck.py` + `ui/deck.html`, token-gated, the mission-control
+    deck pattern): tiles, template table with run/pause/clone/remove,
+    run table with pause/resume/cancel, arm-a-template form, op queue,
+    journal.
+  - 16 actions, 19 config keys with tooltips, 1 secret, 6 events;
+    37 offline tests; ships disabled.
+- Three ready importable templates under
+  `plugins/aiki-hands/examples/` (1920x1080 reference layout).
+
+### Fixed
+
+- **`mission-control` 2.0.0 -> 2.0.1** — the ISO-weekday mapping in
+  `_due_missions` was shifted by one (`(tm_wday + 1) % 7 + 1`): a
+  mission armed for Monday fired on Sunday. One-line fix; all 71 tests
+  green.
+
 ## [1.9.0] — 2026-12-27 — mission-control 2.0.0, the Fleet Command Deck (90 plugins)
 
 The owner's request: «давай версию 2.0 чтобы там было все что только

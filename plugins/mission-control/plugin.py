@@ -711,7 +711,7 @@ def _due_missions() -> list:
     launch today older than mc_retry_delay_min."""
     now = time.localtime()
     day = time.strftime("%Y-%m-%d")
-    weekday = str((now.tm_wday + 1) % 7 + 1)  # tm_wday: Mon=0 -> ISO 1..7
+    weekday = str(now.tm_wday + 1)  # tm_wday: Mon=0 -> ISO 1..7
     minutes_now = now.tm_hour * 60 + now.tm_min
     inside, _ = _quiet_now()
     retry_on = _flag("mc_retry_failed")
@@ -2098,7 +2098,7 @@ def action_mc_export(params: dict, run_ctx: dict) -> tuple:
                 " FROM missions ORDER BY name").fetchall()]
     except Exception as exc:  # noqa: BLE001
         return False, f"{type(exc).__name__}: {exc}"
-    payload = {"format": "mission-control-deck/1", "version": "2.0.0",
+    payload = {"format": "mission-control-deck/1", "version": "2.0.1",
                "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                "crew": crew, "missions": missions}
     blob = json.dumps(payload, ensure_ascii=False, indent=2)

@@ -79,7 +79,7 @@ WAVES = {
         "utm-link-builder", "task-composer", "tarelgo-github",
         "diagnostics-dashboard", "diagnostics-station",
         "service-onboarder", "plugin-forge", "ways-pro", "tunnel-keeper",
-        "eval-runner", "mission-control",
+        "eval-runner", "mission-control", "aiki-hands",
         "crm-connect", "calendar-connect", "chat-connect",
         "storage-connect", "meetings-connect", "collab-connect",
         "analytics-connect", "backup-connect", "auth-connect",

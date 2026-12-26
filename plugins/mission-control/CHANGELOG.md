@@ -1,5 +1,12 @@
 # Changelog — mission-control
 
+## [2.0.1] — 2026-12-27 — scheduled-days hotfix
+
+- Fixed the ISO-weekday mapping in `_due_missions` (tm_wday + 1): the old
+  `(tm_wday + 1) % 7 + 1` arithmetic shifted every day by one (a mission
+  armed for Monday fired on Sunday). One line, all 71 tests still green.
+- No manifest-schema or behavior changes otherwise.
+
 ## [2.0.0] — 2026-12-27 — the Fleet Command Deck
 
 The owner's request: «давай версию 2.0 чтобы там было все что только

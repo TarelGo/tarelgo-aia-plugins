@@ -1,6 +1,6 @@
 # mission-control — the Fleet Command Deck of the pride
 
-**Version:** 2.0.0 · **License:** MIT · **Author:** TarelGo
+**Version:** 2.0.1 · **License:** MIT · **Author:** TarelGo
 **API:** >= 2.2 · Ships disabled.
 
 The plugin that turns AIA into a spacecraft — now with the full flight
