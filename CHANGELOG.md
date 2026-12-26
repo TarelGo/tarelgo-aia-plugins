@@ -5,6 +5,38 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.0] — 2026-12-27 — the integrations wave (cross-system bridges)
+
+The user-ordered wave: «для всех сделать интеграцию» — the categories the
+pack did not cover yet, one PLUGIN PER CATEGORY instead of twenty
+near-identical ones. Six new plugins, 46 shipping versions unchanged
+(80 → 86), the kernel untouched (stays 1.3.x).
+
+### Added — six new plugins (wave 2 of the audit engine)
+
+- **`crm-connect`** — Salesforce, HubSpot, Dynamics 365, Zoho CRM, Odoo
+  (JSON-RPC), Pipedrive, SugarCRM, NetSuite (OAuth 1.0a TBA with
+  HMAC-SHA256), Freshsales, Insightly. Generic `crm_call` + pre-mapped
+  create/search per CRM; https-validated instance URLs; OData escaping.
+- **`calendar-connect`** — Google Calendar, Outlook, Todoist; events
+  windows, attendee validation, natural-language Todoist due dates.
+- **`chat-connect`** — Teams channel messages + Gmail MIME mail. Slack
+  deliberately lives in `slack-adapter` (transport + posting + HITL).
+- **`storage-connect`** — Google Drive, Dropbox, OneDrive; text/JSON
+  bridge with a config-clamped 100 KB outbound cap.
+- **`meetings-connect`** — Zoom, Google Meet (conferenceData),
+  Teams onlineMeetings; join URL always in `vars["meetings"]["join_url"]`.
+- **`collab-connect`** — Trello, Notion, Miro; create card / page /
+  sticky, search, generic call.
+
+All six: api >=2.1, copyright headers, README metadata lines,
+per-plugin CHANGELOGs, offline pytest suites against a canned transport
+(88 plugin-local checks + a 35-check pack-level suite
+`tests/test_integration_suite.py` wired into `tests/run_all.sh`),
+refusals audited as `custom.<category>.refused`, registered in the audit
+engine (86/86 at 14/14), SHA256SUMS regenerated, CodeQL clean
+(0 findings on the new code).
+
 ## [1.5.0] — 2026-12-21 — the neural network manager (diagnostics-station v2.0.0)
 
 The kernel is NOT touched (stays 1.3.2 everywhere). One plugin upgraded:

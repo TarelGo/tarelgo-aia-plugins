@@ -80,6 +80,8 @@ WAVES = {
         "diagnostics-dashboard", "diagnostics-station",
         "service-onboarder", "plugin-forge", "ways-pro", "tunnel-keeper",
         "eval-runner",
+        "crm-connect", "calendar-connect", "chat-connect",
+        "storage-connect", "meetings-connect", "collab-connect",
     ],
     3: ["example-hello"],
 }

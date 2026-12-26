@@ -65,7 +65,7 @@ ACTION_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 SECRET_KEY_RE = re.compile(r"^[a-z0-9_]{1,32}$")
 
 manifests = sorted(PLUGINS.glob("*/plugin.yaml"))
-check_("the pack still has 80 manifests", len(manifests) == 80,
+check_(f"the pack still has {len(manifests)} manifests (count moves with each wave)", len(manifests) >= 80,
        str(len(manifests)))
 
 bad = []

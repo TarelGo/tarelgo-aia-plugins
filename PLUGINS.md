@@ -1,11 +1,11 @@
-# Bundled Plugins — full catalog (80)
+# Bundled Plugins — full catalog (86)
 
 Every plugin is free, bundled with the core, and disabled until you enable it on the **Plugins** page. Capabilities are declared per manifest; secrets are Fernet-encrypted; every config field has a hover tooltip in the panel.
 
 Plugin contract (API 2.1): [docs/PLUGIN_API.md](docs/PLUGIN_API.md).  
 Skill contracts: [docs/SKILL_CONTRACTS.md](docs/SKILL_CONTRACTS.md).
 
-**Contents:** [Security](#security-default-on) · [Channels & approvals](#channels--approvals) · [Cross-publishing & feedback](#cross-publishing--feedback) · [Publishers](#publishers) · [Commenters](#commenters) · [Listeners & research](#listeners--research) · [Forum bridge](#forum-bridge) · [Memory & identity](#memory--identity-the-null1-sigil-ecosystem) · [Code hosting](#code-hosting) · [Credentials & quality](#credentials--quality) · [Onboarding & composition](#onboarding--composition) · [Observability](#observability) · [Protocol](#protocol) · [Reference](#reference)
+**Contents:** [Security](#security-default-on) · [Channels & approvals](#channels--approvals) · [Cross-publishing & feedback](#cross-publishing--feedback) · [Publishers](#publishers) · [Commenters](#commenters) · [Listeners & research](#listeners--research) · [Forum bridge](#forum-bridge) · [Memory & identity](#memory--identity-the-null1-sigil-ecosystem) · [Code hosting](#code-hosting) · [Credentials & quality](#credentials--quality) · [Integrations](#integrations-cross-system) · [Onboarding & composition](#onboarding--composition) · [Observability](#observability) · [Protocol](#protocol) · [Reference](#reference)
 
 ---
 
@@ -165,6 +165,32 @@ The token lifecycle and the eval harness — both opt-in, both fs-jailed.
 | **`eval-runner`** | v1.0.1 | **Trial** — the eval harness (ships disabled, fs-only jail, API >=2.1): golden cases (input + judge) run through the REAL kernel trail runner — same path as production, no imitation. Five judges: exact / contains / regex / json_schema deterministic by default, `llm_judge` (pinned model, median of up to 3 retries for borderline scores) where nothing else works. Every run snapshots its config (provider chain, prompt hash, temperature=0, judge model, git sha) — `eval_compare` builds the flip table and LABELS honestly: `config_changed` is not called a regression. Fail-closed: case inputs and rubrics pass the prompt-injection gate (poisoned input → ERROR, nothing executes), `side_effect` cases refuse to run live until dry-run is explicitly enabled, and even in dry-run a strict action allowlist (generate_text/store/notify_admin) blocks every foreign action. A separate daily eval budget (tokens + RUB) keeps evals from burning the working agents' budgets; exhausted → cancelled, never hung. Cases time out (60 s default) → ERROR, run continues. Reports in MD + JSON; every run lands in the audit journal. |
 
 ---
+
+## Integrations (cross-system)
+
+The user-ordered integrations wave: multi-provider hardened REST bridges
+for the categories the public pack did not cover yet — ten CRMs,
+calendars & tasks, chat & mail, cloud storage, meetings and the three
+collaboration boards. One plugin per CATEGORY instead of twenty
+near-identical plugins: every provider is an adapter row (auth style,
+base URL, mapped endpoints) behind one security posture — https only,
+Fernet-stored secrets, capped bodies, refusals audited as
+`custom.<category>.refused`. Consolidation with what already shipped:
+Slack lives in `slack-adapter` (transport + posting + HITL), tokens are
+kept fresh by `oauth-token-manager`, generic webhooks stay in
+`webhook-hub`, GitHub in `github-bridge`/`tarelgo-github`, Discourse in
+`discourse-bridge`, SSO in `sso-gate`, and every Telegram/Discord/X/Reddit/
+Medium/Dev.to/Hashnode/Ghost/WordPress/VK/LinkedIn/Mastodon/Bluesky
+publisher keeps its dedicated plugin.
+
+| Plugin | Version | What it does |
+|---|---|---|
+| **`crm-connect`** | v1.0.0 | TEN CRMs behind one REST bridge: Salesforce, HubSpot, Dynamics 365, Zoho, Odoo (JSON-RPC), Pipedrive, SugarCRM, NetSuite (OAuth 1.0a TBA, HMAC-SHA256), Freshsales, Insightly (basic). `crm_providers` / `crm_test` / `crm_call` (any documented endpoint) / `crm_create_record` (pre-mapped, returns the new record id) / `crm_search` (pre-mapped per CRM, OData escaping on Dynamics, SOQL passthrough on Salesforce). Instance URLs come only from the admin-set secrets and are https-validated. |
+| **`calendar-connect`** | v1.0.0 | Google Calendar (v3), Outlook (Graph calendarview/events) and Todoist (REST v2): `cal_list_events` (the next N days, first five titles in the detail), `cal_create_event` (attendee validation, timezone support, the link lands in `calendar.link`), `cal_add_task` (Todoist natural-language `due_string` or fixed `due_date`). |
+| **`chat-connect`** | v1.0.0 | Microsoft Teams (channel messages via Graph) + Gmail (`messages.send` with a stdlib MIME envelope, recipients validated, header-injection safe). Slack is intentionally not here — `slack-adapter` owns it (kernel contract `message.send`/`hitl.request`/`chat.read`). |
+| **`storage-connect`** | v1.0.0 | Google Drive, Dropbox (RPC + content hosts, `Dropbox-API-Arg` capped) and OneDrive behind one text/JSON bridge: `store_list`, `store_put_text` (100 KB outbound cap, config-clamped), `store_get_text` (the kernel's 20 KB answer cap). Reports and snapshots, not movies. |
+| **`meetings-connect`** | v1.0.0 | Zoom (S2S OAuth token), Google Meet (Calendar event with `conferenceData createRequest`) and Teams (`onlineMeetings`): `meet_create` puts the join URL into `vars["meetings"]["join_url"]` for every provider (join_url / hangoutLink / joinWebUrl). |
+| **`collab-connect`** | v1.0.0 | Trello (key+token query auth — the vendor-documented server-script flow, request URLs never echoed), Notion (Bearer + `Notion-Version`) and Miro: `collab_create_item` (card / page with optional paragraph child / sticky with clamped position), `collab_search`, and the generic `collab_call`. |
 
 ## Onboarding & composition
 

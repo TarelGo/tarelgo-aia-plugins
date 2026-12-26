@@ -69,6 +69,7 @@ SUITES=(
   tests/test_vk_publisher.py
   tests/test_wordpress_publisher.py
   tests/test_x_commenter.py
+  tests/test_integration_suite.py
 )
 
 FAILED=0
@@ -83,6 +84,19 @@ done
 
 # temple's own offline suite (pytest) — needs the KERNEL package `aia` on
 # the path (it imports aia.plugins.spec); run inside the core workspace.
+echo "── running pytest suites for the six *-connect plugins (offline)"
+if ! python3 -m pytest -q \
+    plugins/crm-connect/tests \
+    plugins/calendar-connect/tests \
+    plugins/chat-connect/tests \
+    plugins/storage-connect/tests \
+    plugins/meetings-connect/tests \
+    plugins/collab-connect/tests; then
+  FAILED=1
+  echo "── pytest *-connect suites FAILED"
+fi
+echo
+
 echo "── running pytest plugins/temple/tests (if the kernel is importable)"
 if python3 -c "import aia.plugins.spec" 2>/dev/null; then
   if ! python3 -m pytest -q plugins/temple/tests; then
