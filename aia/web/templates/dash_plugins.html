@@ -1,0 +1,24 @@
+{# TarelGo AIA — Command Deck tile body: the plugin fleet (v1.0.0).
+   Headline counts + a capped chip roster with per-plugin status LEDs;
+   the full table, secrets and switches live on the Plugins page. #}
+{% if plugins.off %}
+<div class="warn-box">The plugin system is OFF (AIA_PLUGINS=0) — every hook, action and event is stopped at the kernel gate.</div>
+{% else %}
+<div class="fleet-line">
+  <span class="badge {{ 'green' if plugins.loaded else 'grey' }}">{{ plugins.loaded }} loaded</span>
+  <span class="badge {{ 'green' if plugins.enabled == plugins.total and plugins.total else 'amber' }}">{{ plugins.enabled }}/{{ plugins.total }} enabled</span>
+  {% if plugins.degraded %}<span class="badge amber">{{ plugins.degraded }} degraded</span>{% endif %}
+  {% if plugins.error %}<span class="badge red">{{ plugins.error }} error</span>{% endif %}
+</div>
+{% if plugins.chips %}
+<div class="chip-grid">
+  {% for p in plugins.chips %}
+  <span class="pchip st-{{ p.status }} {{ 'dim' if not p.enabled }}" title="{{ p.name }} v{{ p.version or '?' }} — {{ p.status }}{{ '' if p.enabled else ' · disabled' }}"><span class="pchip-led"></span>{{ p.name }}</span>
+  {% endfor %}
+  {% if plugins.more %}<a class="pchip more" href="{{ panel }}/plugins">+{{ plugins.more }} more →</a>{% endif %}
+</div>
+{% else %}
+<p class="muted small">No plugins discovered yet — drop one into the plugins folder and rescan.</p>
+{% endif %}
+{% endif %}
+<div class="t-foot"><a class="small" href="{{ panel }}/plugins">Plugin control →</a></div>

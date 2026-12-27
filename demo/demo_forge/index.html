@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Plugin Forge · TarelGo AIA demo</title>
+<meta content="J9MPvlgyDTw70Yx0zDb_bbORwzQhqgHb7Zlo8OeXyPE" name="csrf"/>
+<link href="static/forge.css" rel="stylesheet"/>
+</head>
+<body>
+<header id="top">
+<div id="brand">TarelGo <b>Forge</b> <span class="mono ver">v1.3.1</span></div>
+<div id="toolbar">
+<input class="t" disabled="True" id="gname" placeholder="plugin-name" spellcheck="false" title="Graph / plugin name (lowercase, digits, hyphens)"/>
+<select class="t" disabled="True" id="gkind" title="plugin = a real plugin package; trail = scenario graph (tarelgo-trail/1.0)">
+<option value="plugin">plugin</option><option value="trail">trail</option>
+</select>
+<select class="t" disabled="True" id="tpl" title="Starter template"><option value="">Template...</option></select>
+<select class="t" disabled="True" id="saved" title="Saved graphs"><option value="">Open...</option></select>
+<span class="sep"></span>
+<button class="btn" disabled="True" id="b-new" title="Disabled in the static demo">New</button>
+<button class="btn" disabled="True" id="b-save" title="Disabled in the static demo">Save</button>
+<button class="btn go" disabled="True" id="b-validate" title="Disabled in the static demo">Validate</button>
+<button class="btn" disabled="True" id="b-preview" title="Disabled in the static demo">Preview</button>
+<button class="btn" disabled="True" id="b-trail" title="Export as tarelgo-trail/1.0 JSON">Trail</button>
+<button class="btn" disabled="True" id="b-export" title="Disabled in the static demo">Export</button>
+<button class="btn amber" disabled="True" id="b-install" title="Disabled in the static demo">Install</button>
+<span class="sep"></span>
+<button class="btn sq" disabled="True" id="b-undo" title="Ctrl+Z">←</button>
+<button class="btn sq" disabled="True" id="b-redo" title="Ctrl+Y">→</button>
+<span class="sep"></span>
+<button class="btn sq" disabled="True" id="b-fit" title="Fit view">+</button>
+</div>
+<div class="mono" id="status">ready</div>
+</header>
+<main id="wrap"><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<aside id="palette"><h3>Blocks</h3><div id="palette-list"></div>
+<p class="hint">Click a block to place it. Drag on canvas to move.
+    Click an output port, then an input port, to connect. Del removes the
+    selection. Space + drag pans; wheel zooms.</p>
+</aside>
+<section id="canvas-wrap">
+<svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="24" id="grid" patternunits="userSpaceOnUse" width="24">
+<path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,.08)" stroke-width="1"></path>
+</pattern>
+<marker id="arrow" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#5b7290"></path>
+</marker>
+</defs>
+<rect fill="url(#grid)" height="200000" id="gridrect" width="200000" x="-100000" y="-100000"></rect>
+<g id="edges"></g>
+<g id="nodes"></g>
+</svg>
+<svg id="minimap" xmlns="http://www.w3.org/2000/svg"><g id="mm"></g><rect fill="none" id="mmview"></rect></svg>
+</section>
+<aside id="inspector"><h3 id="insp-title">Graph</h3><div id="insp-body"></div></aside>
+</main>
+<div class="hidden" id="errorbar"><h4>Findings</h4><ul id="finding-list"></ul></div>
+<div class="modal hidden" id="preview">
+<div class="sheet">
+<header><b>Preview</b><span class="mono muted" id="pv-name"></span>
+<button class="btn sq" disabled="True" id="pv-close" title="Disabled in the static demo">x</button></header>
+<div class="pv-body"><nav id="pv-list"></nav><pre class="mono" id="pv-content"></pre></div>
+</div>
+</div>
+<footer class="mono" id="foot">
+<span>graph is data — the kernel never executes a skill, Forge never runs your code</span>
+<span id="save-state"></span>
+</footer>
+
+
+</body></html>

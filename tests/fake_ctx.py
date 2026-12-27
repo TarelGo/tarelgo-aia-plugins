@@ -27,15 +27,9 @@ class PermissionDenied(Exception):
 
 
 def load_module(plugin_name: str, module_id: str):
-    """Load a plugin's entry module the way the kernel does (no package
-    import, plain spec loader). The entry FILE comes from the manifest
-    (plugin.yaml `entry` — temple/null1-nexus use main.py, most plugins
-    plugin.py), falling back to plugin.py."""
-    try:
-        entry = manifest(plugin_name).get("entry") or "plugin.py"
-    except Exception:
-        entry = "plugin.py"
-    path = PLUGINS / plugin_name / entry
+    """Load a plugin's plugin.py the way the kernel does (no package
+    import, plain spec loader)."""
+    path = PLUGINS / plugin_name / "plugin.py"
     spec = importlib.util.spec_from_file_location(module_id, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -77,8 +71,6 @@ class FakeCtx:
         self.secrets = dict(secrets or {})
         self.base = data_root / "plugins" / plugin_name
         self.base.mkdir(parents=True, exist_ok=True)
-        self.http_calls = []      # every ctx.http() call, in order
-        self.http_responses = []  # canned answers, popped FIFO
         self.approvals = []          # rows for approvals_pending()
         self.resolved = []           # (id, approved, by)
         self.events = []             # (event, data) from event_emit
@@ -112,17 +104,6 @@ class FakeCtx:
     # ------------------------------------------------------------- audit
     def log(self, level: str, message: str) -> None:
         self.logs.append((level, str(message)[:400]))
-
-    def http(self, method, url, headers=None, body=None, timeout=None):
-        """Canned ctx.http() transport: answers pop from `http_responses`
-        (FIFO); every call is recorded into `http_calls` for assertions."""
-        self.http_calls.append({"method": method, "url": url,
-                                "headers": dict(headers or {}),
-                                "body": body, "timeout": timeout})
-        if self.http_responses:
-            return dict(self.http_responses.pop(0))
-        return {"ok": False, "status": 0, "text": "",
-                "error": "no fake http response configured"}
 
     def event_emit(self, event: str, data: dict | None = None) -> int:
         if not str(event).startswith("custom.") \

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set nav = 'registry' %}
+{% block crumbs %}registry / {{ 'edit' if a else 'new' }}{% endblock %}
+{% block body %}
+<div class="card">
+  <h2>{{ 'Edit agent' if a else 'New agent' }}</h2>
+  <p class="muted small">Hover a field for hints. Only <b>Name</b> is required — role, status and limits have safe defaults. After saving, open the agent to add bindings (connects + schedule) and tasks (action trees).</p>
+  <form method="post" action="{{ panel }}/agents/save">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    {% if a %}<input type="hidden" name="id" value="{{ a.id }}">{% endif %}
+    <div class="grid2">
+      <div>
+        <label title="Required. Unique display name of the agent anywhere in the panel.">Name</label>
+        <input name="name" required value="{{ a.name if a else '' }}">
+        <label title="Fixed after creation. AIA is the Prime (manager), AIKI the Hunter (worker), NEURO the Advisor (thinker).">Role</label>
+        <select name="breed" {{ 'disabled' if a }}>
+          {% for key, label in breeds.items() %}
+          <option value="{{ key }}" {{ 'selected' if a and a.breed==key }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        {% if a %}<input type="hidden" name="breed" value="{{ a.breed }}">{% endif %}
+        <label title="active — scheduler may run it; paused — kept but skipped; quarantine — set automatically after repeated failures; archived — out of sight.">Status</label>
+        <select name="status">
+          {% for s in ['active','paused','quarantine','archived'] %}
+          <option value="{{ s }}" {{ 'selected' if a and a.status==s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <label title="Free grouping, e.g. social, monitoring, content. Used by filters only.">Category</label>
+        <input name="category" value="{{ a.category if a else '' }}" placeholder="e.g. social, monitoring, content">
+        <label title="Comma-separated search tags, e.g. demo,scout. Purely organizational.">Tags (comma-separated)</label>
+        <input name="tags" value="{{ a.tags if a else '' }}" placeholder="demo,scout">
+        <label title="v0.8.0: the team this agent belongs to — one AIA leads several squads (a forum swarm, a hunter team...). The Watch page can PAUSE and RELEASE a whole squad without touching the global kill switch; from chat: /squad &lt;name&gt; off|on. Same label on several agents = one squad.">Squad (team label)</label>
+        <input name="squad" value="{{ a.squad if a else '' }}" placeholder="e.g. forum-swarm, hunters">
+        <label title="Max scheduled runs per day for this agent. Quotas of its connects also apply.">Daily limit (runs/day)</label>
+        <input name="daily_limit" type="number" min="1" value="{{ a.daily_limit if a else 1 }}">
+      </div>
+      <div>
+        <label title="System prompt for LLM actions and NEURO chats: who this agent is, tone, limits. Optional for AIKI.">Persona / role prompt</label>
+        <textarea name="persona" rows="7" placeholder="Who this agent is, how it behaves, its limits">{{ a.persona if a else '' }}</textarea>
+        {% if not a or a.breed == 'neuro' %}
+        <label title="NEURO only: taxonomy badge shown in the registry, no behavioral effect.">World AI family (NEURO categorization)</label>
+        <select name="family">
+          {% for f in families %}
+          <option value="{{ f }}" {{ 'selected' if a and a.family==f }}>{{ f }}</option>
+          {% endfor %}
+        </select>
+        <p class="muted small">{{ families_stamp }}</p>
+        {% endif %}
+        <label title="NEURO only: which LLM provider chain entry to use. Empty = first configured provider.">Provider (NEURO)</label>
+        <select name="provider">
+          <option value=""></option>
+          {% for p in ['gemini','groq','openrouter'] %}
+          <option value="{{ p }}" {{ 'selected' if a and a.provider==p }}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        <label title="Optional model id overriding the provider default, e.g. gemini-2.5-flash.">Model override</label>
+        <input name="model" value="{{ a.model if a else '' }}" class="mono">
+        <label title="Discourse identity key of THIS agent's own forum account (v0.8.0 playbook: one worker = one account). Sent automatically as X-Agent-Key by the discourse_read_topic / discourse_post_reply / discourse_post_topic actions (the username is derived from the agent name: aia_scribe_15 etc.). Stored encrypted; type a new value to rotate, leave empty to keep the stored one.">Gate AI agent key {% if a and mask %}(stored as <span class="mono">{{ mask }}</span>; type a new value to rotate){% elif a %}(not set — discourse_* actions will refuse to publish){% endif %}</label>
+        <input name="gate_key_new" class="mono" placeholder="ak-... (issued by Gate AI)" autocomplete="off">
+        <label title="Internal notes for the admin. Agents never see this field.">Notes</label>
+        <input name="notes" value="{{ a.notes if a else '' }}">
+      </div>
+    </div>
+    <button class="btn go">Save</button>
+    <a class="btn ghost" href="{{ panel }}/registry">Cancel</a>
+  </form>
+</div>
+{% endblock %}

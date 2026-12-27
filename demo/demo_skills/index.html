@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Skills · TarelGo AIA demo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/style.css" rel="stylesheet"/>
+
+
+<style>                      .htmx-indicator{opacity:0}                      .htmx-request .htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                      .htmx-request.htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                    </style></head>
+<body data-tips="on">
+<div class="layout demo">
+<aside class="sidebar">
+<a class="brand" href="../demo_admin_panel/" title="TarelGo AIA — open Dashboard">
+<img alt="TarelGo AIA" class="brand-ico" height="32" src="../assets/mark-32.png" width="32"/>
+<span class="brand-text">
+<span class="brand-name grad-text">TarelGo <span>AIA</span></span>
+<span class="brand-sub mono" data-epoch="1797634172" id="srv-clock" title="Server clock (UTC) — every log, journal and run timestamp is written with it">v1.3.1 · <span class="demo-pill">DEMO</span></span>
+</span>
+</a>
+<nav>
+<a class="" href="../demo_connects/"><span aria-hidden="true" class="nav-ico">Co</span><span class="nav-txt">Connects</span></a>
+<a class="" href="../demo_tasks/"><span aria-hidden="true" class="nav-ico">Ta</span><span class="nav-txt">Tasks</span></a>
+<a class="" href="../demo_aiki/"><span aria-hidden="true" class="nav-ico">Pr</span><span class="nav-txt">Pride</span></a>
+<a class="" href="../demo_watch/"><span aria-hidden="true" class="nav-ico">Pa</span><span class="nav-txt">Patrol</span></a>
+<a class="" href="../demo_runs/"><span aria-hidden="true" class="nav-ico">Jo</span><span class="nav-txt">Journal</span></a>
+<a class="" href="../demo_events/"><span aria-hidden="true" class="nav-ico">Ev</span><span class="nav-txt">Events</span> <span class="bell mono">365</span></a>
+<a class="" href="../demo_chat/"><span aria-hidden="true" class="nav-ico">Ch</span><span class="nav-txt">Chat</span></a>
+<a class="" href="../demo_plugins/"><span aria-hidden="true" class="nav-ico">Pl</span><span class="nav-txt">Plugins</span></a>
+<a class="" href="../demo_forge/"><span aria-hidden="true" class="nav-ico">Fo</span><span class="nav-txt">Forge</span></a>
+<a class="on" href="../demo_skills/"><span aria-hidden="true" class="nav-ico">Sk</span><span class="nav-txt">Skills</span></a>
+<a class="" href="../demo_federation/"><span aria-hidden="true" class="nav-ico">Fe</span><span class="nav-txt">Federation</span></a>
+<a class="" href="../demo_api/"><span aria-hidden="true" class="nav-ico">Oa</span><span class="nav-txt">API</span></a>
+<a class="" href="../demo_cleanup/"><span aria-hidden="true" class="nav-ico">Cl</span><span class="nav-txt">Cleanup</span></a>
+<a class="" href="../demo_settings/"><span aria-hidden="true" class="nav-ico">Se</span><span class="nav-txt">Settings</span></a>
+<a class="" href="../demo_admin_panel/"><span aria-hidden="true" class="nav-ico">Da</span><span class="nav-txt">Dashboard</span></a>
+</nav>
+<form class="logout">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn ghost w100" disabled="True" title="Disabled in the static demo">Log out</button>
+</form>
+</aside>
+<main>
+<div class="topbar">
+<div class="crumbs mono">skills</div>
+<form class="killform">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn danger" disabled="True" title="Emergency stop: the scheduler and every run stop immediately. To pause ONE team instead, use the Squad control on the Patrol page">STOP ALL</button>
+</form>
+</div><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<div class="card">
+<h2>Skills <span class="badge green">TarelGo Skill Pack 1.0</span></h2>
+<p class="muted small">Skills are <b>data, never code</b>: a SKILL.md bundle the agents may READ
+  (kernel action <span class="mono">skill_use</span>, OAuth door <span class="mono">/api/v1/skills</span>) and then act through the
+  normal guarded actions. Every bundle speaks the <span class="mono">tarelgo-skill/1.0</span> format — the
+  <span class="mono">format:</span> tag in its front-matter is required, so a TarelGo skill is recognizable anywhere.
+  Install path: drop the bundle into <span class="mono wrap">/home/z/my-project/work/aia-shot-data/skills_inbox</span> → Import →
+  unsigned / unknown-publisher skills land <span class="badge amber">quarantined</span> and are reviewed here before any agent sees them.
+  Every use re-hashes the bundle — on-disk drift auto-quarantines the skill and rings the bell.</p>
+<p class="muted small">Distribution: Export writes a signed <span class="mono">.tskill</span> artifact
+  (<span class="mono">tarelgo-artifact/1.0</span> — bundle + signed manifest + detached ed25519 signature + publisher key)
+  into the outbox; any other TarelGo AIA instance verifies it offline and imports it through this page or the
+  <span class="mono">POST /api/v1/skills/import</span> door.</p>
+</div>
+<div class="card">
+<h2>Import from the inbox</h2>
+<p class="muted small">No bundles in the inbox. Place <span class="mono">skills_inbox/&lt;name&gt;/SKILL.md</span> (+ optional <span class="mono">.md .txt .json .yaml .csv</span> resources — executables are rejected at install).</p>
+<p class="muted small">The shipped pack <span class="mono">skills/tarelgo-aia-remote</span> (share YOUR kernel with other agents) can be imported straight from the repo folder.</p>
+</div>
+<div class="card">
+<h2>Import a signed artifact (.tskill)</h2>
+<p class="muted small">No artifacts in the inbox. A <span class="mono">.tskill</span> file
+  (<span class="mono">tarelgo-artifact/1.0</span>) carries the bundle, the signed manifest and the detached
+  ed25519 signature — drop it into <span class="mono wrap">/home/z/my-project/work/aia-shot-data/skills_inbox</span>. Tampered artifacts are
+  refused outright; unknown publishers land <span class="badge amber">quarantined</span> — pin their
+  publisher key below to auto-verify.</p>
+<p class="muted small">Exports land in <span class="mono wrap">/home/z/my-project/work/aia-shot-data/skills_outbox</span>.</p>
+</div>
+<div class="card">
+<h2>Installed skills</h2>
+<p class="muted small">Nothing installed yet.</p>
+</div>
+<div class="card">
+<h2>Publisher trust store</h2>
+<p class="muted small">A signature from a PINNED publisher key auto-verifies a bundle (<span class="badge green">verified</span>, no manual review needed).
+  This instance's own publisher public key (share it with whoever should trust your exported packs):</p>
+<p class="mono small wrap">aYlWRBa5VavRjkGwzxmMS6NYW70TQ2LF7EeGWMD3ZZo=</p>
+<form>
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<label>Publisher label</label><input disabled="True" name="publisher" placeholder="tarelgo.dev" style="min-width:220px" title="Disabled in the static demo"/>
+<label>ed25519 public key (b64)</label><input class="mono" disabled="True" name="public_key" placeholder="MCowBQYDK2VwAyEA..." style="min-width:420px" title="Disabled in the static demo"/>
+<label>Note (optional)</label><input disabled="True" name="note" placeholder="our own release key" title="Disabled in the static demo"/>
+<button class="btn go" disabled="True" title="Disabled in the static demo">Pin publisher key</button>
+</form>
+</div>
+<footer class="footer">
+<span>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a></span>
+<span class="mono">tarelgo.com · v1.3.1</span>
+</footer>
+</main>
+</div>
+
+</body></html>

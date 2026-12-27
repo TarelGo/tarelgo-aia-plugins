@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% set nav = 'dash' %}
+{% block crumbs %}dashboard{% endblock %}
+{% block body %}
+{# TarelGo AIA — THE COMMAND DECK.
+   v1.8.1: the FIRST tile is the LLM PROVIDER lamp — can the pride think
+   right now, at what latency, tokens spent 24h and the balance the provider
+   reports (where it exposes one). Tier 1 (pride, fleet, 24h results, HITL
+   queue) renders inline from the context the dashboard route computed;
+   everything below the fold is a lazy HTMX tile that fills itself when
+   scrolled into view (GET {{ panel }}/partials/dash/<section> — the
+   hardcoded whitelist in routes_ops._DASH_SECTIONS, 404 for anything else).
+   The mandatory TGF §11.1 Federation Membership block sits under the deck. #}
+{% if not tour_done %}
+<div class="flash banner-welcome" title="The welcome tour: provider setup, the map of the ship and the first hunt. Runs once; reopen from Settings or the Tour link in the sidebar.">
+  <b>Welcome aboard.</b> Finish the 2-minute setup — give the pride a mind
+  (a cloud API key or your own local host), then take the tour of the ship.
+  <a class="btn go tiny" href="{{ panel }}/welcome">Start the setup</a>
+  <form method="post" action="{{ panel }}/welcome/done" class="inlineform">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <button class="btn ghost tiny" title="Hide this banner — the tour stays reachable from Settings / the sidebar">Hide this</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="deck-head">
+  <h1 class="grad-text">COMMAND DECK</h1>
+  <div class="deck-flags" aria-label="kernel flags">
+    <span class="chip-flag {{ 'off' if kill else 'ok' }}" title="Kill switch state — STOP ALL in the topbar engages it">{{ 'STOPPED' if kill else 'PRIDE ON' }}</span>
+    <span class="chip-flag {{ 'ok' if scheduler_on else 'off' }}" title="The grazing scheduler (AIA_SCHEDULER)">{{ 'SCHED ON' if scheduler_on else 'SCHED OFF' }}</span>
+    <span class="chip-flag {{ 'ok' if plugins_on else 'off' }}" title="The plugin system (AIA_PLUGINS)">{{ 'PLUGINS ON' if plugins_on else 'PLUGINS OFF' }}</span>
+    <span class="chip-flag {{ 'warn' if squads_paused else 'ok' }}" title="Squads paused on the Patrol page">SQUADS PAUSED: {{ squads_paused }}</span>
+    <span class="chip-flag {{ 'ok' if llm.status == 'ok' else 'warn' if llm.status == 'checking' else 'red' if llm.status != 'no_provider' else 'off' }}" title="The mind of the pride: the provider heading the LLM OR-chain — same state as the topbar lamp">{{ 'LLM ' + (llm.active | upper) if llm.active else ('LLM NONE' if llm.status == 'no_provider' else 'LLM …') }}</span>
+  </div>
+</div>
+
+<div class="deck">
+  {# the mind of the pride — always tile #1, cache-rendered, network never
+     on the page path. "Test now" probes synchronously (<= 8s). #}
+  <div class="tile t2 {{ 'tile-alert' if llm.status not in ('ok', 'checking') }}" id="tile-llm"
+       title="The mind of the pride: the provider that heads the LLM OR-chain. Green = answers now; red = down / bad key / rate limit; grey = nothing configured yet.">
+    <div class="t-top">
+      <span class="t-l">LLM PROVIDER</span>
+      <span class="led {{ llm.lamp }}" aria-hidden="true"></span>
+      {% if llm.active %}
+      <form method="post" action="{{ panel }}/settings/llm-test" class="t-act inlineform">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <input type="hidden" name="provider" value="{{ llm.active }}">
+        <button class="btn ghost tiny t-refresh" title="Probe this provider right now (up to 8s) — the result updates every lamp on the panel">Test now</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="t-k mono t-k-mid">{{ (llm.active or 'NO LLM') | upper }}{% if llm.model %} <span class="t-dim">{{ llm.model }}</span>{% endif %}</div>
+    <div class="t-sub muted" title="The human line from the last probe: what was checked and what came back">{{ llm.detail or 'no probe yet' }}</div>
+    <div class="llm-row mono small">
+      <span title="Latency of the last probe">{{ llm.latency_ms }}ms</span>
+      <span title="Tokens burned by the pride in the last 24 hours — from the run journal, the honest local source">24h {{ tokens24_h }} tok</span>
+      {% if llm.balance_str %}<span class="llm-left" title="Remaining balance as the provider itself reports it (OpenRouter credits; local servers are free)">{{ llm.balance_str }}</span>{% endif %}
+    </div>
+    <div class="t-foot">
+      <a href="{{ panel }}/settings" title="Configure providers: keys, models, base URLs, the call timeout">Configure →</a>
+      {% if llm.status == 'no_provider' %}<a href="{{ panel }}/welcome" title="Open the welcome tour — the provider is THE primary setting"><b>Set up now →</b></a>{% endif %}
+    </div>
+  </div>
+
+  <div class="tile" title="The pride: one master AIA herds the AIKI hunters and NEURO brains">
+    <div class="t-top"><span class="t-l">PRIDE</span>
+      <span class="led {{ 'stop' if kill else 'on' }}" aria-hidden="true"></span></div>
+    <div class="t-k mono">{{ counts.aia }}</div>
+    <div class="t-sub muted">master AIA · the herd follows</div>
+  </div>
+  <a class="tile" href="{{ panel }}/registry" title="AIKI hunters — the action agents; click to open the Pride roster">
+    <div class="t-top"><span class="t-l">AIKI HUNTERS</span></div>
+    <div class="t-k mono">{{ counts.aiki }}</div>
+    <div class="t-sub muted">active hunters</div>
+  </a>
+  <a class="tile" href="{{ panel }}/registry" title="NEURO brains — the reasoning agents; click to open the Pride roster">
+    <div class="t-top"><span class="t-l">NEURO BRAINS</span></div>
+    <div class="t-k mono">{{ counts.neuro }}</div>
+    <div class="t-sub muted">active brains</div>
+  </a>
+  <div class="tile" title="Run results over the last 24 hours: ok vs fail, the green bar is the success rate">
+    <div class="t-top"><span class="t-l">RUNS · 24H</span></div>
+    <div class="t-k mono">{{ ok24 }}<span class="t-dim">/{{ fail24 }}</span></div>
+    <div class="t-bar" aria-hidden="true"><span style="width: {{ ok_rate }}%"></span></div>
+    <div class="t-sub muted">ok/fail of {{ total24 }} · {{ ok_rate }}% ok</div>
+  </div>
+
+  <div class="tile {{ 'tile-alert' if (approvals_pending or waiting_runs) else '' }}"
+       title="Human-in-the-loop: approvals waiting for the owner + runs parked in waiting. Resolve them from the run page.">
+    <div class="t-top"><span class="t-l">HITL QUEUE</span></div>
+    <div class="t-k mono">{{ approvals_pending }}</div>
+    <div class="t-sub {{ 'muted' if not (approvals_pending or waiting_runs) else '' }}">{{ approvals_pending }} approval(s) · {{ waiting_runs }} waiting</div>
+  </div>
+  <div class="tile" title="Token spend as recorded in the run journal: the last 24 hours big, the rolling 7 days and the all-time total in the sub-line">
+    <div class="t-top"><span class="t-l">TOKENS · 24H</span></div>
+    <div class="t-k mono">{{ tokens24_h }}</div>
+    <div class="t-sub muted">7d {{ tokens_h }} · all time {{ tokens_all_h }} tokens</div>
+  </div>
+  <div class="tile t2" id="tile-events" title="The event bell: the latest warnings and errors the pride raised — the red number in the sidebar is the unread count">
+    <div class="t-top"><span class="t-l">EVENT BELL</span></div>
+    <div class="tile-body" hx-get="{{ panel }}/partials/dash/events" hx-trigger="revealed" hx-swap="innerHTML">
+      <div class="hx-spin" role="status" aria-label="loading events"></div>
+    </div>
+  </div>
+
+  <div class="tile t2" id="tile-orders" title="Your order box: write an order for the master AIA and let it decompose the order into concrete AIKI tasks">
+    <div class="t-top"><span class="t-l">ORDER TO AIA</span></div>
+    <div class="tile-body" hx-get="{{ panel }}/partials/dash/orders" hx-trigger="revealed" hx-swap="innerHTML">
+      <div class="hx-spin" role="status" aria-label="loading orders"></div>
+    </div>
+  </div>
+  <div class="tile t2" id="tile-runs" title="The freshest runs across the whole pride — click a row to open its full trace in the Journal">
+    <div class="t-top"><span class="t-l">RECENT RUNS</span></div>
+    <div class="tile-body" hx-get="{{ panel }}/partials/dash/runs" hx-trigger="revealed" hx-swap="innerHTML">
+      <div class="hx-spin" role="status" aria-label="loading runs"></div>
+    </div>
+  </div>
+
+  <div class="tile t2" id="tile-plugins" title="The plugin fleet: enabled / loaded / degraded / error counts and the chip roster — the full table with secrets and switches lives on the Plugins page">
+    <div class="t-top"><span class="t-l">PLUGIN FLEET</span></div>
+    <div class="tile-body" hx-get="{{ panel }}/partials/dash/plugins" hx-trigger="revealed" hx-swap="innerHTML">
+      <div class="hx-spin" role="status" aria-label="loading plugins"></div>
+    </div>
+  </div>
+  <div class="tile t2" id="tile-schedule" title="Next grazing windows: what runs next today, what is done, what was missed — from the bindings on Patrol">
+    <div class="t-top"><span class="t-l">NEXT WINDOWS</span></div>
+    <div class="tile-body" hx-get="{{ panel }}/partials/dash/schedule" hx-trigger="revealed" hx-swap="innerHTML">
+      <div class="hx-spin" role="status" aria-label="loading schedule"></div>
+    </div>
+  </div>
+
+  <div class="tile t4" id="tile-system" title="The technical readout: kernel version, uptime, storage, provider chain, security posture, retention and backups">
+    <div class="t-top"><span class="t-l">SYSTEM READOUT</span></div>
+    <div class="tile-body" hx-get="{{ panel }}/partials/dash/system" hx-trigger="revealed" hx-swap="innerHTML">
+      <div class="hx-spin" role="status" aria-label="loading system readout"></div>
+    </div>
+  </div>
+</div>
+
+{# TGF v2.5 §11.1 — Federation Membership: the mandatory dashboard block.
+   Local only, or full membership with role, core, certificate and members.
+   1.2.0: the data comes from aia.federation.view() — create/join/leave are
+   real; the Hub network arms with TARELGO_FEDERATION_MODE=core. #}
+<div class="card" id="federation">
+  <h2>Federation <span class="muted small">— membership of this node</span></h2>
+  {% if fed.mode_core_error %}
+    <p><span class="badge red">mode: core — not available</span></p>
+    <p class="muted small">TARELGO_FEDERATION_MODE=core is the AIA 2.0 Federation Core — available in 2.0. This kernel (1.1.0) runs with the federation core off; use <span class="mono">preview</span> for the local draft.</p>
+  {% endif %}
+  {% if fed.joined %}
+    <p>
+      Federation: <b>{{ fed.federation_name }}</b>
+      <span class="badge {{ 'green' if fed.is_core else 'blue' }}">{{ fed.role_label }}</span>
+      {% if fed.is_core %}<span class="muted small" title="federation_core_tga is this node's tga_ — the first AIA, founder of the federation">Federation founder</span>{% endif %}
+    </p>
+    <p class="mono small wrap">{{ fed.tgf_active }} · role: {{ fed.role }} · status: {{ fed.status }}
+      {% if fed.cert_ok %}<span class="badge green" title="{{ fed.cert_detail }}">cert ok</span>{% else %}<span class="badge amber" title="{{ fed.cert_detail }}">cert check</span>{% endif %}
+    </p>
+    <p class="mono small wrap">Core: {{ fed.core_tga }} · joined: {{ fed.joined_at }} · tga_: {{ fed.tga }}</p>
+    <div class="row-form">
+      <details>
+        <summary class="btn ghost tiny" style="list-style:none">Certificate</summary>
+        <pre class="mono small wrap" title="Self certificate of the draft federation (canonical JSON hash + node-key signature)">cert #{{ fed.cert_id }} · role {{ fed.cert_role }} · hash {{ fed.cert_hash }}… · {{ fed.cert_detail }}</pre>
+      </details>
+      {% if fed.rename_allowed %}
+      <form method="post" action="{{ panel }}/federation/rename" class="row-form" style="gap:6px">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <input name="name" placeholder="New federation name (once!)" maxlength="64" style="min-width:230px"
+               title="federation_name can be changed exactly once — after the first rename the flag rename_locked=true and the button disappears forever">
+        <button class="btn ghost tiny" title="One-time rename: only federation_core_tga (the founder) / the Architector; audited; members are notified in 2.0.0">Rename federation</button>
+      </form>
+      {% elif fed.rename_locked %}<span class="badge grey" title="The one-time rename right has been used ({{ fed.renamed_at }})">rename locked</span>{% endif %}
+      <form method="post" action="{{ panel }}/federation/leave">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button class="btn danger tiny" title="Kill switch: leave every federation — the node returns to Local only">Leave</button>
+      </form>
+      <span class="muted small">members: {{ fed.members_count }}</span>
+    </div>
+  {% else %}
+    <p>Federation: <b>Local only</b></p>
+    <p class="muted small">No federation membership. IDs are generated locally and immutable.</p>
+    <p class="mono small wrap"><span class="badge grey">{{ fed.tga }}</span>
+      <span class="muted">instance:</span> {{ ident.instance_masked or '—' }}</p>
+    {% if fed.can_create_draft %}
+    <form method="post" action="{{ panel }}/federation/create" class="row-form" style="gap:6px">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <input name="name" placeholder="Federation name (optional — generated by default)" maxlength="64" style="min-width:280px"
+             title="Leave empty to use the generated name (TarelGo Federation tgf_…). Rename is allowed exactly ONCE after the create.">
+      <button class="btn go tiny" title="Create the federation: this node's tga_ becomes federation_core_tga forever. The owner alone holds this right. Network opens with TARELGO_FEDERATION_MODE=core — see the Federation page.">Create federation</button>
+    </form>
+    {% elif not fed.mode_core_error %}
+    <p class="muted small" title="TGF §1 mode table: off = IDs generated, the federation core is not in use">Federation is off — set <span class="mono">TARELGO_FEDERATION_MODE=preview</span> (data only) or <span class="mono">core</span> (TarelGo Hub network) in .env.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

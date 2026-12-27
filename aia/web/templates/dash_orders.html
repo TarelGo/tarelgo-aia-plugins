@@ -1,0 +1,27 @@
+{# TarelGo AIA — Command Deck tile body: the order box (v1.0.0).
+   The order moves to the master AIA; NEURO drafts it into concrete tasks. #}
+<form method="post" action="{{ panel }}/orders/add" class="row-form">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <textarea name="text" rows="2" placeholder="e.g. Walk every AIKI tomorrow morning, one action each, monitoring first"></textarea>
+  <button class="btn go">Record order</button>
+</form>
+{% if orders %}
+<table>
+  <thead><tr><th>#</th><th>Order</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td class="mono">{{ o.id }}</td>
+      <td>{{ o.text[:120] }}{% if o.suggestion %}<details><summary class="mono small">draft</summary><pre class="mono small">{{ o.suggestion }}</pre></details>{% endif %}</td>
+      <td><span class="badge {{ 'amber' if o.status=='drafted' else ('grey' if o.status=='done' else 'blue') }}">{{ o.status }}</span></td>
+      <td class="row-actions">
+        <form method="post" action="{{ panel }}/orders/{{ o.id }}/draft"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn ghost tiny">Draft with NEURO</button></form>
+        <form method="post" action="{{ panel }}/orders/{{ o.id }}/done"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn ghost tiny">Done</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted small">No orders yet — give the master AIA its next mission.</p>
+{% endif %}

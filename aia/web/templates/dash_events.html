@@ -1,0 +1,10 @@
+{# TarelGo AIA — Command Deck tile body: the latest events (v1.0.0). #}
+{% if latest_events %}
+<ul class="ev-list">
+  {% for e in latest_events %}
+  <li><span class="mono small muted">{{ e.ts }}</span><span class="badge {{ e.badge }}">{{ e.level }}</span><span class="ev-msg" title="{{ e.msg }}">{{ e.msg }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted small">The bell is silent — no events recorded yet.</p>
+{% endif %}

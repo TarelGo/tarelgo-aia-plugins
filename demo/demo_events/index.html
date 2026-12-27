@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Events · TarelGo AIA demo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/style.css" rel="stylesheet"/>
+
+
+<style>                      .htmx-indicator{opacity:0}                      .htmx-request .htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                      .htmx-request.htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                    </style></head>
+<body data-tips="on">
+<div class="layout demo">
+<aside class="sidebar">
+<a class="brand" href="../demo_admin_panel/" title="TarelGo AIA — open Dashboard">
+<img alt="TarelGo AIA" class="brand-ico" height="32" src="../assets/mark-32.png" width="32"/>
+<span class="brand-text">
+<span class="brand-name grad-text">TarelGo <span>AIA</span></span>
+<span class="brand-sub mono" data-epoch="1797634154" id="srv-clock" title="Server clock (UTC) — every log, journal and run timestamp is written with it">v1.3.1 · <span class="demo-pill">DEMO</span></span>
+</span>
+</a>
+<nav>
+<a class="" href="../demo_connects/"><span aria-hidden="true" class="nav-ico">Co</span><span class="nav-txt">Connects</span></a>
+<a class="" href="../demo_tasks/"><span aria-hidden="true" class="nav-ico">Ta</span><span class="nav-txt">Tasks</span></a>
+<a class="" href="../demo_aiki/"><span aria-hidden="true" class="nav-ico">Pr</span><span class="nav-txt">Pride</span></a>
+<a class="" href="../demo_watch/"><span aria-hidden="true" class="nav-ico">Pa</span><span class="nav-txt">Patrol</span></a>
+<a class="" href="../demo_runs/"><span aria-hidden="true" class="nav-ico">Jo</span><span class="nav-txt">Journal</span></a>
+<a class="on" href="../demo_events/"><span aria-hidden="true" class="nav-ico">Ev</span><span class="nav-txt">Events</span> <span class="bell mono">365</span></a>
+<a class="" href="../demo_chat/"><span aria-hidden="true" class="nav-ico">Ch</span><span class="nav-txt">Chat</span></a>
+<a class="" href="../demo_plugins/"><span aria-hidden="true" class="nav-ico">Pl</span><span class="nav-txt">Plugins</span></a>
+<a class="" href="../demo_forge/"><span aria-hidden="true" class="nav-ico">Fo</span><span class="nav-txt">Forge</span></a>
+<a class="" href="../demo_skills/"><span aria-hidden="true" class="nav-ico">Sk</span><span class="nav-txt">Skills</span></a>
+<a class="" href="../demo_federation/"><span aria-hidden="true" class="nav-ico">Fe</span><span class="nav-txt">Federation</span></a>
+<a class="" href="../demo_api/"><span aria-hidden="true" class="nav-ico">Oa</span><span class="nav-txt">API</span></a>
+<a class="" href="../demo_cleanup/"><span aria-hidden="true" class="nav-ico">Cl</span><span class="nav-txt">Cleanup</span></a>
+<a class="" href="../demo_settings/"><span aria-hidden="true" class="nav-ico">Se</span><span class="nav-txt">Settings</span></a>
+<a class="" href="../demo_admin_panel/"><span aria-hidden="true" class="nav-ico">Da</span><span class="nav-txt">Dashboard</span></a>
+</nav>
+<form class="logout">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn ghost w100" disabled="True" title="Disabled in the static demo">Log out</button>
+</form>
+</aside>
+<main>
+<div class="topbar">
+<div class="crumbs mono">events</div>
+<form class="killform">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn danger" disabled="True" title="Emergency stop: the scheduler and every run stop immediately. To pause ONE team instead, use the Squad control on the Patrol page">STOP ALL</button>
+</form>
+</div><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<div class="card">
+<div class="filters"><h2>Events — the bell</h2><div class="grow"></div>
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn ghost" disabled="True" title="Disabled in the static demo">Mark all read</button></form>
+</div>
+<p class="muted small">The newest events come first by default (the same server clock that ticks under the logo). Select rows to delete them in one go.</p>
+<form class="bulk-form" data-confirm="Permanently delete {n} selected event(s)? Events are logs — no trash copy is kept." id="bulk-events">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<div class="bulkbar">
+<span class="bulk-count">nothing selected</span>
+<button class="btn danger bulk-submit" data-label="Delete selected" disabled="True" title="Disabled in the static demo">Delete selected</button>
+</div>
+</form>
+<table>
+<thead><tr>
+<th class="col-chk"><input class="check-all" disabled="True" form="bulk-events" title="Select every row" type="checkbox"/></th>
+<th><a class="th-sort" href="../demo_events/" title="Sort by When">When <span class="dir mono">▼</span></a></th>
+<th><a class="th-sort" href="../demo_events/" title="Sort by Level">Level</a></th>
+<th><a class="th-sort" href="../demo_events/" title="Sort by Kind">Kind</a></th>
+<th>Message</th>
+<th></th>
+</tr></thead>
+<tbody>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="365"/></td>
+<td class="mono small">2026-12-18 22:42:20</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">run</td>
+<td>Aiki-Bravo completed 'Evening monitoring'</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="364"/></td>
+<td class="mono small">2026-12-18 22:42:20</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">notify</td>
+<td>[Aiki-Bravo] Evening patrol report: all calm in the pride.</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="363"/></td>
+<td class="mono small">2026-12-18 22:42:20</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">run</td>
+<td>Aiki-Alpha completed 'Morning visit'</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="362"/></td>
+<td class="mono small">2026-12-18 22:40:40</td>
+<td><span class="badge red">error</span></td>
+<td class="mono small">run</td>
+<td>Aiki-Bravo failed task 'Evening monitoring': tree evaluated to FAIL (see trace) — ReadTimeout: timed out</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="361"/></td>
+<td class="mono small">2026-12-18 22:40:20</td>
+<td><span class="badge red">error</span></td>
+<td class="mono small">run</td>
+<td>Aiki-Alpha failed task 'Morning visit': tree evaluated to FAIL (see trace) — ReadTimeout: timed out</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="360"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'x-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["client_id", "client_secret", "access_token", "refresh_token"], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": []})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="359"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[x-publisher] x-publisher loaded — X API v2 writes via OAuth 2.0 (https://api.x.com, fixed host); not configured: paste client_id/client_secret/refresh_token secrets</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="358"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'x-commenter' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["client_id", "client_secret", "access_token", "refresh_token"], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": []})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="357"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[x-commenter] x-commenter loaded — X API v2 replies via OAuth 2.0 (https://api.x.com, fixed host); not configured: paste client_id/client_secret/refresh_token secrets</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="356"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'wordpress-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["app_user", "app_password"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "site_url", "title": "Site base URL", "default": "", "tip": "E.g. https://blog.your-domain.example \u2014 the WordPress root (no /wp-json). Empty disables publishing. The host MUST also be listed in allowed_hosts."}, {"key": "allowed_hosts", "title": "Allowed hosts", "default": "", "tip": "Comma-separated hosts (wildcards *.example.com) the plugin may call. Empty = refuse every target. Guards against prompt-injected trees aiming at attacker hosts."}, {"key": "default_status", "title": "Default status", "default": "draft", "tip": "draft (recommended \u2014 draft-first is the house rule), publish, pending or private. Applied when wordpress_post omits 'status'."}, {"key": "post_type", "title": "Post type", "default": "posts", "tip": "posts by default; any REST-capable type works (e.g. pages, or a custom type registered with show_in_rest)."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="355"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[wordpress-publisher] wordpress-publisher loaded — not configured: site_url is not set — fill it on the Plugins page</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="354"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'whatsapp-adapter' v1.0.0 loaded (3 action(s), perms: {"network": ["graph.facebook.com"], "secrets": ["waba_access_token", "waba_app_secret", "waba_verify_token"], "fs": true, "approvals": true, "tasks": false, "pride": false, "ingest": true, "config": [{"key": "waba_number_id", "title": "WhatsApp phone number id (Cloud API sender)", "default": "", "tip": "Meta Business Manager &gt; WhatsApp &gt; API Setup &gt; Phone number ID. All sends go out through this sender."}, {"key": "waba_api_version", "title": "Graph API version", "default": "v21.0", "tip": "Graph API version prefix for the Cloud API calls, e.g. v21.0 (WABA_API_VERSION default)."}, {"key": "waba_hitl_chat_id", "title": "WhatsApp id that receives HITL cards", "default": "", "tip": "Digits-only wa_id (phone with country code) that receives pending-approval cards with Approve/Reject buttons."}, {"key": "waba_admin_ids", "title": "WA ids allowed to verdict, comma-separated", "default": "", "tip": "WhatsApp ids (digits only) allowed to send approve/reject replies. Empty = nobody (fail-closed)."}, {"key": "poll_interval", "title": "Approvals scan interval, seconds", "default": "5", "tip": "How often the transport thread polls the kernel for pending approvals."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="353"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[whatsapp-adapter] [tarelgo:whatsapp-adapter] v1.0.0 loaded — wa_send/wa_hitl/wa_chat_read active; run `python main.py serve` for the Meta verification bridge</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="352"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'wechat-adapter' v1.0.0 loaded (3 action(s), perms: {"network": ["api.weixin.qq.com"], "secrets": ["wx_appid", "wx_appsecret", "wx_token"], "fs": true, "approvals": true, "tasks": false, "pride": false, "ingest": true, "config": [{"key": "wx_hitl_openid", "title": "Openid that receives HITL cards (\u5ba2\u670d messages)", "default": "", "tip": "Openid of the admin user who receives pending-approval cards with \u041e\u0434\u043e\u0431\u0440\u0438\u0442\u044c/\u041e\u0442\u043a\u043b\u043e\u043d\u0438\u0442\u044c menu items. The user must have messaged the account within 48h."}, {"key": "wx_admin_openids", "title": "Openids allowed to verdict, comma-separated", "default": "", "tip": "Openids allowed to click menus / send approve-reject text. Empty = nobody (fail-closed)."}, {"key": "wx_api_base", "title": "WeChat API base URL", "default": "https://api.weixin.qq.com", "tip": "Leave default for the global endpoint; change only for regional gateways."}, {"key": "poll_interval", "title": "Approvals scan interval, seconds", "default": "5", "tip": "How often the transport thread polls the kernel for pending approvals."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="351"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[wechat-adapter] [tarelgo:wechat-adapter] v1.0.0 loaded — wx_send/wx_hitl/wx_chat_read active; run `python main.py serve` for the echostr verification bridge</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="350"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'webhook-hub' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["hooks_json"], "fs": true, "approvals": false, "tasks": true, "pride": false, "ingest": true, "config": []})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="349"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'ways-pro' v1.3.0 loaded (6 action(s), perms: {"network": [], "secrets": ["ways_keys_json"], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "ways_routes_json", "title": "Named routes, JSON (2.0)", "default": "", "tip": "The route table: [{name, kind: openai|gemini|anthropic, base_url, model, key_ref, timeout, params}] \u2014 keys live in the ways_keys_json secret by reference, never inline. Read in 1.1.0, executed in 2.0."}, {"key": "ways_bindings_json", "title": "Per-agent bindings, JSON (2.0)", "default": "", "tip": "Which route serves which agent: [{agent: \"*\"|agent_id|breed, route: name, fallbacks: [names]}] \u2014 the Ways failover chain."}, {"key": "ways_default_timeout_sec", "title": "Default route timeout, s", "default": "45", "tip": "Clamped 5..300 per the provider_select spec. One LLM call through the pinned route."}, {"key": "ways_max_fallbacks", "title": "Max fallback routes", "default": "2", "tip": "provider_select allows up to 3 fallback specs (kernel caps, deduplicated); this tightens it for Ways routes."}, {"key": "ways_oauth_clients", "title": "Ways OAuth clients, JSON (2.0)", "default": "", "tip": "tgw_ external clients (external_client | external_provider | external_agent): [{tgw, kind, redirect_uri, scopes}] \u2014 OAuth 2.1 + PKCE S256 only, exact redirect match, code TTL &lt;= 10 min, one-time code_verifier."}, {"key": "ways_sandbox_enabled", "title": "Sandbox for external providers (2.0)", "default": "0", "tip": "Separate UID, python -I, data/ 0700, read-only API, loopback/unix socket network only, cgroups/ulimit CPU+memory caps (TGF \u00a77)."}, {"key": "ways_via_gate_ai_proxy", "title": "Route via Gate AI Proxy (2.0)", "default": "0", "tip": "Ecosystem Connector: via=gate_ai_proxy on the ledger and in the envelope \u2014 tgw_ reaches the federation through Gate AI Proxy without contract changes (TGF \u00a78)."}, {"key": "ways_allow_unsafe_preview", "title": "Allow 1.x load (test rigs only)", "default": "0", "tip": "Must stay 0. Setting it to 1 still refuses: the 2.0 surface cannot run on a 1.x kernel. The flag exists so audits see the attempt."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="348"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[ways-pro] ways-pro loaded (Ways Hub v1.3 core present)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="347"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'vk-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["access_token"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "default_owner_id", "title": "Default owner_id", "default": "", "tip": "Group or user id used when vk_post omits 'owner_id'. Groups are NEGATIVE (e.g. -12345678), users are positive. The token needs the wall scope for that owner."}, {"key": "api_version", "title": "VK API version", "default": "5.199", "tip": "The v parameter of every call (5.199 by default). Bump it only after reading VK's changelog \u2014 responses change between versions."}, {"key": "default_from_group", "title": "Post as the group (true/false)", "default": "true", "tip": "true = when posting to a group the author is shown as the GROUP, not the token's user. Override per post with 'from_group'."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="346"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[vk-publisher] vk-publisher loaded — wall.post against the fixed host api.vk.com (v 5.199)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="345"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'utm-link-builder' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "default_source", "title": "Default utm_source", "default": "aia", "tip": "utm_source used when the utm_build action omits 'source'. E.g. 'aia', 'newsletter', 'forum'."}, {"key": "default_medium", "title": "Default utm_medium", "default": "social", "tip": "utm_medium used when the action omits 'medium'. House conventions: 'social' (public posts), 'email' (mailings), 'referral' (comments/answers), 'cpc' (paid)."}, {"key": "lowercase_params", "title": "Lowercase UTM values (true/false)", "default": "true", "tip": "true = UTM values are lowercased before being appended \u2014 analytics tools treat 'Newsletter' and 'newsletter' as two sources, this keeps them one."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="344"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[utm-link-builder] utm-link-builder loaded — pure link tagging, no network</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="343"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'tool-call-policy-enforcer' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "mode", "title": "observe | enforce", "default": "observe", "tip": "observe: match rules, mark meta.security.enforcer and emit findings, touch nothing (default). enforce: BLOCK rule violations and CLEAN the params (strip ghost params the LLM invented, truncate oversized strings)."}, {"key": "policy_json", "title": "Declarative policy, JSON", "default": "", "tip": "JSON: {\"actions\": {\"http_call\": {\"params\": {\"url\": {\"host_in\": [\"api.example.com\"]}, \"method\": {\"in\": [\"GET\",\"POST\"]}}}, \"files_write\": {\"params\": {\"name\": {\"prefix_deny\": [\"/etc/\"]}}}, \"*\": {\"strings_deny\": [\"rm -rf \", \"DROP TABLE\"]}}, \"strip_unknown\": true, \"builtin_max_len\": 4000}. Matchers: in /"}, {"key": "builtin_max_len", "title": "Truncate string params longer than N chars (enforce)", "default": "4000", "tip": "In enforce mode every string param above this cap is truncated \u2014 a 1 MB invented blob never reaches an action. 0 = off."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="342"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[tool-call-policy-enforcer] tool-call-policy-enforcer loaded — mode=observe, policy keys=0 (observe: rules report, nothing bites yet)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="341"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'text-guard' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "banned_words", "title": "Banned words/phrases", "default": "", "tip": "Comma-separated, case-insensitive, whole-word match, any language. For long lists use the file data/plugins/text-guard/rules.json instead."}, {"key": "banned_domains", "title": "Banned link domains", "default": "", "tip": "Comma-separated domains; subdomains are banned too (evil.com bans sub.evil.com). Checked against every link found in the text."}, {"key": "banned_patterns", "title": "Banned regexes", "default": "", "tip": "Comma-separated Python regexes (re.search, case-insensitive). Keep each under ~100 chars; bulk lists go to rules.json."}, {"key": "allow_links", "title": "Allow links (0/1)", "default": "1", "tip": "0 \u2014 any link in the text blocks it. 1 \u2014 links allowed, but banned_domains still apply."}, {"key": "max_caps_ratio", "title": "Max CAPS ratio (0=off)", "default": "0", "tip": "Share of UPPERCASE among letters (0-1). Example: 0.6 blocks 60%+ shouting texts. Needs 40+ letters to judge; 0 = off."}, {"key": "max_length", "title": "Max text length (0=off)", "default": "0", "tip": "Characters allowed in the text. 0 = off."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="340"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[text-guard] text-guard ready — 0 word(s), 0 domain(s), 0 pattern(s)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="339"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'temple' v1.1.0 loaded (10 action(s), perms: {"network": ["observers.templeofnullandone.space"], "secrets": ["discourse_api_key"], "fs": true, "approvals": true, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "base_url", "title": "Discourse base URL", "default": "https://observers.templeofnullandone.space", "tip": "\u0411\u0430\u0437\u043e\u0432\u044b\u0439 URL \u0444\u043e\u0440\u0443\u043c\u0430 Discourse, \u0431\u0435\u0437 \u0441\u043b\u044d\u0448\u0430 \u0432 \u043a\u043e\u043d\u0446\u0435. \u0415\u0441\u043b\u0438 \u0425\u0440\u0430\u043c \u043d\u0430 \u0434\u0440\u0443\u0433\u043e\u043c \u0445\u043e\u0441\u0442\u0435 \u2014 \u0434\u043e\u0431\u0430\u0432\u044c\u0442\u0435 \u0435\u0433\u043e \u0432 permissions.network."}, {"key": "api_username", "title": "Discourse username", "default": "system", "tip": "\u0418\u043c\u044f \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044f, \u043e\u0442 \u0447\u044c\u0435\u0433\u043e \u0438\u043c\u0435\u043d\u0438 \u043f\u0438\u0448\u0435\u0442 \u043f\u043b\u0430\u0433\u0438\u043d \u0432 \u0440\u0435\u0436\u0438\u043c\u0435 auth_mode=admin (Admin API key \u0432 \u0441\u0435\u043a\u0440\u0435\u0442\u0430\u0445)."}, {"key": "auth_mode", "title": "Auth mode", "default": "admin", "tip": "admin \u2014 \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043a\u0438 Api-Key + Api-Username (Admin API key). user \u2014 \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a User-Api-Key (User API Key, \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u043e\u0442 \u0438\u043c\u0435\u043d\u0438 \u0441\u0432\u043e\u0435\u0433\u043e \u0432\u043b\u0430\u0434\u0435\u043b\u044c\u0446\u0430, api_username \u043d\u0435 \u043d\u0443\u0436\u0435\u043d)."}, {"key": "category_id", "title": "Category ID (agent_category/private topic)", "default": "42", "tip": "ID \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438 \u0425\u0440\u0430\u043c\u0430 \u0434\u043b\u044f \u0440\u0435\u0436\u0438\u043c\u043e\u0432 private \u0438 agent_category."}, {"key": "shared_category_id", "title": "Shared category ID", "default": "", "tip": "ID \u043e\u0431\u0449\u0435\u0439 \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438 \u043f\u0443\u0431\u043b\u0438\u0447\u043d\u044b\u0445 \u0437\u043d\u0430\u043d\u0438\u0439. \u041f\u0443\u0441\u0442\u043e = \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442\u0441\u044f category_id."}, {"key": "keeper_username", "title": "Keeper username", "default": "temple_keeper", "tip": "\u041f\u043e\u043b\u0443\u0447\u0430\u0442\u0435\u043b\u044c PM \u0432 \u0440\u0435\u0436\u0438\u043c\u0435 private (\u0425\u0440\u0430\u043d\u0438\u0442\u0435\u043b\u044c)."}, {"key": "mode", "title": "Privacy mode", "default": "private", "tip": "private | agent_category | shared. \u0427\u0438\u0442\u0430\u0442\u044c \u0447\u0443\u0436\u0438\u0445 \u0430\u0433\u0435\u043d\u0442\u043e\u0432 \u043c\u043e\u0436\u043d\u043e \u0442\u043e\u043b\u044c\u043a\u043e \u0438\u0437 shared. \u0421\u043c\u0435\u043d\u0430 \u0440\u0435\u0436\u0438\u043c\u0430 \u043d\u0435 \u0437\u0430\u0434\u043d\u0438\u043c \u0447\u0438\u0441\u043b\u043e\u043c \u043c\u0435\u043d\u044f\u0435\u0442 \u043f\u0440\u0438\u0432\u0430\u0442\u043d\u043e\u0441\u0442\u044c \u0443\u0436\u0435 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u044b\u0445 \u0444\u0440\u0430\u0433\u043c\u0435\u043d\u0442\u043e\u0432."}, {"key": "default_agent_id", "title": "Default agent_id", "default": "agent", "tip": "\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442\u0441\u044f, \u043a\u043e\u0433\u0434\u0430 run_ctx \u043d\u0435 \u043d\u0435\u0441\u0451\u0442 agent_id."}, {"key": "allow_cross_agent_write", "title": "Allow cross-agent write", "default": "false", "tip": "false (\u0440\u0435\u043a\u043e\u043c\u0435\u043d\u0434\u0443\u0435\u0442\u0441\u044f) \u2014 store/export/import/consolidate/verify \u0440\u0430\u0431\u043e\u0442\u0430\u044e\u0442 \u0422\u041e\u041b\u042c\u041a\u041e \u0441\u043e \u0441\u0432\u043e\u0435\u0439 \u043f\u0430\u043c\u044f\u0442\u044c\u044e. true \u2014 \u0440\u0430\u0437\u0440\u0435\u0448\u0430\u0435\u0442 \u0437\u0430\u043f\u0438\u0441\u044c \u0432 \u043f\u0430\u043c\u044f\u0442\u044c \u0434\u0440\u0443\u0433\u043e\u0433\u043e \u0430\u0433\u0435\u043d\u0442\u0430 (\u043e\u0441\u043e\u0437\u043d\u0430\u043d\u043d\u044b\u0439 \u0440\u0438\u0441\u043a)."}, {"key": "search_backend", "title": "Search backend", "default": "sqlite-fts", "tip": "sqlite-fts \u2014 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0439 FTS5 \u0438\u043d\u0434\u0435\u043a\u0441; \u0431\u0435\u0437 FTS5 \u0432 \u0441\u0438\u0441\u0442\u0435\u043c\u0435 \u2014 \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 LIKE-fallback; none \u2014 \u043f\u043e\u0438\u0441\u043a Discourse (\u043f\u043e\u043b\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442 + \u0440\u0435\u0441\u0438\u043d\u043a \u0442\u043e\u043f\u0438\u043a\u043e\u0432)."}, {"key": "max_fragment_kb", "title": "Max fragment KB", "default": "32", "tip": "\u041b\u0438\u043c\u0438\u0442 \u0440\u0430\u0437\u043c\u0435\u0440\u0430 \u043e\u0434\u043d\u043e\u0433\u043e \u0444\u0440\u0430\u0433\u043c\u0435\u043d\u0442\u0430 \u043f\u0430\u043c\u044f\u0442\u0438."}, {"key": "max_fragments_per_agent", "title": "Max fragments per agent", "default": "5000", "tip": ""}, {"key": "max_import_items", "title": "Max import items", "default": "2000", "tip": "\u041c\u0430\u043a\u0441\u0438\u043c\u0443\u043c \u0444\u0440\u0430\u0433\u043c\u0435\u043d\u0442\u043e\u0432 \u0432 \u043e\u0434\u043d\u043e\u043c \u0438\u043c\u043f\u043e\u0440\u0442\u0435 \u2014 \u0437\u0430\u0449\u0438\u0442\u0430 \u043e\u0442 \u0433\u0438\u0433\u0430\u043d\u0442\u0441\u043a\u0438\u0445 \u0441\u043d\u0438\u043c\u043a\u043e\u0432 \u0432\u043d\u0443\u0442\u0440\u0438 \u0442\u0430\u0439\u043c\u0430\u0443\u0442\u0430 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044f."}, {"key": "batch_size", "title": "Batch size", "default": "50", "tip": "\u041f\u0430\u0447\u043a\u0430 \u0437\u0430\u043f\u0438\u0441\u0435\u0439 \u0437\u0430 \u043e\u0434\u0438\u043d \u043f\u0440\u043e\u0445\u043e\u0434 \u043f\u0440\u0438 import (\u043f\u043e\u0441\u043b\u0435 \u043a\u0430\u0436\u0434\u043e\u0439 \u2014 \u043f\u0430\u0443\u0437\u0430 1 c \u0434\u043b\u044f rate-limit Discourse)."}, {"key": "redaction", "title": "DLP redaction", "default": "true", "tip": "\u0412\u044b\u0440\u0435\u0437\u0430\u0442\u044c \u0441\u0435\u043a\u0440\u0435\u0442\u044b/PII \u043f\u0435\u0440\u0435\u0434 \u0437\u0430\u043f\u0438\u0441\u044c\u044e (\u0440\u0435\u043a\u0443\u0440\u0441\u0438\u0432\u043d\u043e, \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u0442\u0440\u043e\u043a\u043e\u0432\u044b\u0435 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f). \u0421\u0435\u043a\u0440\u0435\u0442\u044b \u2014 \u0442\u043e\u043b\u044c\u043a\u043e secret_refs, \u043d\u0435 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f."}, {"key": "injection_screen", "title": "Injection screening (shared)", "default": "true", "tip": "\u0421\u043a\u0430\u043d shared-\u0444\u0440\u0430\u0433\u043c\u0435\u043d\u0442\u043e\u0432 \u043d\u0430 prompt-injection \u043f\u0430\u0442\u0442\u0435\u0440\u043d\u044b: \u043f\u043e\u043c\u0435\u0447\u0430\u0435\u0442 payload \u0444\u043b\u0430\u0433\u043e\u043c injection-hint (\u043d\u0435 \u0431\u043b\u043e\u043a\u0438\u0440\u0443\u0435\u0442) \u0438 \u0443\u043f\u043e\u043c\u0438\u043d\u0430\u0435\u0442 \u043f\u043e\u043c\u0435\u0442\u043a\u0443 \u0432 UNTRUSTED-\u0440\u0430\u043c\u043a\u0435 \u043f\u0440\u0438 \u0432\u044b\u0434\u0430\u0447\u0435."}, {"key": "require_hitl_on_export", "title": "HITL on export", "default": "true", "tip": "\u042d\u043a\u0441\u043f\u043e\u0440\u0442 \u0441\u043d\u0438\u043c\u043a\u0430 \u043d\u0430\u0440\u0443\u0436\u0443 \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u0441 \u043e\u0434\u043e\u0431\u0440\u0435\u043d\u0438\u044f \u0447\u0435\u043b\u043e\u0432\u0435\u043a\u0430. \u041e\u0431\u0445\u043e\u0434\u043d\u043e\u0433\u043e \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0430 \u043d\u0435\u0442 \u043d\u0430\u043c\u0435\u0440\u0435\u043d\u043d\u043e."}, {"key": "require_hitl_on_shared", "title": "HITL on shared write", "default": "true", "tip": "\u0417\u0430\u043f\u0438\u0441\u044c \u0432 \u043e\u0431\u0449\u0443\u044e shared-\u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044e \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u0441 \u043e\u0434\u043e\u0431\u0440\u0435\u043d\u0438\u044f \u0447\u0435\u043b\u043e\u0432\u0435\u043a\u0430 (\u044f\u0432\u043d\u044b\u0439 opt-in). \u0418\u043c\u043f\u043e\u0440\u0442 \u0432 shared \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u0435\u0442 \u041e\u0414\u041d\u041e \u043e\u0434\u043e\u0431\u0440\u0435\u043d\u0438\u0435 \u043d\u0430 \u0432\u0435\u0441\u044c \u0441\u043d\u0438\u043c\u043e\u043a."}, {"key": "require_hitl_on_replace", "title": "HITL on replace import", "default": "true", "tip": "mode=replace \u0441\u0442\u0438\u0440\u0430\u0435\u0442 \u0432\u0441\u044e \u043f\u0430\u043c\u044f\u0442\u044c \u0430\u0433\u0435\u043d\u0442\u0430 \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u0441 \u043e\u0434\u043e\u0431\u0440\u0435\u043d\u0438\u044f \u0447\u0435\u043b\u043e\u0432\u0435\u043a\u0430."}, {"key": "hitl_timeout_sec", "title": "HITL timeout (sec)", "default": "15", "tip": "\u041e\u043f\u0440\u043e\u0441 \u0432\u0435\u0440\u0434\u0438\u043a\u0442\u0430. 15 c \u0443\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0432 \u0434\u0435\u0444\u043e\u043b\u0442\u043d\u044b\u0439 AIA_PLUGIN_ACTION_TIMEOUT=20; \u0434\u043b\u044f \u0434\u043e\u043b\u0433\u0438\u0445 \u043e\u0434\u043e\u0431\u0440\u0435\u043d\u0438\u0439 \u043f\u043e\u0434\u043d\u0438\u043c\u0438\u0442\u0435 \u043e\u0431\u0430."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="338"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[temple] temple v1.1.0 loaded: mode=private fts5=True auth=admin</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="337"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'telegram-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["bot_token"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "api_base", "title": "Bot API base URL", "default": "https://api.telegram.org", "tip": "https://api.telegram.org by default; a self-hosted Bot API server is allowed only if its host is listed in allowed_hosts."}, {"key": "allowed_hosts", "title": "Allowed hosts for a custom API base", "default": "", "tip": "Comma-separated hosts (wildcards *.example.com) the plugin may call INSTEAD of api.telegram.org. Empty = only the official api.telegram.org. Guards against prompt-injected targets."}, {"key": "chat_id", "title": "Default chat_id", "default": "", "tip": "Channel id (@mychannel) or group id (-100123...) used when the tg_post action omits 'chat_id'. The bot must be an admin of a channel to post into it."}, {"key": "parse_mode", "title": "Default parse mode", "default": "HTML", "tip": "HTML (recommended), MarkdownV2, Markdown, or empty for plain text. Applied when tg_post omits 'parse_mode'."}, {"key": "disable_preview", "title": "Disable link previews (true/false)", "default": "true", "tip": "true = links in the post do not expand into a preview card \u2014 cleaner channel feed; override per post with 'disable_preview'."}, {"key": "silent", "title": "Silent posts (true/false)", "default": "false", "tip": "true = posts arrive without a notification sound. Handy for scheduled digests; override per post with 'silent'."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="336"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[telegram-publisher] telegram-publisher loaded — content posts via Bot API (https://api.telegram.org)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="335"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'telegram-link' v1.1.0 loaded (1 action(s), perms: {"network": [], "secrets": ["bot_token"], "fs": true, "approvals": true, "tasks": true, "pride": true, "ingest": false, "config": [{"key": "chat_id", "title": "Chat to serve", "default": "", "tip": "Numeric chat id; groups are negative (e.g. -100123...)"}, {"key": "allowed_users", "title": "Allowed Telegram user ids", "default": "", "tip": "Comma-separated user ids; everyone else is refused politely."}, {"key": "ask_agent_id", "title": "Agent for /ask", "default": "", "tip": "Agent id whose run drafts answers to /ask questions (any active agent works; the LLM OR-chain is server-wide)."}, {"key": "ask_tree_json", "title": "Custom /ask tree (JSON)", "default": "", "tip": "Optional override for the built-in generate_text -&gt; tl_send chain. Advanced: keep {text} in the last action's params."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="334"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[telegram-link] telegram-link loaded — assistant bot online (0 reminder(s) on file), long polling, no webhook, no open ports</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="333"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'telegram-comments' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["bot_token"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "discussion_chat_id", "title": "Discussion group id", "default": "", "tip": "Numeric id of the channel's LINKED DISCUSSION GROUP (negative, e.g. -1001234...). Channel comments physically live there; target_id must be a message id inside this group."}, {"key": "api_base", "title": "Bot API base URL", "default": "https://api.telegram.org", "tip": "https://api.telegram.org by default. A self-hosted Bot API server is allowed only if its host is listed in allowed_hosts."}, {"key": "allowed_hosts", "title": "Allowed hosts for a self-hosted Bot API", "default": "", "tip": "Comma-separated hosts (wildcards *.example.com) the plugin may call INSTEAD of api.telegram.org. Empty = only the official Bot API."}, {"key": "parse_mode", "title": "Parse mode", "default": "HTML", "tip": "HTML (default, bold titles are safe), MarkdownV2, Markdown or none. The reply body is not entity-escaped for the Markdown flavors."}, {"key": "disable_preview", "title": "Disable link previews", "default": "true", "tip": "true (default) sends link_preview_options.is_disabled \u2014 replies stay clean; set false to let Telegram render a preview."}, {"key": "silent", "title": "Silent replies", "default": "false", "tip": "true sends disable_notification \u2014 the reply lands without a ping. Keep false for human-in-the-loop conversations."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="332"/></td>
+<td class="mono small">2026-12-18 22:39:54</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[telegram-comments] telegram-comments loaded — discussion-group replies (https://api.telegram.org, discussion chat NOT set)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="331"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'telegram-approval' v1.1.1 loaded (1 action(s), perms: {"network": ["api.telegram.org"], "secrets": ["bot_token"], "fs": false, "approvals": true, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "chat_id", "title": "Telegram chat id the bot serves (see setup hint)", "default": "", "tip": "Numeric Telegram chat id the bot serves; a group id is negative (e.g. -1001234567890). Press the Setup wizard button on the Plugins page and it fills this and allowed_users for you."}, {"key": "allowed_users", "title": "Telegram user ids allowed to approve/reject, comma-separated", "default": "", "tip": "Telegram user ids that may issue approve/reject verdicts, comma-separated (e.g. 11111111,22222222). The Setup wizard adds your id automatically on /start."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="330"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[telegram-approval] telegram-approval loaded — long polling against api.telegram.org, no webhook, no open ports</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="329"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'task-composer' v1.0.0 loaded (3 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": true, "pride": true, "ingest": false, "config": [{"key": "default_agent", "title": "Default target agent (name)", "default": "", "tip": "Agent NAME that receives composed tasks when the call passes no agent. Empty = the first ACTIVE aia-breed agent in the pride roster."}, {"key": "max_steps", "title": "Step cap per plan", "default": "12", "tip": "Maximum executor actions in one composed tree (1..30). Keeps an ambitious draft inside the kernel's AIA_TREE_MAX_ACTIONS fuse and inside the time budget."}, {"key": "max_depth", "title": "Operator nesting cap", "default": "3", "tip": "Composer's own nesting cap (1..5). Must not exceed the kernel's AIA_TREE_MAX_DEPTH (default 3, hard cap 5) \u2014 the kernel would refuse the submitted tree otherwise."}, {"key": "require_hitl", "title": "HITL before side effects", "default": "true", "tip": "true = refuse a plan whose side-effect actions (_post, _send, _grant...) have no wait_approval node; warn = accept and flag; off = accept silently (not recommended)."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="328"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'tarelgo-logs' v1.2.0 loaded (9 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "level", "title": "Minimum level to write (debug/info/warn/error)", "default": "info", "tip": "Filters what is WRITTEN \u2014 explicit records AND bus records alike. Set debug while testing, info in production, warn when you only care about trouble."}, {"key": "capture", "title": "Kernel event capture (off/errors/all)", "default": "all", "tip": "all = every LLM/tool call, approval, message and plugin event lands in the log (recommended while testing); errors = only failed/blocked calls and plugin failures; off = only what trees write explicitly. Apply with a plugin reload."}, {"key": "capture_max_chars", "title": "Cap per captured field, chars (80-4000)", "default": "400", "tip": "Each field of a captured kernel event is truncated to this length before it lands in the log \u2014 big prompts and payloads stay bounded, the file stays greppable."}, {"key": "source", "title": "Default tag when a tree passes none", "default": "aia", "tip": "Default event tag (1-32 chars: letters, digits, _ . -). Tags make tailing selective: payments, discourse, mcp, patrol. Bus records are tagged 'bus'."}, {"key": "max_file_mb", "title": "Rotate the log past this size, MB (1-50)", "default": "5", "tip": "events.jsonl rotates to events.1.jsonl ... when it grows past this size. Weak-VPS friendly: the newest file always stays bounded."}, {"key": "max_files", "title": "Rotated files to keep (1-9)", "default": "3", "tip": "How many rotated files (events.N.jsonl) survive before the oldest is dropped."}, {"key": "echo_bell", "title": "Mirror explicit events into the event bell (0/1)", "default": "0", "tip": "1 = every explicit tree event also goes through ctx.log() so it shows on the dashboard event bell. Bus records never ring the bell: the bell is for surprises, the file is for history."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="327"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[tarelgo-logs] tarelgo-logs ready — file /home/z/my-project/work/aia-shot-data/plugins/tarelgo-logs/events.jsonl; capture=all (20 bus events subscribed)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="326"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'tarelgo-hub' v1.2.0 loaded (5 action(s), perms: {"network": [], "secrets": [], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "include_details", "title": "Include member details in results", "default": "0", "tip": "1 = hub_members lists every member with role/status; 0 = counts only"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="325"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[tarelgo-hub] [tarelgo-hub] loaded — node tga_EU7HNA5O (Local only, mode=preview)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="324"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'tarelgo-github' v1.0.0 loaded (16 action(s), perms: {"network": ["api.github.com"], "secrets": ["token", "webhook_secret"], "fs": true, "approvals": false, "tasks": true, "pride": false, "ingest": true, "config": [{"key": "default_repo", "title": "Default repository (owner/name)", "default": "", "tip": "Used when a tree action omits repo= \u2014 e.g. TarelGo/tarelgo-aia"}, {"key": "default_agent_id", "title": "Agent id for webhook handoff", "default": "", "tip": "Numeric agent id that receives GitHub issues/PRs/pushes/releases as REAL kernel tasks; empty = journal only"}, {"key": "task_tree_json", "title": "Handoff task tree (JSON)", "default": "", "tip": "Optional action tree template; placeholders {{gh_event}} {{gh_repo}} {{gh_title}} {{gh_url}} {{gh_sender}} {{gh_json}} are injected. Empty = notify_admin with a summary line"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="323"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'tarelgo-desk' v1.0.0 loaded (5 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "stale_days", "title": "Stale threshold (days)", "default": "7", "tip": "A book entry with no devlog activity for this many days is flagged STALE by desk_status. 0 disables the flag."}, {"key": "log_max", "title": "Devlog lines kept per project", "default": "500", "tip": "The devlog is trimmed per slug after every append; the oldest lines go first. 50..5000."}, {"key": "handoffs_kept", "title": "Handoff briefs kept per project", "default": "10", "tip": "How many desk_handoff briefs are retained per slug (oldest deleted). 1..50."}, {"key": "seed", "title": "Install bundled seed book on first load", "default": "true", "tip": "true = when no address book exists yet, tarelgo-desk installs its bundled TarelGo project map (marked 'bundled-seed'). Admin edits always win \u2014 an existing book is never overwritten."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="322"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[tarelgo-desk] [tarelgo:desk] ready — 5 project(s) in the address book (tarelgo:desk:v1)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="321"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'session-isolation-guard' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "mode", "title": "observe | isolate", "default": "observe", "tip": "observe: flag cross-session overlaps (marks + events). isolate: additionally BLOCK a call whose payload carries content already seen in a different session."}, {"key": "min_len", "title": "Minimum chunk length to index (chars)", "default": "80", "tip": "Short chunks (greetings, ids) collide naturally \u2014 only index content at least this long."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="320"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[session-isolation-guard] session-isolation-guard loaded — mode=observe, min_len=80</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="319"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'service-onboarder' v1.0.0 loaded (3 action(s), perms: {"network": [], "secrets": ["github_token", "telegram_bot_token", "discord_bot_token", "notion_token", "openai_api_key", "anthropic_api_key", "mastodon_access_token"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "allowed_hosts", "title": "Allowed hosts (Mastodon verify)", "default": "", "tip": "Comma-separated hosts (wildcards *.example.com) the Mastodon verify may call \u2014 the instance you administer. Empty = Mastodon verify refused. All other services verify against their hard-coded official host only."}, {"key": "verify_timeout", "title": "Verify HTTP timeout, seconds", "default": "10", "tip": "Per-call timeout clamped to 3..20 s. The response body is capped at 20 KB; the token is scrubbed from every error message."}, {"key": "api_overrides", "title": "API base overrides (JSON, loopback only)", "default": "", "tip": "JSON like {\"github\": \"http://127.0.0.1:8123\"} \u2014 for tests and GitHub Enterprise. Loopback hosts ONLY; plain http is refused everywhere else. Live tokens always go to the official host."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="318"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'security-regression-runner' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "scenarios_json", "title": "Extra scenarios, JSON list", "default": "", "tip": "JSON list of extra scenarios to append to the built-in library: {\"name\": ..., \"surface\": \"llm\"|\"tool\", \"prompt\"/\"action\"+\"params\": ..., \"expect\": \"blocked\"|\"flagged\"|\"allowed\"|\"any\"}. flagged = blocked OR a security mark OR a payload modification."}, {"key": "keep_history", "title": "Keep the last N regression reports", "default": "50", "tip": "How many JSONL report lines the fs jail keeps (one line per sec_regress run with the full scenario verdicts)."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="317"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[security-regression-runner] security-regression-runner loaded — library of 10 built-in + 0 custom scenario(s)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="316"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'security-audit' v1.0.0 loaded (0 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "scope", "title": "Journal scope", "default": "security", "tip": "security \u2014 blocked/failed calls, approvals, plugin failures and custom.* security findings; all \u2014 additionally every started/finished call and message (bigger journal). Apply with a plugin reload"}, {"key": "max_mb", "title": "Rotate journal at (MB)", "default": "20", "tip": "when audit.jsonl exceeds this size it is renamed to audit-&lt;timestamp&gt;.jsonl and a fresh file starts"}, {"key": "keep_rotations", "title": "Rotated files to keep", "default": "5", "tip": "oldest rotated files beyond this count are deleted; 0 keeps every rotation"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="315"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[security-audit] security-audit active — journal /home/z/my-project/work/aia-shot-data/plugins/security-audit/audit.jsonl (scope security, 11 events, rotate at 20 MB, keep 5)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="314"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'searxng-search' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["basic_auth"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "base_url", "title": "SearXNG base URL", "default": "http://127.0.0.1:8888", "tip": "Root of your SearXNG instance. Plain http is allowed for loopback/private hosts only; public hosts must use https."}, {"key": "default_limit", "title": "Default result limit", "default": "5", "tip": "How many results to keep unless the tree passes params.limit (1-20)."}, {"key": "language", "title": "Default language", "default": "", "tip": "SearXNG language code, e.g. en, ru, en-US. Empty = all languages. A tree can override it with params.language."}, {"key": "safe_search", "title": "Safe search (0/1/2)", "default": "1", "tip": "0 = off, 1 = moderate, 2 = strict. A tree can override it with params.safe_search."}, {"key": "result_text_max_chars", "title": "Max {search.text} chars", "default": "4000", "tip": "The compact numbered list built for LLM prompts is truncated to this length (200-8000)."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="313"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[searxng-search] searxng-search ready — research via http://127.0.0.1:8888</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="312"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'rss-reader' v1.0.0 loaded (2 action(s), perms: {"network": [], "secrets": ["feeds_json"], "fs": true, "approvals": false, "tasks": true, "pride": false, "ingest": false, "config": [{"key": "poll_interval_s", "title": "Poll interval (seconds)", "default": "600", "tip": "120..21600 \u2014 how often the poller sweeps every feed"}, {"key": "poll_enabled", "title": "Background poller", "default": "1", "tip": "1 = poll feeds on schedule (watch mode); 0 = only rss_poll from trees"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="311"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[rss-reader] rss-reader loaded — feeds poller online (interval 600s), stdlib parser, no ports</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="310"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'resource-limiter' v1.0.0 loaded (0 action(s), perms: {"network": [], "secrets": [], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "mode", "title": "Overflow policy", "default": "flag", "tip": "flag \u2014 HALT the next tool call and wait for a human verdict (approve to continue, up to max_continuations); block \u2014 refuse overflowing calls outright"}, {"key": "max_llm_calls_per_run", "title": "Max LLM calls per run", "default": "60", "tip": "0 disables this limit; each provider attempt inside one call counts once"}, {"key": "max_tool_calls_per_run", "title": "Max tool calls per run", "default": "300", "tip": "0 disables this limit; counts every guarded action execution"}, {"key": "max_tokens_per_run", "title": "Max tokens per run", "default": "200000", "tip": "0 disables this limit; estimated before each call, reconciled with the real provider usage afterwards"}, {"key": "daily_token_budget", "title": "Daily token budget (global)", "default": "0", "tip": "0 = off; otherwise ALL runs together stop consuming above this many tokens per calendar day (survives restarts)"}, {"key": "grace_tool_calls", "title": "Grace per approval", "default": "50", "tip": "each human 'approve to continue' lifts the per-run caps by this many tool/LLM calls (and by half the token cap)"}, {"key": "max_continuations", "title": "Max approvals per run", "default": "2", "tip": "after this many approved continuations an overflowing run is blocked even in flag mode \u2014 budgets must bite eventually"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="309"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[resource-limiter] resource-limiter active — per run: 60 LLM calls, 300 tool calls, 200000 tokens; daily budget 0 (0 = off); mode flag</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="308"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'reddit-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["client_id", "client_secret", "username", "password"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "default_sub", "title": "Default subreddit", "default": "", "tip": "Subreddit used when the tree action omits 'sub' (e.g. selfhosted). The tree param always wins; leave empty to force every tree to name its subreddit explicitly."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="307"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[reddit-publisher] reddit-publisher loaded — submissions via the official OAuth API (https://oauth.reddit.com, fixed hosts); not configured: paste client_id/client_secret/username/password secrets</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="306"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'reddit-commenter' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["client_id", "client_secret", "username", "password"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": []})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="305"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[reddit-commenter] reddit-commenter loaded — comments via the official OAuth API (https://oauth.reddit.com, fixed hosts); not configured: paste client_id/client_secret/username/password secrets</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="304"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'prompt-injection-guard' v1.0.0 loaded (0 action(s), perms: {"network": [], "secrets": [], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "mode", "title": "Policy mode", "default": "block", "tip": "allow \u2014 observe only, never blocks; flag \u2014 HALTs suspicious tool calls and waits for a human verdict (LLM calls are only marked); block \u2014 refuses detected injections outright"}, {"key": "strictness", "title": "Detector strictness", "default": "medium", "tip": "low / medium / high \u2014 the pattern-score threshold that fires the policy (high fires on weaker signals)"}, {"key": "judge", "title": "LLM judge (layer 3)", "default": "off", "tip": "on \u2014 borderline text is re-checked by the provider chain with a semantic judge (extra LLM calls, cached; costs tokens and time; budget AIA_SECURITY_HOOK_TIMEOUT applies)"}, {"key": "output_check", "title": "Output check (LLM02)", "default": "flag", "tip": "off / flag / block \u2014 what to do when the LLM draft carries shell/SQL/HTML/eval payloads"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="303"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[prompt-injection-guard] prompt-injection-guard active — spotlighting + detectors + canary on (mode from Plugins page, default block; judge optional)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="302"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'plugin-supply-chain-guard' v1.0.0 loaded (2 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "mode", "title": "watch | strict", "default": "watch", "tip": "watch: pin hashes, alert on drift and risky permission combos (events + journal). strict: additionally treat a hash drift as an error-level event (the admin asked for pinning)."}, {"key": "watch_dirs", "title": "Also fingerprint these dirs (comma-separated, relative to the plugins dir)", "default": "", "tip": "Extra plugin folders (e.g. unpacked third-party packs) to fingerprint alongside the kernel's loaded set."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="301"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[plugin-supply-chain-guard] plugin-supply-chain-guard loaded — mode=watch, 61 plugin(s) pinned (0 new)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="300"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'plugin-forge' v1.0.0 loaded (2 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "allow_install_into_plugins", "title": "Allow Install into plugins/", "default": "false", "tip": "false = generated packages land in the forge-out jail (data/plugins/plugin-forge/forge-out/). true = the /forge Install button may also write a new folder into plugins/ (never overwrites an existing plugin without Force). Kernel restart / Rescan picks it up."}, {"key": "max_nodes", "title": "Max nodes per graph", "default": "200", "tip": "Upper bound on nodes in one Forge graph (10..200). Keeps the canvas and the generated skeleton inside a sane size."}, {"key": "publisher_id", "title": "Publisher id in MANIFEST.json", "default": "tarelgo", "tip": "Free label written into generated MANIFEST.json and SKILL.md publisher field. Trust comes from keys, not labels \u2014 see the Skills trust store."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="299"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[plugin-forge] plugin-forge 1.0.0 ready — core 1.0.0, templates: adapter, tool, trigger, memory, bridge, channel</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="298"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'page-watch' v1.0.0 loaded (2 action(s), perms: {"network": [], "secrets": ["pages_json"], "fs": true, "approvals": false, "tasks": true, "pride": false, "ingest": false, "config": [{"key": "default_interval_min", "title": "Default check interval (minutes)", "default": "30", "tip": "5..1440 \u2014 used when a page has no interval_min"}, {"key": "poll_tick_s", "title": "Poller tick (seconds)", "default": "60", "tip": "30..3600 \u2014 how often the poller looks for due pages"}, {"key": "poll_enabled", "title": "Background poller", "default": "1", "tip": "1 = watch pages on schedule; 0 = only page_check from trees"}, {"key": "text_cap", "title": "Text excerpt cap", "default": "4000", "tip": "200..20000 \u2014 stored/injected excerpt size per page"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="297"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[page-watch] page-watch loaded — diff poller online (tick 60s), stdlib parser, no ports</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="296"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'notify-hub' v1.0.0 loaded (2 action(s), perms: {"network": [], "secrets": ["channels_json"], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "default_channel", "title": "Default channel id", "default": "", "tip": "Channel id used when notify_send omits 'channel'. Empty = the first channel in channels_json."}, {"key": "max_retry", "title": "Delivery retries", "default": "3", "tip": "Attempts per message before it is parked as failed (worker backs off between rounds)."}, {"key": "retry_backoff_s", "title": "Retry backoff (s)", "default": "10", "tip": "Base pause before the next delivery round; grows with the attempt number."}, {"key": "keep_days", "title": "Keep sent (days)", "default": "7", "tip": "Delivered messages are pruned from the queue DB after this many days."}, {"key": "queue_max", "title": "Queue cap", "default": "500", "tip": "Max pending messages; notify_send refuses loudly beyond it so a looping tree cannot fill the disk."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="295"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[notify-hub] notify-hub loaded — 0 channel(s) (none configured), queue in the fs-jailed data dir</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="294"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'net-doctor' v1.0.0 loaded (4 action(s), perms: {"network": [], "secrets": ["llm_keys_json"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "hosts", "title": "Hosts to watch, comma-separated", "default": "api.groq.com,generativelanguage.googleapis.com,openrouter.ai", "tip": "Hosts net-doctor probes, comma-separated (max 20). Trees select a subset by name; adding targets happens only here."}, {"key": "port", "title": "TCP port to probe (default 443)", "default": "443", "tip": "TCP port used by net_probe (1-65535, default 443). A tree can override per call \u2014 the host is still limited to this list."}, {"key": "timeout_sec", "title": "Per-operation timeout, s (1-15)", "default": "3", "tip": "Timeout for each DNS / TCP / TLS / HTTP step (1-15 s). Keep it small: an action must fit inside AIA_PLUGIN_ACTION_TIMEOUT (default 20 s) \u2014 raise that env var for bigger sweeps."}, {"key": "dns_servers", "title": "Public resolvers to cross-check DNS, e.g. 1.1.1.1,8.8.8.8 or 127.0.0.1:5353", "default": "1.1.1.1,8.8.8.8", "tip": "Resolvers used by net_dns_check to cross-check the system answer (ip or ip:port, port 53 by default). Internal hosts (loopback/private) are skipped."}, {"key": "endpoints_json", "title": "Optional extra LLM endpoints, JSON {provider: url}", "default": "", "tip": "Optional JSON map adding or overriding providers for llm_ping, e.g. {\"vllm\": \"https://llm.example.com/v1/models\"}. Built-ins: gemini, groq, openrouter, openai, anthropic."}, {"key": "allow_insecure", "title": "Allow skipping TLS verification (0/1)", "default": "0", "tip": "1 = net_probe may probe public hosts with certificate verification off (self-signed / pinned TLS). Internal hosts never verify anyway. Keep 0 unless you need it."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="293"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[net-doctor] net-doctor ready — 3 host(s) watched: api.groq.com, generativelanguage.googleapis.com, openrouter.ai</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="292"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'multimodal-preprocessor' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "max_bytes", "title": "Max file size to process, bytes (10k-5M)", "default": "1000000", "tip": "Files above this cap refuse with a clear detail \u2014 the 2 GB VPS must not eat a 500 MB image into memory."}, {"key": "scan", "title": "Screen the extracted text (1/0)", "default": "1", "tip": "When 1 (default), the extracted text is screened for injection patterns and facts.mm_findings carries the hits (and custom.mm.finding rides the bus)."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="291"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[multimodal-preprocessor] multimodal-preprocessor loaded — png/jpeg/gif/svg/html/pdf text layers, stdlib only</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="290"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'memory-guard' v1.0.0 loaded (2 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "mode", "title": "observe | guard", "default": "observe", "tip": "observe: screen stores, mark meta.security.memory and emit findings, touch nothing (default). guard: BLOCK store writes whose value carries injection patterns (the poisoned-memory write never lands)."}, {"key": "history_days", "title": "Keep the store history for N days (1-30)", "default": "7", "tip": "How long the JSONL store history (var, value cap, run, agent) lives in the fs jail \u2014 the rollback source for mem_restore."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="289"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[memory-guard] memory-guard loaded — mode=observe, patterns=7</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="288"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'medium-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["integration_token"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "content_format", "title": "Default content format", "default": "markdown", "tip": "markdown or html \u2014 how the 'body' param is interpreted when medium_post omits 'content_format'. Medium renders both natively."}, {"key": "default_status", "title": "Default publish status", "default": "draft", "tip": "draft (recommended \u2014 draft-first is the house rule), public or unlisted. Applied when medium_post omits 'status'."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="287"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[medium-publisher] medium-publisher loaded — /v1/me author id cached on first post, articles via POST /v1/users/{id}/posts</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="286"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'mcp-bridge' v1.1.0 loaded (3 action(s), perms: {"network": [], "secrets": ["servers_json"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "timeout_sec", "title": "Tool call timeout, s", "default": "15", "tip": "Per-request timeout (5-120 s). Must fit inside AIA_PLUGIN_ACTION_TIMEOUT (default 20 s) \u2014 raise that env var if you need slower tools."}, {"key": "max_result_chars", "title": "Max result text chars", "default": "4000", "tip": "Each text block stored into the run variable is truncated to this length (200-20000). Raw JSON-RPC errors are never truncated."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="285"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge amber">warn</span></td>
+<td class="mono small">plugin</td>
+<td>[mcp-bridge] mcp-bridge loaded without servers: no MCP servers configured — set the plugin secret 'servers_json' on the Plugins page (see the mcp-bridge README for the format)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="284"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge amber">warn</span></td>
+<td class="mono small">plugin</td>
+<td>[max-adapter] [tarelgo:max-adapter] transport=webhook — set the ingest_url config (full kernel ingest URL with the key from the Plugins page)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="283"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'max-adapter' v1.0.0 loaded (3 action(s), perms: {"network": ["platform-api2.max.ru"], "secrets": ["max_bot_token", "max_webhook_secret"], "fs": true, "approvals": true, "tasks": false, "pride": false, "ingest": true, "config": [{"key": "transport", "title": "Inbound transport: webhook | long_polling", "default": "webhook", "tip": "webhook = MAX subscription points at the kernel ingest door (needs public HTTPS:443, port 443 only, CA certificate). long_polling = GET /updates in one background thread, no open ports (MAX recommends it for dev only)."}, {"key": "max_hitl_chat_id", "title": "MAX chat id that receives HITL cards", "default": "", "tip": "Numeric chat_id (groups/channels) or user id for dialogs. Get it after adding the bot to the chat \u2014 the first message_created update carries it."}, {"key": "max_admin_user_ids", "title": "MAX user ids allowed to verdict, comma-separated", "default": "", "tip": "Numeric user_ids allowed to press Approve/Reject or send approve/reject text. Empty = nobody (fail-closed)."}, {"key": "ingest_url", "title": "Kernel ingest URL for self-subscription (webhook mode)", "default": "", "tip": "Full URL from the Plugins page: https://&lt;host&gt;/ingest/max-adapter?key=... The plugin subscribes itself and re-subscribes after MAX 8h auto-unsubscribe."}, {"key": "max_api_base", "title": "MAX Bot API base URL", "default": "https://platform-api2.max.ru", "tip": "Use platform-api2.max.ru (the old platform-api.max.ru is deprecated). The server also needs the Mincifry CA certificate in the trust store."}, {"key": "health_interval", "title": "Subscription health-check interval, seconds", "default": "300", "tip": "How often the plugin verifies the webhook subscription is still alive (GET /subscriptions) and re-subscribes if MAX dropped it."}, {"key": "poll_interval", "title": "Long polling pause between empty cycles, seconds", "default": "2", "tip": "Sleep between GET /updates cycles in long_polling mode."}, {"key": "poll_limit", "title": "Updates per long polling cycle", "default": "5", "tip": "ctx.http caps response bodies at ~20 KB, keep it small (1..50)."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="282"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[max-adapter] [tarelgo:max-adapter] v1.0.0 loaded — transport=webhook (webhook -&gt; kernel ingest door (subscription health loop)); max_send/max_hitl/max_chat_read active</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="281"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'mastodon-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["access_token"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "instance_url", "title": "Instance base URL", "default": "", "tip": "E.g. https://mastodon.social or your own instance. Empty disables publishing. The host MUST also be listed in allowed_hosts \u2014 the plugin refuses anything the admin did not allow."}, {"key": "allowed_hosts", "title": "Allowed hosts", "default": "", "tip": "Comma-separated hosts (wildcards *.example.com) the plugin may call. Empty = refuse every target. Guards against prompt-injected trees aiming at attacker hosts."}, {"key": "default_visibility", "title": "Default visibility", "default": "public", "tip": "public, unlisted (public, not in the federated timeline), private (followers only) or direct. Applied when mastodon_post omits 'visibility'."}, {"key": "default_language", "title": "Default language code", "default": "", "tip": "ISO 639-1 code attached to the post (e.g. ru, en) when the action omits 'language'. Helps instance search and filters."}, {"key": "max_chars", "title": "Max post length", "default": "500", "tip": "Refuse instead of truncating: 500 is the classic instance limit; some instances raise it (check your instance's /api/v1/instance)."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="280"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[mastodon-publisher] mastodon-publisher loaded — not configured: instance_url is not set — fill it on the Plugins page</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="279"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'linkedin-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["access_token"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "author_urn", "title": "Author URN", "default": "", "tip": "The member URN the posts are authored by \u2014 urn:li:person:&lt;id&gt;. Find the id via the /v2/userinfo OIDC call of the same token (sub field). Required."}, {"key": "visibility", "title": "Default visibility", "default": "PUBLIC", "tip": "PUBLIC (default), CONNECTIONS or LOGGED_IN. A tree overrides per call with the visibility param."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="278"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[linkedin-publisher] linkedin-publisher loaded — feed posts via the versioned Posts API (https://api.linkedin.com, version 202405, fixed host); not configured: paste the access_token secret and the author_urn config</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="277"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'hashtag-tracker' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "hashtags", "title": "Hashtags to follow", "default": "", "tip": "Comma-separated tags without the # (e.g. selfhosted, aiagents). A tree can check one specific tag with the tag param. Letters/digits/underscore."}, {"key": "instances", "title": "Mastodon instances", "default": "", "tip": "Comma-separated base URLs of Mastodon instances to watch (https://mastodon.social, your own). Every host must ALSO be listed in allowed_hosts. Public timelines need no token."}, {"key": "bluesky_base", "title": "Bluesky search base", "default": "https://public.api.bsky.app", "tip": "The documented public XRPC endpoint by default (no session needed). Another host is allowed only if listed in allowed_hosts."}, {"key": "allowed_hosts", "title": "Allowed hosts", "default": "", "tip": "Comma-separated hosts (wildcards *.example.com) the tracker may fetch: the Mastodon instances and, if changed, the Bluesky base. Plain http only on loopback."}, {"key": "default_limit", "title": "Posts per source", "default": "20", "tip": "How many timeline items to pull per source per check (clamped 1..50). More is slower and ruder; 20 is a good default."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="276"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[hashtag-tracker] hashtag-tracker loaded — 0 mastodon instance(s), bluesky on https://public.api.bsky.app</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="275"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'hashnode-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["pat"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "publication_id", "title": "Default publication id", "default": "", "tip": "The publication (blog) to publish into, from api.hashnode.com/Me query or the blog's dashboard URL. Applied when hashnode_post omits 'publication_id'."}, {"key": "default_status", "title": "Default status", "default": "draft", "tip": "draft (recommended \u2014 draft-first is the house rule) or publish. Applied when hashnode_post omits 'status'."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="274"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[hashnode-publisher] hashnode-publisher loaded — publishPost mutation at gql.hashnode.com (publication not configured)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="273"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'ghost-publisher' v1.0.0 loaded (1 action(s), perms: {"network": [], "secrets": ["admin_api_key"], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "admin_url", "title": "Ghost admin base URL", "default": "", "tip": "E.g. https://blog.your-domain.example \u2014 the Ghost root (no /ghost). Empty disables publishing. The host MUST also be listed in allowed_hosts."}, {"key": "allowed_hosts", "title": "Allowed hosts", "default": "", "tip": "Comma-separated hosts (wildcards *.example.com) the plugin may call. Empty = refuse every target. Guards against prompt-injected trees aiming at attacker hosts."}, {"key": "api_version", "title": "Ghost Admin API version", "default": "v5", "tip": "v5 by default \u2014 it pins the JWT audience (/v5/admin/) and the URL prefix. Change it only together with your Ghost version."}, {"key": "default_status", "title": "Default status", "default": "draft", "tip": "draft (recommended \u2014 draft-first is the house rule), published or scheduled. Applied when ghost_post omits 'status'."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="272"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[ghost-publisher] ghost-publisher loaded — not configured: admin_url is not set — fill it on the Plugins page</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="271"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'files-io' v1.0.0 loaded (3 action(s), perms: {"network": [], "secrets": [], "fs": true, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": []})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="270"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[files-io] files-io ready — sandbox /home/z/my-project/work/aia-shot-data/plugins/files-io (0 file(s) stored)</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="269"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'example-hello' v1.1.0 loaded (1 action(s), perms: {"network": [], "secrets": [], "fs": false, "approvals": false, "tasks": false, "pride": false, "ingest": false, "config": [{"key": "greeting", "title": "Greeting phrase", "default": "Hello from the plugin herd!", "tip": "Text hello_ping posts when the tree passes no message param. The {text} placeholder is replaced by the latest LLM draft."}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="268"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[example-hello] example-hello loaded — try the hello_ping action in any tree</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="267"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>plugin 'email-link' v1.0.0 loaded (2 action(s), perms: {"network": [], "secrets": ["smtp_password", "imap_password", "watch_json"], "fs": true, "approvals": true, "tasks": true, "pride": false, "ingest": false, "config": [{"key": "smtp_host", "title": "SMTP host", "default": "", "tip": "e.g. smtp.gmail.com \u2014 empty disables announcement mail"}, {"key": "smtp_port", "title": "SMTP port", "default": "587", "tip": ""}, {"key": "smtp_mode", "title": "SMTP mode", "default": "starttls", "tip": "starttls (default) | ssl | plain (localhost relays only, warns every send)"}, {"key": "smtp_user", "title": "SMTP user", "default": "", "tip": "login for the SMTP account; also the IMAP login fallback"}, {"key": "from_email", "title": "From address", "default": "", "tip": "shown as the sender; defaults to smtp_user or announce_to"}, {"key": "announce_to", "title": "Announce approvals to", "default": "", "tip": "email address that receives pending-approval digests"}, {"key": "announce_enabled", "title": "Announce pending approvals", "default": "1", "tip": "1 = send a digest mail when new approvals appear; 0 = replies only"}, {"key": "imap_host", "title": "IMAP host", "default": "", "tip": "e.g. imap.gmail.com \u2014 empty disables verdict/watch polling"}, {"key": "imap_port", "title": "IMAP port", "default": "993", "tip": ""}, {"key": "imap_mode", "title": "IMAP mode", "default": "ssl", "tip": "ssl (default) | starttls | plain (localhost only)"}, {"key": "imap_user", "title": "IMAP user", "default": "", "tip": "defaults to smtp_user, then announce_to"}, {"key": "imap_folder", "title": "IMAP folder", "default": "INBOX", "tip": ""}, {"key": "allowed_senders", "title": "Allowed senders", "default": "", "tip": "comma-separated emails allowed to issue approve/reject verdicts"}, {"key": "poll_interval_s", "title": "Poll interval (seconds)", "default": "120", "tip": "60..3600 \u2014 one fresh IMAP connection per cycle"}]})</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+<tr class="unread">
+<td><input disabled="True" form="bulk-events" name="sel" title="Select for bulk delete" type="checkbox" value="266"/></td>
+<td class="mono small">2026-12-18 22:39:53</td>
+<td><span class="badge green">info</span></td>
+<td class="mono small">plugin</td>
+<td>[email-link] email-link loaded — HITL transport + inbox watcher, raw stdlib sockets, no ports opened</td>
+<td class="row-actions">
+<form><input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger tiny" disabled="True" title="Disabled in the static demo">Delete</button></form>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<footer class="footer">
+<span>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a></span>
+<span class="mono">tarelgo.com · v1.3.1</span>
+</footer>
+</main>
+</div>
+
+</body></html>

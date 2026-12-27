@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set nav = 'oauth' %}
+{% block crumbs %}oauth consent{% endblock %}
+{% block body %}
+<div class="card">
+  {% if oob_code %}
+  <h2>Authorization code (out-of-band)</h2>
+  <p class="muted small">The client registered the <span class="mono">oob</span> redirect: copy this one-time code to the external agent
+  (it exchanges the code + its PKCE verifier at <span class="mono">/api/oauth/token</span> within 2 minutes).</p>
+  <p class="mono wrap" style="font-size:1.1em">{{ oob_code }}</p>
+  {% else %}
+  <h2>Authorize «{{ client.name }}»?</h2>
+  <p class="muted small">An external agent asks for API access to THIS instance. Approve only if you registered this client
+  yourself and expect the request now. The grant produces short-lived tokens — revoke anytime by deleting the client.</p>
+  <p class="small">Client: <span class="mono">{{ client.client_id }}</span> · redirect: <span class="mono wrap">{{ redirect_uri }}</span> · PKCE: <span class="badge green">S256 challenge present</span></p>
+  <p class="small">Requested scopes (one door each):</p>
+  <ul>
+    {% for s in scopes %}<li><span class="mono">{{ s.key }}</span> — {{ s.desc }}</li>{% endfor %}
+  </ul>
+  <form method="post" action="{{ panel }}/oauth/authorize/consent">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="client_id" value="{{ client.client_id }}">
+    <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}">
+    <input type="hidden" name="state" value="{{ state }}">
+    <input type="hidden" name="code_challenge" value="{{ code_challenge }}">
+    <input type="hidden" name="scope_str" value="{{ scope_str }}">
+    <button name="decision" value="approve" class="btn go">Approve — issue code</button>
+    <button name="decision" value="deny" class="btn ghost">Deny</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

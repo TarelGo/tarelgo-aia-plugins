@@ -1,0 +1,16 @@
+{# TarelGo AIA — Command Deck tile body: the system readout (v1.0.0).
+   The technical strip: kernel identity, lifetime, storage, provider chain,
+   security posture and the backup state. No secrets ever reach this tile. #}
+<div class="sys-grid">
+  <div class="kv"><span>Kernel</span><b class="mono">v{{ version }}</b></div>
+  <div class="kv"><span>Uptime</span><b class="mono">{{ uptime }}</b></div>
+  <div class="kv"><span>Database</span><b class="mono">{{ db_size }}</b></div>
+  <div class="kv"><span>Providers</span><b class="mono wrap">{{ provider_chain }}</b></div>
+  <div class="kv"><span>Scheduler</span><b class="badge {{ 'green' if scheduler_on else 'red' }}">{{ 'ON' if scheduler_on else 'OFF' }}</b></div>
+  <div class="kv"><span>HTTPS-only</span><b class="badge {{ 'green' if https_on else 'amber' }}">{{ 'ON' if https_on else 'OFF' }}</b></div>
+  <div class="kv"><span>IP allowlist</span><b class="badge {{ 'green' if allowlist_on else 'amber' }}">{{ 'ON' if allowlist_on else 'OFF' }}</b></div>
+  <div class="kv"><span>Auto-quarantine</span><b class="badge {{ 'green' if auto_q else 'amber' }}">{{ 'ON' if auto_q else 'OFF' }} · streak {{ fail_streak }}</b></div>
+  <div class="kv"><span>Retention</span><b class="mono">runs {{ retention }}d · trash {{ trash_days }}d</b></div>
+  <div class="kv"><span>Backups</span><b class="mono">{{ backups_n }} · last {{ last_backup }}</b></div>
+</div>
+<div class="t-foot"><a class="small" href="{{ panel }}/settings">Settings →</a></div>

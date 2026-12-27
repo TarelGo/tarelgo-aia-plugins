@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Cleanup · TarelGo AIA demo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/style.css" rel="stylesheet"/>
+
+
+<style>                      .htmx-indicator{opacity:0}                      .htmx-request .htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                      .htmx-request.htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                    </style></head>
+<body data-tips="on">
+<div class="layout demo">
+<aside class="sidebar">
+<a class="brand" href="../demo_admin_panel/" title="TarelGo AIA — open Dashboard">
+<img alt="TarelGo AIA" class="brand-ico" height="32" src="../assets/mark-32.png" width="32"/>
+<span class="brand-text">
+<span class="brand-name grad-text">TarelGo <span>AIA</span></span>
+<span class="brand-sub mono" data-epoch="1797634180" id="srv-clock" title="Server clock (UTC) — every log, journal and run timestamp is written with it">v1.3.1 · <span class="demo-pill">DEMO</span></span>
+</span>
+</a>
+<nav>
+<a class="" href="../demo_connects/"><span aria-hidden="true" class="nav-ico">Co</span><span class="nav-txt">Connects</span></a>
+<a class="" href="../demo_tasks/"><span aria-hidden="true" class="nav-ico">Ta</span><span class="nav-txt">Tasks</span></a>
+<a class="" href="../demo_aiki/"><span aria-hidden="true" class="nav-ico">Pr</span><span class="nav-txt">Pride</span></a>
+<a class="" href="../demo_watch/"><span aria-hidden="true" class="nav-ico">Pa</span><span class="nav-txt">Patrol</span></a>
+<a class="" href="../demo_runs/"><span aria-hidden="true" class="nav-ico">Jo</span><span class="nav-txt">Journal</span></a>
+<a class="" href="../demo_events/"><span aria-hidden="true" class="nav-ico">Ev</span><span class="nav-txt">Events</span> <span class="bell mono">365</span></a>
+<a class="" href="../demo_chat/"><span aria-hidden="true" class="nav-ico">Ch</span><span class="nav-txt">Chat</span></a>
+<a class="" href="../demo_plugins/"><span aria-hidden="true" class="nav-ico">Pl</span><span class="nav-txt">Plugins</span></a>
+<a class="" href="../demo_forge/"><span aria-hidden="true" class="nav-ico">Fo</span><span class="nav-txt">Forge</span></a>
+<a class="" href="../demo_skills/"><span aria-hidden="true" class="nav-ico">Sk</span><span class="nav-txt">Skills</span></a>
+<a class="" href="../demo_federation/"><span aria-hidden="true" class="nav-ico">Fe</span><span class="nav-txt">Federation</span></a>
+<a class="" href="../demo_api/"><span aria-hidden="true" class="nav-ico">Oa</span><span class="nav-txt">API</span></a>
+<a class="on" href="../demo_cleanup/"><span aria-hidden="true" class="nav-ico">Cl</span><span class="nav-txt">Cleanup</span></a>
+<a class="" href="../demo_settings/"><span aria-hidden="true" class="nav-ico">Se</span><span class="nav-txt">Settings</span></a>
+<a class="" href="../demo_admin_panel/"><span aria-hidden="true" class="nav-ico">Da</span><span class="nav-txt">Dashboard</span></a>
+</nav>
+<form class="logout">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn ghost w100" disabled="True" title="Disabled in the static demo">Log out</button>
+</form>
+</aside>
+<main>
+<div class="topbar">
+<div class="crumbs mono">cleanup</div>
+<form class="killform">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn danger" disabled="True" title="Emergency stop: the scheduler and every run stop immediately. To pause ONE team instead, use the Squad control on the Patrol page">STOP ALL</button>
+</form>
+</div><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<div class="card">
+<h2>Cleanup — sweep the range</h2>
+<p class="muted small">Three modes: single rows via Delete buttons anywhere, a whole flock by filter (e.g. runaways), or everything of a kind. Soft mode keeps rows in the trash for  days; hard mode requires typing DELETE and always takes a SQLite backup first. The audit log is never auto-deleted.</p>
+<form class="row-form wrap">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<select disabled="True" name="entity" title="Disabled in the static demo">
+<option value="agents">agents</option><option value="bindings">bindings</option><option value="endpoints">endpoints</option><option value="events">events</option><option value="orders">orders</option><option value="runs">runs</option><option value="tasks">tasks</option><option value="templates">templates</option><option value="threads">threads</option>
+</select>
+<select disabled="True" name="breed" title="Disabled in the static demo"><option value="">any breed</option>
+<option value="aia">AIA</option><option value="aiki">AIKI</option><option value="neuro">NEURO</option></select>
+<select disabled="True" name="status" title="Disabled in the static demo"><option value="">any status</option>
+<option value="active">active</option><option value="paused">paused</option><option value="quarantine">quarantine</option><option value="archived">archived</option></select>
+<input class="w90" disabled="True" min="0" name="older_than" placeholder="older than, days" title="Disabled in the static demo" type="number"/>
+<label class="chk"><input disabled="True" name="runaways" title="Disabled in the static demo" type="checkbox" value="1"/> runaways only (3+ fails in a row or silent &gt; hours)</label>
+<input class="w90" disabled="True" min="1" name="silent_hours" title="Disabled in the static demo" type="number" value="24"/>
+<button class="btn ghost" disabled="True" title="Disabled in the static demo">Preview count</button>
+</form>
+</div>
+<div class="card">
+<h2>Trash <span class="muted small">( days to restore)</span></h2>
+<table>
+<thead><tr>
+<th><a class="th-sort" href="../demo_cleanup/" title="Sort by When">When <span class="dir mono">▼</span></a></th>
+<th><a class="th-sort" href="../demo_cleanup/" title="Sort by Entity">Entity</a></th>
+<th>Id</th><th>Preview</th><th></th>
+</tr></thead>
+<tbody>
+<tr><td class="muted" colspan="5">Trash is empty.</td></tr>
+</tbody>
+</table>
+<form>
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn danger" disabled="True" title="Disabled in the static demo">Purge all</button>
+</form>
+</div>
+<footer class="footer">
+<span>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a></span>
+<span class="mono">tarelgo.com · v1.3.1</span>
+</footer>
+</main>
+</div>
+
+</body></html>

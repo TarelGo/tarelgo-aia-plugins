@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Settings · TarelGo AIA demo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/style.css" rel="stylesheet"/>
+
+
+<style>                      .htmx-indicator{opacity:0}                      .htmx-request .htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                      .htmx-request.htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                    </style></head>
+<body data-tips="on">
+<div class="layout demo">
+<aside class="sidebar">
+<a class="brand" href="../demo_admin_panel/" title="TarelGo AIA — open Dashboard">
+<img alt="TarelGo AIA" class="brand-ico" height="32" src="../assets/mark-32.png" width="32"/>
+<span class="brand-text">
+<span class="brand-name grad-text">TarelGo <span>AIA</span></span>
+<span class="brand-sub mono" data-epoch="1797634182" id="srv-clock" title="Server clock (UTC) — every log, journal and run timestamp is written with it">v1.3.1 · <span class="demo-pill">DEMO</span></span>
+</span>
+</a>
+<nav>
+<a class="" href="../demo_connects/"><span aria-hidden="true" class="nav-ico">Co</span><span class="nav-txt">Connects</span></a>
+<a class="" href="../demo_tasks/"><span aria-hidden="true" class="nav-ico">Ta</span><span class="nav-txt">Tasks</span></a>
+<a class="" href="../demo_aiki/"><span aria-hidden="true" class="nav-ico">Pr</span><span class="nav-txt">Pride</span></a>
+<a class="" href="../demo_watch/"><span aria-hidden="true" class="nav-ico">Pa</span><span class="nav-txt">Patrol</span></a>
+<a class="" href="../demo_runs/"><span aria-hidden="true" class="nav-ico">Jo</span><span class="nav-txt">Journal</span></a>
+<a class="" href="../demo_events/"><span aria-hidden="true" class="nav-ico">Ev</span><span class="nav-txt">Events</span> <span class="bell mono">365</span></a>
+<a class="" href="../demo_chat/"><span aria-hidden="true" class="nav-ico">Ch</span><span class="nav-txt">Chat</span></a>
+<a class="" href="../demo_plugins/"><span aria-hidden="true" class="nav-ico">Pl</span><span class="nav-txt">Plugins</span></a>
+<a class="" href="../demo_forge/"><span aria-hidden="true" class="nav-ico">Fo</span><span class="nav-txt">Forge</span></a>
+<a class="" href="../demo_skills/"><span aria-hidden="true" class="nav-ico">Sk</span><span class="nav-txt">Skills</span></a>
+<a class="" href="../demo_federation/"><span aria-hidden="true" class="nav-ico">Fe</span><span class="nav-txt">Federation</span></a>
+<a class="" href="../demo_api/"><span aria-hidden="true" class="nav-ico">Oa</span><span class="nav-txt">API</span></a>
+<a class="" href="../demo_cleanup/"><span aria-hidden="true" class="nav-ico">Cl</span><span class="nav-txt">Cleanup</span></a>
+<a class="on" href="../demo_settings/"><span aria-hidden="true" class="nav-ico">Se</span><span class="nav-txt">Settings</span></a>
+<a class="" href="../demo_admin_panel/"><span aria-hidden="true" class="nav-ico">Da</span><span class="nav-txt">Dashboard</span></a>
+</nav>
+<form class="logout">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn ghost w100" disabled="True" title="Disabled in the static demo">Log out</button>
+</form>
+</aside>
+<main>
+<div class="topbar">
+<div class="crumbs mono">settings</div>
+<form class="killform">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn danger" disabled="True" title="Emergency stop: the scheduler and every run stop immediately. To pause ONE team instead, use the Squad control on the Patrol page">STOP ALL</button>
+</form>
+</div><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<div class="card">
+<h2>Interface</h2>
+<p class="muted small" title="Hover hints on form fields, action-tree grammar and help cards across the whole panel.">Hover hints everywhere: form field tooltips, tree grammar hints and help cards. Turn them off once you know the panel by heart.</p>
+<form class="row-form">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<label class="row-form" style="gap:6px">
+<input checked="" disabled="True" name="tooltips" title="Disabled in the static demo" type="checkbox" value="1"/>
+      Enable tooltips
+    </label>
+<button class="btn ghost" disabled="True" title="Disabled in the static demo">Save</button>
+<span class="badge green">on</span>
+</form>
+<p class="muted small">Engine limits: <span class="mono" title="Hard fuse per run: on exceeding it the run fails loudly instead of burning quota and API credits.">max 30 actions/run</span> · <span class="mono" title="Operator nesting cap; raise up to 5 via AIA_TREE_MAX_DEPTH in .env.">depth ≤ 3</span></p>
+</div>
+<div class="card">
+<h2>Pride protection</h2>
+<p class="muted small" title="After N consecutive failed runs an AIKI is set to quarantine automatically. Clear Quarantine in Pride releases it and resets the counter.">Auto-quarantine freezes an AIKI after 3 consecutive failed runs (counter reset: any successful run or the Clear Quarantine button in Pride). Disable it while testing broken trees — the failure counter still counts, the pride just does not freeze itself.</p>
+<form class="row-form">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<label class="row-form" style="gap:6px">
+<input checked="" disabled="True" name="auto_quarantine" title="Disabled in the static demo" type="checkbox" value="1"/>
+      Enable auto-quarantine
+    </label>
+<button class="btn ghost" disabled="True" title="Disabled in the static demo">Save</button>
+<span class="badge green">on</span>
+</form>
+</div>
+<div class="card">
+<h2>LLM providers <span class="muted small">— minds of the pride</span></h2>
+<p class="muted small" title="Values saved here live in the encrypted kv store and win over .env immediately — no restart needed. Leave a key field empty to keep the stored one; tick 'remove' to delete it. Keys are never shown in the clear, only masked.">Models, keys and the call timeout for the whole OR-chain, editable right here (v0.4.2). Saved overrides win over .env without a restart; the timeout caps one LLM call (gemini-flash-latest regularly thinks for over a minute — keep it at 120s or higher).</p>
+<form>
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<table>
+<thead><tr><th>Provider</th><th>Model</th><th>API key</th><th>Status</th></tr></thead>
+<tbody>
+<tr>
+<td><b>gemini</b></td>
+<td><input class="mono" disabled="True" name="gemini_model" style="min-width:260px" title="Model id sent to the provider, e.g. gemini-2.5-flash / llama-3.3-70b-versatile / google/gemma-4-31b-it:free" value="gemini-2.5-flash"/></td>
+<td>
+<input autocomplete="off" class="mono" disabled="True" name="gemini_key" placeholder="not set" style="min-width:220px" title="Paste to store a key (Fernet-encrypted at rest); empty = keep the current one. The masked value is never displayed in the clear." type="password"/>
+</td>
+<td><span class="badge grey" title="no key yet: paste one here or set it in .env">no key</span></td>
+</tr>
+<tr>
+<td><b>groq</b></td>
+<td><input class="mono" disabled="True" name="groq_model" style="min-width:260px" title="Model id sent to the provider, e.g. gemini-2.5-flash / llama-3.3-70b-versatile / google/gemma-4-31b-it:free" value="llama-3.3-70b-versatile"/></td>
+<td>
+<input autocomplete="off" class="mono" disabled="True" name="groq_key" placeholder="not set" style="min-width:220px" title="Paste to store a key (Fernet-encrypted at rest); empty = keep the current one. The masked value is never displayed in the clear." type="password"/>
+</td>
+<td><span class="badge grey" title="no key yet: paste one here or set it in .env">no key</span></td>
+</tr>
+<tr>
+<td><b>openrouter</b></td>
+<td><input class="mono" disabled="True" name="openrouter_model" style="min-width:260px" title="Model id sent to the provider, e.g. gemini-2.5-flash / llama-3.3-70b-versatile / google/gemma-4-31b-it:free" value="google/gemma-4-31b-it:free"/></td>
+<td>
+<input autocomplete="off" class="mono" disabled="True" name="openrouter_key" placeholder="not set" style="min-width:220px" title="Paste to store a key (Fernet-encrypted at rest); empty = keep the current one. The masked value is never displayed in the clear." type="password"/>
+</td>
+<td><span class="badge grey" title="no key yet: paste one here or set it in .env">no key</span></td>
+</tr>
+<tr>
+<td><b>timeout, s</b></td>
+<td><input class="mono" disabled="True" max="600" min="10" name="llm_timeout" title="One LLM call, seconds (10..600). Default 120. Applied to every provider in the chain." type="number" value="120"/></td>
+<td class="muted small" colspan="2">default 120s (LLM_TIMEOUT_SEC)</td>
+</tr>
+</tbody>
+</table>
+<button class="btn go" disabled="True" title="Disabled in the static demo">Save LLM settings</button>
+<span class="muted small">chain order (PROVIDER_ORDER): <span class="mono">gemini,groq,openrouter</span></span>
+</form>
+</div>
+<div class="card">
+<h2>Security</h2>
+<table>
+<tbody>
+<tr><td>Hidden panel path</td><td class="mono">panel-demo</td></tr>
+<tr><td>Passphrase</td><td>argon2id, set at first run</td></tr>
+<tr><td>TOTP 2FA</td>
+<td><span class="badge green">enabled</span>
+</td></tr>
+<tr><td>HTTPS-only cookies</td><td>off (enable after HTTPS)</td></tr>
+<tr><td>IP allowlist</td><td class="mono">off</td></tr>
+<tr><td>Session TTL</td><td>30 min, sliding, HMAC-signed cookie</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Maintenance</h2>
+<p class="muted small">Providers in the OR-chain: <span class="mono">none configured</span></p>
+<p class="muted small">NEURO family taxonomy: <span class="mono">Top-10 world AI model families by rating, December 2026</span></p>
+<p class="muted small">Retention: runs older than 30 days are cleaned nightly; trash purges after 7 days. A nightly backup is stored in data/backups (last 7 kept).</p>
+<form>
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/><button class="btn go" disabled="True" title="Disabled in the static demo">Backup now</button>
+</form>
+<table>
+<tbody>
+<tr><td class="muted">No backups yet.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h2>Identity <span class="muted small">— permanent node IDs (TGF)</span></h2>
+<table>
+<tbody>
+<tr><td>tga_ (this AIA)</td><td class="mono">tga_EU7HNA5O</td></tr>
+<tr><td>tgf_ (federation ID)</td><td class="mono">None</td></tr>
+<tr><td>instance_id</td><td class="mono">8036e0f6-****-a22e <span class="muted small">(masked)</span></td></tr>
+<tr><td>pubkey fingerprint</td><td class="mono small wrap">SHA256:73:EE:7F:72:1F:E4:FC:CA:96:26:A7:D7:48:5E:04:5B:B9:59:40:12:0D:09:F6:02:A0:6B:C9:57:65:0E:DC:CC <span class="muted small">(SHA256:73:EE:7F:…)</span></td></tr>
+<tr><td>approval.key</td>
+<td><span class="badge green">ok</span>
+<span class="muted small mono">file:approval.key</span></td></tr>
+<tr><td>creator.key</td><td><span class="badge grey">not pinned</span>
+<span class="muted small mono">offline:creator.key</span></td></tr>
+<tr><td>Federation membership</td><td><span class="badge grey">not joined</span>
+<span class="muted small mono">mode: preview</span></td></tr>
+</tbody>
+</table>
+<div class="row-form" style="margin-top:8px">
+<form>
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn go" disabled="True" title="Disabled in the static demo">Backup identity</button>
+</form>
+<span class="muted small">Encrypted with backup.key (AES-256-GCM) into data/backups/ — identity.json + node.key + approval.key in one bundle.</span>
+</div>
+<p class="muted small" title="TGF §2/§4: ID sovereignty. The federation can at most revoke a certificate — never change a node ID.">There is no "Reset ID" button and no routine command. Changing or deleting IDs is the exclusive right of the <b>Architector = the Creator of this AIA</b>: creator.key (offline) + <span class="mono">TARELGO_CREATOR_UID</span> + the confirm phrase, through the loopback-only <span class="mono">POST /identity/reset</span> door. Losing creator.key means losing the ability to change IDs — the node keeps working.</p>
+</div>
+<div class="card">
+<h2>About</h2>
+<p>TarelGo AIA v1.3.1 — an orchestrator for <b>AIA</b> (master), <b>AIKI</b> (worker agents) and <b>NEURO</b> (chat-based reasoning agents).</p>
+<p>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a> · <span class="mono">https://tarelgo.com</span></p>
+</div>
+<footer class="footer">
+<span>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a></span>
+<span class="mono">tarelgo.com · v1.3.1</span>
+</footer>
+</main>
+</div>
+
+</body></html>

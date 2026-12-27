@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set nav = 'fed' %}
+{% block title %}Ways invitation — TarelGo AIA{% endblock %}
+{% block body %}
+<style>
+  .tg-card{border:1px solid var(--line,#2a2f3a);border-radius:10px;padding:16px 18px;margin:16px 0;background:var(--card,#171b23)}
+  .tg-badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px}
+  .tg-warn{background:#8a4b1b;color:#ffeadd}
+  .tg-kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:14px}
+  .secret{font-family:ui-monospace,monospace;font-size:15px;background:var(--bg,#10131a);
+          border:1px dashed #8a6d1b;border-radius:8px;padding:12px;word-break:break-all;color:#ffe9b8}
+  .tg-muted{color:#8b94a7;font-size:13px}
+</style>
+<div class="tg-card">
+  <h3>Ways invitation <span class="tg-badge tg-warn">secret — shown exactly once</span></h3>
+  <div class="tg-kv">
+    <span>Kind</span><span>{{ inv.kind }}</span>
+    {% if inv.display_name %}<span>Display name</span><span>{{ inv.display_name }}</span>{% endif %}
+    <span>Expires in</span><span>{{ inv.expires_in_hours }} h</span>
+    {% if inv.kid is defined and inv.kid %}<span>New kid</span><span><code>{{ inv.kid }}</code></span>{% endif %}
+    {% if inv.scopes %}<span>Scopes</span><span>{{ inv.scopes | join(', ') }}</span>{% endif %}
+  </div>
+  <p class="secret">{{ inv.invitation }}</p>
+  <p class="tg-muted">Deliver this token to the external party over a secure channel. They redeem it once at
+  <span class="mono">POST /ways/v1/invite/redeem</span> with <span class="mono">{"invitation": "…"}</span>
+  and receive their <span class="mono">tgw_</span> ID + first API key. This view self-destructs on reload:
+  the secret is never stored on this node (only its SHA-256 is, inside the invitation row).
+  {% if inv.kind != 'api-key rotation' %}The external party's provider/agent kinds join this federation as external members automatically.{% endif %}</p>
+  <a class="btn" href="{{ panel }}/federation">Back to Federation</a>
+</div>
+{% endblock %}

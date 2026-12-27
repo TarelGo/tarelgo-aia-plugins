@@ -1,270 +1,455 @@
-# TarelGo AIA Plugins — Free Pack
+# TarelGo AIA
+
+**AIA — Autonomous Intelligence Agents.**  
+A featherweight, self-hosted orchestrator for your personal **Pride** of AI agents — built to execute **any task** through universal **Connects**, scheduled **Trails**, and human-in-the-loop **HITL** control on a cheap VPS.
+
+> **AIA thinks. NEURO reasons. AIKI acts. You decide.**
+
+**Pride (who) + Trails (what) + Connects (where) + HITL (control) = Any task, autonomous & safe.**
 
 ![The pet Trail in 30 seconds: RSS -> NEURO -> guard -> HITL -> publish](docs/pet-trail.gif)
 
-**Free, MIT-licensed plugins for the TarelGo AIA orchestrator.** The pet Trail — one command from clone to a working scenario (see [templates/content-repurposer](templates/content-repurposer)):
-
-```bash
-python3 scripts/template-install.py content-repurposer \
-    --url http://127.0.0.1:8000/<your-hidden-admin-path> --passphrase '...'
-```
-
-Thin kernel, thick plugins: every extension here is a self-contained folder with a `plugin.yaml` manifest and a single `plugin.py`, dropped into your `plugins/` directory and switched on from the admin panel.
-
-Every plugin passes the **14-point beauty & contract checklist** (semver, kernel-schema manifest, entry copyright, README version/license/author, CHANGELOG, tooltips on every config key, wired action functions, tests, secrets hygiene, timeouts, bounded state) — enforced in CI by [tools/audit_plugins.py](tools/audit_plugins.py) since the audit wave ([report](docs/AUDIT-REPORT-1.4.0.md)). The battery: [tests/run_all.sh](tests/run_all.sh) — 58 standalone suites + the fifteen *-connect pytest dirs. The newest wave: **aiki-hands 1.0.0** — the desktop hands of the pride (template-driven mouse/keyboard automation on the operator's own desktop via a token-gated pyautogui sidecar, with a built-in recorder, serial runner, HITL gate, dark deck and forum reporting); **mission-control 2.0.1** hotfixes the ISO-weekday mapping (a Monday mission fired on Sunday).
-
-**The seven words** (the whole vocabulary you need):
+**The seven words** (the whole vocabulary):
 
 | Word | Meaning |
 |---|---|
 | **Pride** | your crew of agents — AIA Prime, AIKI hunters, NEURO advisors |
 | **Trail** | one automation scenario — a JSON action tree a task executes |
 | **Patrol** | the scheduler that fires Trails on windows and schedules |
+| **Connect** | one whitelisted outside service the agents may touch |
 | **NULL1** | the ONE identity sigil of every entity (`NULL1-XXXXX-…-C`) |
 | **Temple** | the memory & reincarnation carrier of the pride |
-| **Nest** | the control plane: up to 5 instances, invites+QR, SSO, limits — [README-NEST.md](README-NEST.md) |
-| **Issuer** | Temple Issuer — the unified NULL1 registry service (`temple-issuer/`) |
+| **Nest** | the control plane over up to 5 instances — [nest/README.md](nest/README.md) |
 
-Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com).  
-Main repo: [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
+Six ready Trails (the pet case above included) install with one command — see [templates/README.md](templates/README.md) and [TRAIL_LIBRARY.md](TRAIL_LIBRARY.md).
 
-> **AIA thinks. NEURO reasons. AIKI acts. Plugins extend.**
-
-**NEW — the composition wave (v1.3.9):** six new opt-in plugins —
-**slack-adapter** (Slack joins the HITL transport family), **broadcast**
-(one draft → every publisher, ONE HITL verdict, idempotent retries),
-**feedback-loop** (self-hosted short links + platform stats →
-`feedback_digest`), **oauth-token-manager** (the publishers' token
-housekeeper with transparent refresh), **eval-runner** (**Trial** —
-golden cases through the REAL trail runner) and **mobile-bridge** (the
-schema-driven UI bridge for TarelGo Mobile). Pack hygiene: `gh_search`
-renamed to `gh_code_search` in tarelgo-github (github-bridge owns
-`gh_search`), tarelgo-desk events declared, and the five bridge
-plugins now use plugin-namespaced secret keys (`courier_gmail_token`,
-`github_bridge_token`, `pridecall_openai_key`, `scribe_*`, `webeye_*`)
-— rename each secret once after pulling. Nest closes its Critical
-CodeQL finding (`py/command-line-injection`) with strict argv gates.
-The core stays untouched.
-
-**NEW — the Nest wave (v1.3.6):** [README-NEST.md](README-NEST.md) — the
-**TarelGo Nest 1.1** control plane (up to 5 instances, invites+QR, SSO JWT,
-limits, audit, **and access WITHOUT any domains: every admin panel on its
-own port of one local IP — perfect for SSH port forwarding**), the
-**Temple Issuer** unified NULL1 registry, the **sso-gate** plugin, and
-temple 3.2 with `issuer_mode=remote`. The core stays untouched.
+Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com)  
+*(neighbors: Gate, Gate AI, Captcha AI, Pay)*
 
 ---
 
-## The pack
+### 📚 Documentation map
 
-### Transports & approvals
-
-| Plugin | Adds | Transport |
-|---|---|---|
-| `telegram-approval` | HITL approvals in Telegram + `telegram_send` tree action | long polling, **no webhook** |
-| `discord-approval` | HITL approvals in Discord + `discord_send` tree action | REST polling, **no gateway** |
-| `telegram-link` | Full assistant bot: `/status`, `/task`, `/ask`, `/remind`, `/approvals`, `approve` / `reject` | long polling, no open ports |
-| `email-link` | Email HITL transport + inbox watcher — verdicts bound to a one-time code mailed with the approval; spoofed `From:` without the code is refused and audited | stdlib sockets (smtplib/imaplib) |
-| `notify-hub` | One queued dispatcher for Telegram, Discord, email, Discourse PM; `notify_send` / `notify_status` | worker thread, SQLite queue |
-| `webhook-hub` | Universal inbound receiver, HMAC required by default (hook without a secret refused + audited), allowlists, caps; `hub_tail` | token-gated `/ingest` door |
-| `slack-adapter` | Slack HITL approvals: `slack_send` / `slack_hitl` (Block Kit cards resolved in place) / `slack_chat_read`; verdicts only from the admin member allowlist | Socket Mode or localhost-only webhook; signing verified fail-closed |
-| `mobile-bridge` | TarelGo Mobile UI bridge: `mobile_catalog` / `mobile_hitl_queue` / `mobile_summary` + a two-factor command door (`hitl_resolve`, `run_action`) | renders `catalog.json` on the phone; kernel ingest door + device token |
-
-### Cross-publishing & feedback
-
-| Plugin | Action | What it does |
-|---|---|---|
-| `broadcast` | `broadcast_plan`, `broadcast_send`, `broadcast_status` | One draft → every publisher, ONE HITL verdict; per-platform idempotency ledger — a retry never double-posts |
-| `feedback-loop` | `utm_make`, `click_stats`, `platform_stats`, `feedback_digest` | Self-hosted short links + read-only platform stats; a dead source is marked DOWN, never crashes the patrol |
-
-### Publishers
-
-| Plugin | Action | Platform | Access |
-|---|---|---|---|
-| `wordpress-publisher` | `wordpress_post` | REST + Application Passwords, draft-first | free |
-| `ghost-publisher` | `ghost_post` | Admin API, stdlib JWT | free |
-| `medium-publisher` | `medium_post` | Medium API | **frozen** — Medium paused new API integrations |
-| `devto-publisher` | `devto_post` | Forem API | free |
-| `hashnode-publisher` | `hashnode_post` | GraphQL `publishPost` | free |
-| `telegram-publisher` | `tg_post` | Bot API channel posts | free |
-| `discord-publisher` | `discord_post` | Incoming webhook | free |
-| `mastodon-publisher` | `mastodon_post` | Statuses with visibility/CW | free |
-| `bluesky-publisher` | `bluesky_post` | ATProto with app password | free |
-| `vk-publisher` | `vk_post` | Wall posts, attachments | free |
-| `x-publisher` | `x_post` | X API v2, OAuth 2.0 | **paid tier** — X API v2 posting needs a paid tier; the plugin refuses loudly (403/429) |
-| `reddit-publisher` | `reddit_post` | Script-app OAuth | **password grant** — script apps only, no OAuth app review |
-| `linkedin-publisher` | `linkedin_post` | Versioned Posts API | **limited** — approval-bound partner access |
-| `utm-link-builder` | `utm_build` | Deterministic UTM tagging, no network | free |
-
-### Commenters
-
-| Plugin | Action | What it does |
-|---|---|---|
-| `x-commenter` | `x_comment` | Replies via `in_reply_to_tweet_id` |
-| `reddit-commenter` | `reddit_comment` | `/api/comment` with `thing_id` targeting |
-| `telegram-comments` | `tg_comment` | Replies in linked discussion group |
-| `discord-comments` | `discord_comment` | Bot-token replies with `message_reference` |
-
-### Listeners & research
-
-| Plugin | Action | What it does |
-|---|---|---|
-| `brand-mention-listener` | `mentions_check` | Keyword ears over configured feeds, digest into `{mentions.text}` |
-| `hashtag-tracker` | `hashtag_check` | Mastodon hashtag timelines + Bluesky `searchPosts` |
-| `discourse-lead-tracker` | `discourse_leads` | Topic authors counted, new participants journaled as lead rows |
-| `rss-reader` | `rss_poll`, `rss_tail` | RSS/Atom parsed with stdlib, per-feed hourly caps |
-| `page-watch` | `page_check`, `page_tail` | SHA-256 over normalized text, triggers task on change |
-| `searxng-search` | `searxng_search` | Web research through your self-hosted SearXNG (no API keys) |
-| `net-doctor` | `net_probe`, `net_dns_check`, `llm_ping`, `disk_check`, `net_report` | DNS/TCP/TLS probes, LLM API liveness (local first — Ollama via LOCAL_LLM_BASE_URL), disk-space sensor for the audit wave |
-| `files-io` | `files_read`, `files_write`, `files_list` | UTF-8 files inside kernel-jailed sandbox |
-
-### Forum bridge
-
-| Plugin | What it does |
+| Document | What's inside |
 |---|---|
-| `discourse-bridge` | Verified webhooks IN (HMAC, dedupe, watch filters, reaction tasks) and reads OUT (`discourse_latest`, `discourse_search`, `discourse_topic`, `discourse_digest`) |
-
-### Memory & identity (the NULL1 sigil ecosystem)
-
-| Plugin | What it does |
-|---|---|
-| `temple` | Memory AND reincarnation: Discourse as the durable Temple (strictly over the API), local SQLite+FTS5 hot cache, write-behind sync queue, PRIMARY-memory snapshots, `temple_reincarnate` (one AIKI or the whole pride), the Vow/Pyre/Warden rituals — and ONE NULL1 identifier per entity (v3.1 anti-spoofing: a foreign declaration is refused) |
-| `sigil-directory` | NULL1 Directory — the white pages: the entity catalog (sigil ↔ agent ↔ class, store/denial counters) built PASSIVELY from temple bus events; zero polling, zero network |
-| `sigil-reputation` | NULL1 Reputation — the trust ledger: good (stores/exports) vs bad (quarantines/leaks/denied) → clean/watch/flagged/trusted verdicts + decay for patrol trees; observes, never decides |
-| `null1-nexus` | NULL1 Nexus — the REGISTRY OF PRIMARY NULL1 RECORDS (the "starting zero"): every entity's starting prompt is stored and reachable again via `nexus_reincarnate` (system failure, data destruction, conscious reboot); invite intake via NXS claim codes, QR-encoded access codes (vendored segno, zero network), `$NULL1` tier ladder, 18 `nexus_*` actions. Ships disabled |
-
-### Security (default ON, fail-closed)
-
-| Plugin | What it does |
-|---|---|
-| `prompt-injection-guard` | Spotlights untrusted chunks, canary tokens, pattern detectors, optional LLM judge |
-| `security-audit` | Append-only JSONL decision journal — rotated by size (TARELGO_AUDIT_MAX_MB, default 100 MB), archived, never deleted by default; v1.2 lifts the writer's NULL1 onto a top-level `sigil` column on every line |
-| `dlp-redaction` | Secret/PII detectors across input, output, tool params, tool results; v1.1 keys PER-NULL1 policies on the writer's declaration in temple_store/temple_put (`sigil_policies`) |
-| `resource-limiter` | OWASP LLM10 governor: per-run budgets, global daily token cap, HITL overflow |
-| `tool-call-policy-enforcer` | Deterministic pre-execution rules, baseline metadata/traversal blocks, param cleaning |
-| `behavioral-anomaly-detector` | Per-agent behavioral fingerprint drift sensor |
-| `security-regression-runner` | Replays known attacks against live chains via `sec_regress` |
-| `memory-guard` | Screens `store` writes for poisoned memory, provenance + `mem_restore` |
-| `plugin-supply-chain-guard` | SHA-256 pinning of manifests/entries, risky permission combos |
-| `multimodal-preprocessor` | Extracts/screens hidden text in media & docs |
-| `compliance-evidence-chain` | Hash-chained JSONL with self-assessed OWASP Agentic labels, `evidence_verify` (archives included), `evidence_bundle`, `evidence_size`; rotation archives the journal, the chain continues across rotations |
-| `session-isolation-guard` | Cross-session leak detection: `observe` / `isolate` |
-| `text-guard` | Local zero-network filter (banned words/domains/regexes, links, CAPS, length) |
-
-### Onboarding & composition
-
-| Plugin | What it does |
-|---|---|
-| `service-onboarder` | Registration checklists for GitHub, Telegram, Discord, Notion, Google Cloud, SMTP, Mastodon, Bluesky, OpenAI, Anthropic, Discourse; `onboard_verify` against official whoami endpoints |
-| `task-composer` | `compose_guide` → LLM drafts plan → `compose_validate` against frozen kernel contract → `compose_submit` turns approved plan into real task |
-| `oauth-token-manager` | `oauth_register` / `oauth_refresh` / `oauth_status` / `oauth_revoke` — PKCE, reuse detection, transparent 401-refresh hook; token values never leave the encrypted store |
-| `eval-runner` | **Trial**: golden cases through the REAL kernel trail runner, five judges, honest `eval_compare`, separate daily eval budget, fail-closed injection screening |
-
-### Observability
-
-| Plugin | What it does |
-|---|---|
-| `tarelgo-logs` | Flight recorder with a search engine and a cleaning crew: one rotated JSONL stream with kernel event bus capture + a local FTS5 accelerator (`log_search` over the full corpus incl. .gz archives, `log_reindex`), the writer's NULL1 + event kind on every record, `log_gc` retention (TTL per level, compaction, `max_total_mb` quota, security_audit/compliance_evidence never deleted — only archived) and the reading deck (`log_group_by`, `log_summary`, `log_context`, `log_follow`) |
-| `null1-core` | NULL1 flight deck — the entity-centric viewer + retention manager over the logs: per-entity capsules with late-arrival identity backfill, the «entity → day → events» tree (`null1_logs`), summary/tail/export, `null1_gc` with retention PER CLASS (CORE/PLUGIN/OTHER) + per-entity MB quotas; never-delete kinds archived, cleanup audited via `custom.logs.pruned`; recorder down ⇒ DEGRADED, the deck keeps serving. Ships disabled |
-
-### Network access (SSH tunnels)
-
-| Plugin | Adds | Transport |
-|---|---|---|
-| `tunnel-keeper` | SSH port forwarding supervisor — the domain-free way to reach admin panels on plain ports (Nest port mode 8001-8099, Temple Issuer 9100, any server): tunnels configured once, kept up by a supervisor thread (auto_up, backoff, max_restarts), every forward TCP-verified (`tunnel_check`), surviving ssh children adopted by pid, `tunnel_command` prints the copy-paste line, snapshot export/import; `custom.tunnel.*` | local `ssh -N -L` children of the kernel — argv gates (the Nest 1.1 barrier), key auth only (BatchMode), no shell; a dark sidecar panel (`tunnel_board.py`, token on 127.0.0.1) with one-click open links like `http://127.0.0.1:8001/<panel-path>/` |
-
-
-### Protocol
-
-| Plugin | What it does |
-|---|---|
-| `mcp-bridge` | **MCP native**: connect any Model Context Protocol server over Streamable HTTP or local stdio (`mcp_ping`, `mcp_tools`, `mcp_call`) |
-
-### Reference
-
-| Plugin | What it does |
-|---|---|
-| `example-hello` | Minimal reference skeleton: `hello_ping` action, config + tooltip pattern, load/unload greetings |
+| **README.md** *(this file)* | Paradigm, architecture, install, security, core concepts |
+| [QUICKSTART.md](QUICKSTART.md) | From zero to your first useful agent in 15 minutes |
+| [RECIPES.md](RECIPES.md) | 5 real-world Connects recipes (Notion, Google Sheets, Solana, page-watch, Telegram) |
+| [PLAYBOOKS.md](PLAYBOOKS.md) | Full scenario playbooks: forum swarm, outreach, conversation, onboarding, flight recorder |
+| [PLUGINS.md](PLUGINS.md) | Full catalog of 72 bundled plugins |
+| [OPEN_CORE.md](OPEN_CORE.md) | Free vs Pro vs Enterprise matrix + roadmap |
+| [SECURITY.md](SECURITY.md) | Vulnerability reporting policy and OS hardening checklist |
+| [docs/PLUGIN_API.md](docs/PLUGIN_API.md) | Plugin contract (API 2.1) |
+| [docs/SKILL_CONTRACTS.md](docs/SKILL_CONTRACTS.md) | Five skill contracts for publishers/listeners |
+| [TarelGo Standards](https://github.com/TarelGo/tarelgo-standards) | The open standards AIA speaks: TRAIL/CONNECT/PROFILE (TGS-1..3) + Skill Pack / Agent Door / Ingest (TGS-4..6) |
 
 ---
 
-Each plugin folder carries its own `README.md` with setup steps, security notes and expected load.  
-Nothing here phones home: every plugin declares a hard network allowlist (most ship with an **empty** one) and keeps secrets in AIA's Fernet-encrypted namespace.
+## Paradigm
+
+TarelGo AIA is not a chatbot calculator, not a heavy cloud platform, and not a code-only framework. It is your **personal team of AI agents** with universal hands.
+
+- **Pride, not a herd.** Agents are structured roles with hierarchy: a master **AIA (Prime)**, worker **AIKI (Hunters)**, and reasoning **NEURO (Advisors)**.
+- **Connects are universal hands.** Agents are not locked to one service. A Connect is a gateway to any external world: REST API, database, forum, social network, CRM, webhook, file system, or blockchain node.
+- **Trails (Action Trees) are the logic.** `THEN`, `IF/ELSE`, `OR`, `XOR` chains turn Connects and LLM reasoning into autonomous work.
+- **The Human is the Leader.** Agents draft, research, and prepare; irreversible actions require human approval (HITL). Silence never approves.
+- **Thin kernel, thick plugins.** Core stays lean (~150–200 MB RAM, FastAPI + SQLite + APScheduler, no Docker). Everything heavy or platform-specific lives in capability-scoped plugins.
+- **Open Core & fail-closed security.** The free MIT core is complete. Security, audit, DLP, prompt-injection defense, and plugin supply-chain guards are built in, not bolted on.
 
 ---
 
-## Install
+## Why this exists
 
-### Manual install (from the shell)
+- **ChatGPT is a calculator.** It answers, but does not act 24/7, does not keep long-term operational context, and is not connected to your services.
+- **Corporate orchestrators (Dify, n8n, Flowise, Grok Bot) are heavy.** Subscriptions, cloud lock-in, gigabytes of RAM, and your data living on someone else's server.
+- **Frameworks (CrewAI, LangGraph) are for developers.** You write glue code from scratch before getting any real automation.
+- **TarelGo AIA is the off-road vehicle with universal hands.** Runs next to heavier apps on a cheap VPS: **no Docker**, roughly **150–200 MB RAM**, SQLite-backed, and powered by an **OR-chain across LLM providers** (local Ollama first, then the free Gemini → Groq → OpenRouter tiers) until first success, with per-provider model/key overrides editable at runtime.
+
+---
+
+## Live demo (static walkthrough)
+
+Every page below is a **static preview with sample data** (v1.3.1): same layout, same design tokens as the real admin panel, but every action is disabled.
+
+| Page | Preview |
+|---|---|
+| Demo hub | <https://tarelgo.com/aia/> |
+| Dashboard (Command Deck) | <https://tarelgo.com/aia/demo_admin_panel/> |
+| Connects | <https://tarelgo.com/aia/demo_connects/> |
+| Tasks | <https://tarelgo.com/aia/demo_tasks/> |
+| Pride · AIKI | <https://tarelgo.com/aia/demo_aiki/> |
+| Pride · NEURO | <https://tarelgo.com/aia/demo_neuro/> |
+| Patrol | <https://tarelgo.com/aia/demo_watch/> |
+| Journal | <https://tarelgo.com/aia/demo_runs/> |
+| Events | <https://tarelgo.com/aia/demo_events/> |
+| Chat | <https://tarelgo.com/aia/demo_chat/> |
+| Plugins | <https://tarelgo.com/aia/demo_plugins/> |
+| Forge | <https://tarelgo.com/aia/demo_forge/> |
+| Skills | <https://tarelgo.com/aia/demo_skills/> |
+| Federation | <https://tarelgo.com/aia/demo_federation/> |
+| API | <https://tarelgo.com/aia/demo_api/> |
+| Cleanup | <https://tarelgo.com/aia/demo_cleanup/> |
+| Settings | <https://tarelgo.com/aia/demo_settings/> |
+
+---
+
+## Inside the panel (fresh screenshots)
+
+Snapshots of the running panel — the full-resolution set lives in
+[`docs/screenshots/`](docs/screenshots/), and **every plugin's README embeds
+its own panel card** (all 72 plugins).
+
+| Command Deck | Plugins (72 loaded) |
+|---|---|
+| ![Command Deck](docs/screenshots/panel/dashboard.png) | ![Plugins](docs/screenshots/panel/plugins.png) |
+| **Journal** | **Federation** |
+| ![Journal](docs/screenshots/panel/journal.png) | ![Federation](docs/screenshots/panel/federation.png) |
+
+---
+
+## The Nest wave — many instances, one nest
+
+[nest/](nest/) (the **TarelGo Nest** control plane) and [temple-issuer/](temple-issuer/) (the **unified NULL1 registry**) ship next to the frozen core: up to **5 independent AIA instances**, invites with QR, one-click SSO (self-contained JWT, one-time jti), per-instance RAM/CPU limits on systemd units, full audit, backups — with a dark RU/EN dashboard. **Access WITHOUT any domains**: `access_mode: port` gives every admin panel its own port on one local IP — built for `ssh -L` port forwarding. The core stays untouched (v1.3.2). See [nest/README.md](nest/README.md).
+
+---
+
+## The Pride & Connects
+
+| Role | Who it is | What it does |
+|---|---|---|
+| **AIA Prime** | Master / Manager | Strategy, drafting task lists, coordinating squads, reporting to the Leader |
+| **AIKI Hunter** | Worker agent | Holds Connects, executes Action Trees during patrol windows, gathers results |
+| **NEURO Advisor** | Reasoning agent | Chat-created advisors tagged by top-10 world AI model family; analyzes, summarizes, translates |
+| **Leader (Human)** | Owner / Вожак | Sets Trails, approves irreversible actions via HITL, holds the Kill Switch |
+| **Connects** | Universal gateways | REST/HTTP, internal microservices, Gate AI proxy, webhooks, files, blockchain/Solana signer |
+
+Core concepts:
+
+- **Pride** — the agent family as a whole.
+- **Patrol** — the autonomous schedule (bindings, windows, deterministic jitter, runs/day, weekdays).
+- **Trail / Action Tree** — the executable logic (`THEN`, `AND`, `OR`, `XOR`, `IF/ELSE`, guards).
+- **Squads** — team labels on agents; pause/release one squad without stopping the whole Pride.
+- **Signals (Events)** — the event bell: missed patrols, failures, quarantine, proposals.
+- **Chronicles (Journal)** — full run history: tree trace, provider chain, tokens, duration, errors.
+- **Council (Chat)** — talk through the provider chain and save useful profiles into the Pride.
+
+---
+
+## Core features
+
+- **Connects (universal access):** protocol (`http`/`https`), host, port, path, API key (Fernet-encrypted, masked like `sk-****7f3a`), per-connect domain whitelist and daily quota, one-click connection test, `public` / `internal` network types, optional Host header override, **TarelGo Ecosystem Connector** (Gate AI proxy), agent identity via `X-Agent-Key` / `X-Agent-Username`.
+- **Action Trees (Trails):** `THEN`, `AND`, `OR`, `XOR`, `IF/ELSE`, `NOT`, `NOR`, `NAND`; configurable nesting depth; dry-run; hard execution fuse; per-action watchdog; rich variables (`{text}`, `{response.field.sub}`, `{search.results.0.url}`, `{status_code}`, plugin outputs); variables survive HITL pauses.
+- **Patrol & Squads:** live day-plan, missed patrols turn red, auto-quarantine after 3 consecutive failures, Clear Quarantine, squad pause/release from Patrol page or chat (`/squad <name> off|on`).
+- **HITL (Human-in-the-loop):** `wait_approval` pauses a run, serializes interpreter stack, resumes on Approve/Reject from Telegram / Discord / Email / panel; silence = REJECT; verdict application is serialized against race conditions.
+- **AI safety & guardrails:** idempotency ledger, `max_per_day`, `max_per_topic`, instance-wide `pride_cooldown_min`, propose-mode (`require_approval: true`), 429 respect (`Retry-After` once, capped), conversation memory (`last_posts: N`), configurable LLM timeouts.
+- **Observability:** Journal with full tree trace and first failing action detail; flight recorder (`tarelgo-logs`) with `log_search`, `log_health`, `log_export`, `log_wipe`; Cleanup with filters, 7-day trash restore, pre-mass-delete backup, never-pruned `audit_log`.
+- **Kill switch:** panel button or `/stop`, `/go` from chat; every flip lands in Events + Audit Log.
+- **Plugins (API 2.1) & MCP:** manifest-driven, capability-scoped, worker-pool execution with hard timeouts and `degraded` flag; token-gated `POST /ingest/<plugin>` webhook door; security decision hooks; event bus; data provenance; `provider_select` (dynamic provider spec pinning — the Ways building block; the only Pro-tier hook in the kernel); **MCP native** via `mcp-bridge` (Streamable HTTP + local stdio).
+- **TarelGo Skill Pack 1.0 & external agents:** skills are data, never code — `SKILL.md` bundles in the `tarelgo-skill/1.0` format (signed with ed25519, auto-quarantined on drift, admin-reviewed before agents see them); skills travel between instances as signed `.tskill` artifacts (`tarelgo-artifact/1.0` — bundle + manifest + detached signature, tamper-refusing export/import via panel or `/api/v1/skills` doors); external AI agents drive the instance through OAuth 2.1 + PKCE `/api/v1` doors (tasks, approvals, skills, events and the plugin catalog — `GET /api/v1/plugins`, the count derived at call time); every external door identifies itself (`X-TarelGo-AIA`, `User-Agent: TarelGo-AIA/<version>`), so a TarelGo skill or API is recognizable anywhere.
+- **GitHub for the pride (`tarelgo-github`):** read repos/files/branches, push one-file commits, open/comment/merge PRs, manage issues and releases, search GitHub — and signed webhooks (HMAC fail-closed, retry dedupe) hand issues/PRs/pushes/releases off into REAL kernel tasks.
+- **Forge (visual plugin constructor):** drag blocks on a canvas at `/forge`, press Export — get a ready plugin package (manifest, runnable hook skeletons, a `tarelgo-skill/1.0` procedure, tests, sha256 MANIFEST.json); graphs are data, generation is Jinja2-only, auto-HITL enforces approvals before side effects, `Trail` exports `tarelgo-trail/1.0` (see [TarelGo Standards](https://github.com/TarelGo/tarelgo-standards)).
+- **Interface:** sidebar ordered by daily usage, hover tooltips on every field, copy-paste JSON examples, one-click template autofill, sortable tables, live UTC clock, brand mark linking to Dashboard.
+
+Full plugin catalog: [PLUGINS.md](PLUGINS.md).  
+Plugin contract: [docs/PLUGIN_API.md](docs/PLUGIN_API.md).
+
+---
+
+## Federation & TarelGo Hub (1.2.0)
+
+Any copy of AIA can now be a **TarelGo Hub**. Its owner creates a federation
+(one click — the owner alone holds that right), and any other aia-service
+copy on the internet **joins** it through a signed handshake (Ed25519:
+hello -> challenge -> proof -> accept -> certificate). Members keep the
+membership alive with signed heartbeats, discover each other, verify
+certificates through a public verify-URL — and can leave at any time
+(kill-switch). The data model carries `tga_` / `tgf_` identities, signed
+membership certificates and an append-only SHA-256 hash-chain ledger.
+
+- Panel -> **Federation** — create, rename (exactly once), join, leave,
+  download the certificate, encrypted identity backup.
+- `/.well-known/tarelgo-hub.json` — the public door other owners join with
+  (forward `/hub/*` and `/.well-known/*` through your reverse proxy).
+- `TARELGO_FEDERATION_MODE`: `preview` (data only, default) / `core`
+  (the Hub network is on) / `off`.
+- Plugins **tarelgo-hub** and **diagnostics-station** ship installed but
+  DISABLED — enable them on the Plugins page when you want the actions.
+
+Wire protocol and the security model: [README-FEDERATION.md](README-FEDERATION.md).
+
+## Ways Hub (1.3.0) — external participants (tgw_)
+
+External orchestrators of LLM, external providers and agents join the
+federation through one-shot steward invitations: API keys (kid/jkt,
+rotation + reuse detection) and OAuth 2.1 + PKCE (S256, one-shot code,
+refresh rotation whose reuse revokes the family). The door
+(`/ways/v1/*`) is a read-only sandbox with per-tgw_ quotas, and every
+call is ledger-recorded with `via=direct|gate_ai_proxy`. Opt-in:
+`TARELGO_WAYS_HUB_ENABLED=1` + core mode, else 503 ways_closed.
+Panel -> Federation -> **Ways Hub**. Wire protocol:
+[README-WAYS.md](README-WAYS.md).
+
+## Quick Start (15 minutes)
 
 ```bash
-git clone https://github.com/TarelGo/tarelgo-aia-plugins.git
-cd tarelgo-aia-plugins
-make install                 # copies every plugin folder into ~/tarelgo-aia/plugins
-                             # (set PLUGINS_DIR=/path/to/aia/plugins to override)
+curl -fsSL https://raw.githubusercontent.com/TarelGo/tarelgo-aia/main/install.sh | bash
 ```
 
-Then restart the AIA service (or reload the plugins from the panel). Prefer a single plugin? Copy just its folder — each is self-contained.
+Press **Enter** at every question to accept the default. When it finishes, the installer prints:
 
-### From the admin panel
+- the panel URL (something like `http://127.0.0.1:8000/panel-xxxxxxxx`),
+- the SSH-tunnel line,
+- the update command.
 
-1. Copy the plugin folder into your AIA installation's `plugins/` directory (same place where `example-hello` lives out of the box).
-2. AIA admin panel → **Settings → Plugins** → enable the plugin.
-3. Fill the fields the manifest renders (bot token, chat / channel id, allowed user ids) and hit save — secrets are encrypted at rest.
-4. Enable the approvals capability by adding the plugin's transport action to your trees, or wire `wait_approval` verdicts through chat.
+Open `http://127.0.0.1:8000/<your hidden panel path>` — the first-run setup wizard asks for a passphrase (16+ chars) and TOTP enrollment. Demo data (a safe loopback connect, 2 AIKI, 1 NEURO, 2 tasks) is seeded automatically.
 
-**Compatibility:** TarelGo AIA >= v0.3.5, Plugin API >= 1.2  
-*(v1.1.0 of the pack adds `tip:` hover tooltips on every config field of the Plugins page; older cores reject the manifests with a clear message — upgrade the kernel first).*
+Add provider keys to `.env` (any subset works — the chain skips the empty ones), or later through the panel: **Settings → LLM providers**.
 
-A plugin never brings its own dependencies — transports use Python stdlib only.
+**Fully offline:** set `LOCAL_LLM_BASE_URL=http://127.0.0.1:11434` (+ `LOCAL_LLM_MODEL`, e.g. `llama3.1`) and a local Ollama / llama.cpp / vLLM server takes the FIRST slot of the OR-chain — the pride runs Patrols with zero cloud keys. net-doctor's `llm_ping` watches the local server too.
+
+```env
+GEMINI_API_KEY=...
+GROQ_API_KEY=...
+OPENROUTER_API_KEY=...
+```
+
+Production: `deploy/tarelgo-aia.service` + `deploy/nginx.conf.example`. `/health` is the unauthenticated liveness probe.
 
 ---
 
-## Write your own
+## Install on a VPS — one line
 
-The full contract — capability scopes, hook lifecycle, action registration, timeouts, the *degraded* flag — is specified in [PLUGIN_API.md](PLUGIN_API.md).
+The whole Pride lives on ONE small box next to your other apps. Copy ONE line into a fresh server, answer a few questions — **Enter accepts the default every time** — and the panel is running.
 
-The smallest complete example is [`example-hello`](plugins/example-hello); the approval plugins show the full free tier in action: network allowlist, encrypted secrets, config forms, HITL transports.
-
-House rules for a plugin PR:
-
-- manifest-driven only,
-- stdlib-only dependencies,
-- empty-or-minimal network allowlist,
-- every user-visible string attributed in the journal,
-- README in international English.
-
-## Tests
-
-The security-wave plugins ship standalone suites (no kernel needed):
+**Once** (Ubuntu 22.04+ / Debian 12+ recommended; ~2 GB RAM is plenty; no Docker, no new open ports by default):
 
 ```bash
-make test          # or: bash tests/run_all.sh
+curl -fsSL https://raw.githubusercontent.com/TarelGo/tarelgo-aia/main/install.sh | bash
 ```
 
-Twenty-five suites must print ALL GREEN: the email-link one-time-code verdict, the webhook-hub fail-closed HMAC gate, the audit rotation wave, the fail-closed source scan, the NULL1 wave (sigil-directory, sigil-reputation, the security-audit `sigil` column, dlp per-NULL1 policies, null1-core), the log-deck wave (tarelgo-logs v1.3), the Nest wave — issuer service, Nest service (51 checks), sso-gate, temple remote mode, Nest logging — the Nest **port mode** (17 checks: domain-free access, SSH-tunnel redirects, deep panel links, proxy fragments skipped), and the **tunnel-keeper** wave (146 checks: the argv gates, the exact argv list, CRUD + caps, the fake-ssh lifecycle, reconcile give-up, adoption, panel ops, snapshots, the action layer and the sidecar over real HTTP). The temple suites run with pytest against a fake kernel + fake Discourse (see `plugins/temple/README.md`).
+Read before pipe:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/TarelGo/tarelgo-aia/main/install.sh -o install.sh && less install.sh && bash install.sh
+```
+
+With parameters (note `-s --`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/TarelGo/tarelgo-aia/main/install.sh | bash -s -- \
+  --path /opt/tarelgo-aia --port 8000 --timezone Europe/Berlin --no-demo
+```
+
+### What it asks (Enter = default)
+
+| Question | Default | Meaning |
+|---|---|---|
+| Install path | `/opt/tarelgo-aia` (root) · `~/tarelgo-aia` (user) | where repo, venv, data live |
+| Port | `8000` | panel port; busy port refused with hint |
+| Listen address | `127.0.0.1` | private by default — reach via SSH tunnel or nginx; "no" binds `0.0.0.0` with warning + firewall hint |
+| Timezone | server TZ | scheduler windows and patrol plans follow it |
+| Demo data | yes | safe loopback connect, 2 AIKI, 1 NEURO, 2 tasks seeded |
+| systemd service | yes | auto-start + `journalctl -u tarelgo-aia` |
+| LLM API key | skip | optional Gemini / Groq / OpenRouter key (hidden input); add more later in Settings |
+
+**Never asked in terminal:** admin passphrase and TOTP secret are created in the BROWSER on first visit (first-run wizard). Hidden panel path (`AIA_ADMIN_PATH`) is generated and printed at the end (`grep AIA_ADMIN_PATH /opt/tarelgo-aia/.env`).
+
+### What it does, in order
+
+1. **Pre-flight** — OS, git, Python ≥ 3.10 (+ `python3-venv`), 500 MB free disk, RAM/swap advice, port probe; installs missing apt packages (unless `--no-apt`).
+2. **Refuses dangerous targets** — system dirs, non-empty folders, existing install (offers UPDATE via `deploy-my.sh`).
+3. **Clones** repo (`--repo URL --ref branch-or-tag` supported).
+4. **Builds `.venv` + pip** — root installs run pip as unprivileged system user `aia`; venv never root-owned.
+5. **Writes `.env` (0600)** — host, port, timezone, hidden panel path, demo seed, keys; `data/` is `0700`.
+6. **Installs hardened systemd unit** — `ProtectSystem=strict`, empty capability set, `MemoryMax=300M`, `--proxy-headers --forwarded-allow-ips=127.0.0.1`. Home install relaxes only `ProtectHome=read-only`.
+7. **Waits up to 90 s for `/health`**, prints panel URL, SSH-tunnel line, update command. Exit codes: `0` installed · `1` refused · `2` clone/network failure · `3` health check failed.
+8. **`--dry-run`** resolves every question, prints plan, touches nothing.
+
+Flags win over env, env over interactive asks:  
+`--path --port --bind --timezone --demo/--no-demo --service/--no-service --service-name --run-as --repo --ref --gemini-key --groq-key --openrouter-key --public-url --no-apt --yes --dry-run`.  
+Env twins: `AIA_PATH AIA_PORT AIA_BIND AIA_TIMEZONE AIA_DEMO_SEED AIA_REPO AIA_REF AIA_SERVICE_NAME AIA_RUN_AS` (+ `*_API_KEY`). Cron/CI: `--yes`.
+
+### Manual install (from git)
+
+No one-liners, you drive every step:
+
+```bash
+git clone https://github.com/TarelGo/tarelgo-aia.git tarelgo-aia
+cd tarelgo-aia
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # then edit: host, port, AIA_ADMIN_PATH, keys
+.venv/bin/uvicorn aia.web.app:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/<AIA_ADMIN_PATH>` for the first-run wizard. For the bundled plugin pack (the same folders under `plugins/`) nothing else is needed — they ship with the repo; to work ON the pack itself, see the
+[plugin-pack repo](https://github.com/TarelGo/tarelgo-aia-plugins) (`make install`, `make test`).
+
+### First login
+
+Panel listens on `127.0.0.1` by default. From your laptop:
+
+```bash
+ssh -L 8080:127.0.0.1:8000 you@your-server.example
+```
+
+Open `http://localhost:8080/<panel-path printed by installer>` — setup wizard asks passphrase (16+ chars) + TOTP 2FA. Demo data is in place; add provider keys in **Settings → LLM providers**, connect Telegram bot on Plugins page (long polling, no open ports), and the Pride is yours.
+
+### Production checklist
+
+1. TLS in front: `deploy/nginx.conf.example` (certbot; pins `X-Forwarded-For $remote_addr` so login limiter sees real client IP).
+2. After HTTPS: `AIA_HTTPS_ONLY=1` and `AIA_PUBLIC_URL=https://your-domain.example` in `.env`, then `sudo systemctl restart tarelgo-aia`.
+3. Optional: `AIA_IP_ALLOWLIST` (comma-separated client IPs). Hidden panel path stays hidden.
+4. Service capped at `MemoryMax=300M`.
+
+## Deploy on a VPS — one line
+
+Every next update of an existing install:
+
+```bash
+sudo bash /opt/tarelgo-aia/deploy-my.sh --yes
+```
+
+Finds install, takes single-instance lock, backs up code + SQLite DB into `backups/` (5 kept), merge-pulls (always `--no-rebase`), refreshes venv only if `requirements.txt` changed, fixes permissions (`.env` 600, `data/` 700, `master.key` 600), restarts, watches `/health`; auto-rolls back to previous commit if health fails.
+
+Flags: `--dir PATH`, `--service NAME`, `--branch NAME`, `--health-url URL`, `--health-timeout N`, `--pip`/`--skip-pip`, `--no-backup`, `--no-rollback`, `--force`, `--dry-run`, `-y/--yes`.  
+Env: `AIA_DIR`, `AIA_SERVICE`, `AIA_BRANCH`, `AIA_HEALTH_URL`. Exit codes: `0` deployed, `1` refused, `2` git failure, `3` deploy failed.
+
+### Uninstall
+
+```bash
+sudo systemctl disable --now tarelgo-aia
+sudo rm /etc/systemd/system/tarelgo-aia.service && sudo systemctl daemon-reload
+tar -czf ~/aia-data-backup.tar.gz -C /opt/tarelgo-aia data .env
+sudo rm -rf /opt/tarelgo-aia
+```
 
 ---
 
-## Changelog
+## Security posture (the panel must be hostile to strangers)
 
-- **1.3.10** — the windows bundle wave: **tunnel-keeper 1.0.0** (SSH port forwarding supervisor — the domain-free way to reach admin panels on plain ports; one supervisor owning every ssh child, argv gates, key auth only, auto_up with backoff, TCP verification, a dark sidecar panel with one-click open links) + the **Windows 10 offline bundle** recipe (embedded Python, all 86 plugins, START-AIA.bat). See [CHANGELOG.md](CHANGELOG.md).
-- **1.3.6** — the "final polish" wave: **Nest 1.1 port mode** (access WITHOUT domains — every admin panel on its own port of one local IP, built for SSH port forwarding; `access_mode: subdomain | port | both`), the **template library** (6 one-command Trails incl. the pet case, `scripts/template-install.py`), **Ollama offline mode** (net-doctor pings the local LLM first), honest publisher **Access column**, the pet-case GIF, glossary, ROADMAP (feature freeze), CODEOWNERS. See [CHANGELOG.md](CHANGELOG.md).
-- **1.3.5** — the Nest wave: **TarelGo Nest 1.0** control plane (logins/invites+QR/instances/systemd provisioning/SSO JWT/limits/audit/backups, dark RU/EN dashboard), **Temple Issuer 1.0** (the unified NULL1 registry, idempotent issue), **sso-gate 1.0** (instance-side SSO receiver), **temple 3.2** (issuer_mode remote, local sigils = disposable cache), flat grep-first logging everywhere, deploy units + installer, +114 test checks. See [CHANGELOG.md](CHANGELOG.md).
-- **1.3.4** — The log-deck wave: logs you can actually read. tarelgo-logs 1.3 gains a SQLite FTS5 search accelerator (full-corpus search incl. the .gz archives, `log_reindex` healing), the writer's NULL1 + event kind on every record and a real cleaning crew (`log_gc`: TTL per level, compaction, `max_total_mb` quota, never-delete kinds archived, every pass audited via `custom.logs.pruned`). NEW plugin `null1-core` — the entity-centric flight deck: per-NULL1 viewer (records + the «entity → day → events» tree, summary, export) with retention PER CLASS (CORE/PLUGIN/OTHER) and per-entity MB quotas. security-audit 1.2.1 journals the cleanup notices. See [CHANGELOG.md](CHANGELOG.md).
-- **1.3.3** — Temple 3.1 (the sigil ecosystem): the pack catches up with the Temple — NULL1 naming convention everywhere (field `sigil`, value `NULL1-…`, humans read NULL1), anti-spoofing on temple writes with the new `custom.temple.denied` event, per-NULL1 DLP policies (dlp-redaction 1.1), the `sigil` column on every audit line (security-audit 1.2) and TWO new passive plugins: `sigil-directory` + `sigil-reputation`. Temple 3.0 itself is the Discourse synthesis: write-behind sync queue, recall parity, reincarnation on a fresh instance, PII redaction + leak-guard. See [CHANGELOG.md](CHANGELOG.md).
-- **1.3.1-security1** — the fail-closed wave: email-link verdicts bound to one-time codes (spoofed `From:` without the code refuses + audits), webhook-hub HMAC required by default (breaking change for hooks without a secret), audit journals rotated to an archive and never deleted by default (`TARELGO_AUDIT_MAX_MB`), net-doctor `disk_check`, refusal audit events in the transports. See [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
-- **1.1.0** — Plugin API 1.2: every config key in `plugin.yaml` now carries a `tip:` shown as a hover tooltip next to its field on the Plugins page (61 fields across both packs); `example-hello` demonstrates the config + tip pattern; requires TarelGo AIA >= v0.3.5.
-- **1.0.0** — initial free pack: reference plugin + Telegram/Discord approval transports (Plugin API 1.1).
+1. Hidden panel path (`AIA_ADMIN_PATH`) — anything else answers plain 404.
+2. Passphrase hashed with **argon2id**.
+3. **TOTP 2FA** (RFC 6238), encrypted secret, QR + otpauth URI at setup.
+4. Login rate limiting: 5 fails → 15 min block, exponential escalation.
+5. **HMAC-signed session cookie**: HttpOnly, SameSite=Strict, Secure flag (`AIA_HTTPS_ONLY=1`), 30-minute sliding TTL, scoped to hidden path. Optional "Keep me signed in" (`AIA_SESSION_REMEMBER_DAYS`, default 30).
+6. **CSRF tokens** on every POST.
+7. Optional client-IP allowlist (`AIA_IP_ALLOWLIST`).
+8. Secrets encrypted with Fernet (`master.key`, 0600).
+9. Full **audit log** of admin actions.
+10. Outbound HTTP locked to per-connect domain whitelists (`internal` network type opens loopback/private deliberately; disable via `AIA_ALLOW_INTERNAL_NETWORKS=0`). Plugin network capabilities declared per manifest.
+11. **Agent-side security wave (v0.6.0+):** kernel marks external chunks as untrusted data; decision hooks (`before/after llm_call`, `before/after tool_call`), versioned event bus, per-plugin failure policy. Bundled default-ON fail-closed guards:
+    - `prompt-injection-guard` (OWASP LLM01/02/07: spotlighting, canary tokens, pattern detectors, optional LLM judge, flag/block modes).
+    - `security-audit` (append-only JSONL decision journal with rotation).
+    - `dlp-redaction` (secret/PII detectors across input, output, tool params, tool results; observe/protect/strict).
+    - `resource-limiter` (OWASP LLM10: per-run budgets for LLM/tool calls/tokens, global daily budget, HITL overflow).
+    - `tool-call-policy-enforcer` (deterministic pre-execution rules, baseline metadata/traversal blocks, param cleaning).
+    - `behavioral-anomaly-detector` (per-agent behavioral fingerprint drift sensor).
+    - `security-regression-runner` (replays known attacks against live chains via `sec_regress`).
+    - `memory-guard` (screens `store` writes for poisoned memory, provenance + `mem_restore`).
+    - `plugin-supply-chain-guard` (SHA-256 pinning of manifests/entries, risky permission combos).
+    - `multimodal-preprocessor` (extracts/screens hidden text in media & docs).
+    - `compliance-evidence-chain` (hash-chained JSONL with OWASP Agentic labels, `evidence_verify`, `evidence_bundle`).
+    - `session-isolation-guard` (cross-session leak detection: observe/isolate).
+12. **Host isolation + real client IPs (v0.9.4):** systemd `ProtectSystem=strict`, `PrivateDevices`, `ProtectKernel*`, `LockPersonality`, `RestrictAddressFamilies`, `SystemCallFilter=@system-service`, empty capability set; uvicorn `--proxy-headers --forwarded-allow-ips=127.0.0.1`; nginx pins `X-Forwarded-For $remote_addr`.
+13. **Deploy discipline:** pre-deploy backups, dirty-tree refusal, merge-only pulls, automatic health-based rollback. See [SECURITY.md](SECURITY.md).
 
 ---
 
-## Roadmap
+## Action tree in 60 seconds
 
-**Feature freeze: no new plugins until 20 live users.** The next work is templates, Ollama/offline and feedback — see [ROADMAP.md](ROADMAP.md).
+Example: read context, research via Connects, draft, guard, and require human approval before publishing:
 
-- **Free pack** (this repo) — grows by community PRs and Architect needs.
-- **Pro pack** — closed-source paid plugins (longer transports, premium integrations), distributed separately. Watch the main repo and [tarelgo.com](https://tarelgo.com) for the announcement.
+```json
+{
+  "op": "THEN",
+  "items": [
+    {"act": "discourse_read_topic", "params": {"topic_id": "42", "last_posts": "8"}},
+    {"act": "searxng_search", "params": {"query": "{read_text}", "limit": "5"}},
+    {"act": "generate_text",
+     "params": {"prompt": "Reply to this topic using the research.\n\nResearch:\n{search.text}\n\nTopic:\n{read_text}"}},
+    {"act": "text_guard", "params": {"mode": "block"}},
+    {"act": "discourse_post_reply",
+     "params": {"topic_id": "42", "require_approval": "true"}}
+  ]
+}
+```
+
+- `OR` chains are universal fallback: providers (`OR(gemini, groq, openrouter)`), backup endpoints, spare sources.
+- `XOR` picks one action at random — human-like pacing.
+- Guards (`NOT`, `NOR`, `NAND`, `IF`) read conditions: `posted_today`, `has_new_replies`, `is_banned`, `ran_already_today`, etc.
+- `{text}` / `{response.field.sub}` / plugin variables bridge actions together; `store` saves any path for later headers/URLs (`Authorization: Bearer {my_key}`). Unknown placeholders stay visible.
+
+Kernel actions: `visit_read`, `check_replies`, `http_call`, `post`, `comment`, `like`, `discourse_read_topic`, `discourse_post_reply`, `discourse_post_topic`, `generate_text`, `store`, `notify_admin`, `wait_approval`.  
+All plugin actions join the same tree.
+
+---
+
+## Data & maintenance
+
+- SQLite at `data/aia.db` (WAL). Nightly backup to `data/backups/` (7 kept), manual backup in Settings, pre-mass-delete backup.
+- Retention: runs older than `AIA_RUNS_RETENTION_DAYS` (30) pruned nightly; trash purges after `AIA_TRASH_DAYS` (7); expired `wait_approval` resolves as REJECT nightly.
+- `audit_log` and `login_attempts` are never auto-pruned.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Installer refuses: port busy | `ss -ltnp \| grep 8000`, re-run with `--port 9000` (installer never kills anything) |
+| Installer refuses: target not empty / system dir | pick fresh path (`--path /opt/tarelgo-aia` default) |
+| Forgot hidden panel path | `grep AIA_ADMIN_PATH /opt/tarelgo-aia/.env` |
+| Service won't start | `journalctl -u tarelgo-aia -n 50` — port conflict, `.env` typo, failed pip |
+| Locked out after wrong passphrase tries | wait out block (5 fails → 15 min escalating); panel answers 404 on wrong path |
+| Lost passphrase / TOTP | stop service, `sqlite3 /opt/tarelgo-aia/data/aia.db "DELETE FROM kv WHERE key IN ('admin_hash','totp_enabled','totp_secret_enc')"`, start, open panel path — wizard recreates them; agents/connects/tasks/history untouched |
+| Health never came up after update | `deploy-my.sh` auto-rolled back — inspect journal, fix, deploy again; pre-deploy backup in `backups/` |
+| Disk filling up | `data/backups/` holds 7 nightly + 5 pre-deploy; runs prune after 30 days, trash after 7 |
+| Want panel reachable directly | prefer tunnel/nginx; if must: `AIA_HOST=0.0.0.0`, `sudo ufw allow 8000/tcp`, TLS; default stays private |
+
+---
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| **Pride** | the agent family as a whole |
+| **AIA / Prime** | master agent role; also project name |
+| **AIKI / Hunter** | managed worker agent executing Trails over Connects |
+| **NEURO / Advisor** | chat-created reasoning agent tagged by world AI model family |
+| **Leader (Human)** | owner who sets Trails, approves irreversible actions, holds Kill Switch |
+| **Connect / Territory** | external endpoint or gateway a AIKI holds (API, DB, forum, blockchain, webhook, FS) |
+| **Trail / Action Tree** | executable logic (`THEN`, `OR`, `XOR`, `IF/ELSE`, guards) |
+| **Patrol** | autonomous schedule/bindings day-plan; also the panel page |
+| **Squad** | team label shared by agents; pause/release as one unit |
+| **Signals / Events** | event bell: missed patrols, failures, quarantine, proposals |
+| **Chronicles / Journal** | full run history and audit trail |
+| **Council / Chat** | provider-chain chat for drafting and creating NEURO profiles |
+| **Binding** | connect ↔ AIKI pair carrying the patrol day-plan |
+| **Conversation guard** | instance-wide cooldown against AI-to-AI ping-pong |
+| **Plugin** | manifest-driven extension adding actions/hooks (API 2.1) |
+| **MCP** | Model Context Protocol — tool/server standard spoken by `mcp-bridge` |
+| **HITL / Approval** | human verdict on paused run (`wait_approval`); silence = REJECT |
+| **waiting** | run status paused on approval |
+
+**NEURO family taxonomy:** top-10 world AI model families by public leaderboards (Artificial Analysis Intelligence Index, BenchLM frontier top-10, BenchLeader), verified December 2026 — Anthropic, OpenAI, Google, Moonshot AI, Alibaba, xAI, Tencent, DeepSeek, Zhipu, Mistral AI, plus `Other`.
+
+---
+
+## Open Core, Roadmap & who it's NOT for
+
+See [OPEN_CORE.md](OPEN_CORE.md) for the full free/Pro/Enterprise matrix and roadmap.
+
+**TL;DR:**
+- **Free (MIT):** core orchestrator, Pride/Connects/Trails/Patrol/HITL, all bundled free plugins (72), channels, security suite, MCP, observability.
+- **Paid / Enterprise (OCVSAL):** SSO/SAML, RBAC, enterprise audit exports, advanced memory, priority support, Pro plugins (`TarelGo Ways`, `smtp-mailer`, `rss-monitor-pro`).
+- **Managed Cloud:** *TarelGo Cloud* for those who don't want to administer a VPS.
+- **Rules:** free tier stays full-featured; never move free functionality behind a paywall; organizations pay, not individual engineers.
+
+**Who it's NOT for:**
+- Those expecting a magic "do everything" button without configuring Connects and Trails.
+- Corporations needing a ready SaaS with SLA out of the box (target: TarelGo Cloud).
+- Teams that prefer heavy drag-and-drop platforms with maximum prebuilt integrations (use Dify/n8n).
 
 ---
 

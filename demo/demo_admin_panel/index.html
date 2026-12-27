@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Command Deck · TarelGo AIA demo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/style.css" rel="stylesheet"/>
+
+
+<style>                      .htmx-indicator{opacity:0}                      .htmx-request .htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                      .htmx-request.htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                    </style></head>
+<body data-tips="on">
+<div class="layout demo">
+<aside class="sidebar">
+<a class="brand" href="../demo_admin_panel/" title="TarelGo AIA — open Dashboard">
+<img alt="TarelGo AIA" class="brand-ico" height="32" src="../assets/mark-32.png" width="32"/>
+<span class="brand-text">
+<span class="brand-name grad-text">TarelGo <span>AIA</span></span>
+<span class="brand-sub mono" data-epoch="1797634135" id="srv-clock" title="Server clock (UTC) — every log, journal and run timestamp is written with it">v1.3.1 · <span class="demo-pill">DEMO</span></span>
+</span>
+</a>
+<nav>
+<a class="" href="../demo_connects/"><span aria-hidden="true" class="nav-ico">Co</span><span class="nav-txt">Connects</span></a>
+<a class="" href="../demo_tasks/"><span aria-hidden="true" class="nav-ico">Ta</span><span class="nav-txt">Tasks</span></a>
+<a class="" href="../demo_aiki/"><span aria-hidden="true" class="nav-ico">Pr</span><span class="nav-txt">Pride</span></a>
+<a class="" href="../demo_watch/"><span aria-hidden="true" class="nav-ico">Pa</span><span class="nav-txt">Patrol</span></a>
+<a class="" href="../demo_runs/"><span aria-hidden="true" class="nav-ico">Jo</span><span class="nav-txt">Journal</span></a>
+<a class="" href="../demo_events/"><span aria-hidden="true" class="nav-ico">Ev</span><span class="nav-txt">Events</span> <span class="bell mono">365</span></a>
+<a class="" href="../demo_chat/"><span aria-hidden="true" class="nav-ico">Ch</span><span class="nav-txt">Chat</span></a>
+<a class="" href="../demo_plugins/"><span aria-hidden="true" class="nav-ico">Pl</span><span class="nav-txt">Plugins</span></a>
+<a class="" href="../demo_forge/"><span aria-hidden="true" class="nav-ico">Fo</span><span class="nav-txt">Forge</span></a>
+<a class="" href="../demo_skills/"><span aria-hidden="true" class="nav-ico">Sk</span><span class="nav-txt">Skills</span></a>
+<a class="" href="../demo_federation/"><span aria-hidden="true" class="nav-ico">Fe</span><span class="nav-txt">Federation</span></a>
+<a class="" href="../demo_api/"><span aria-hidden="true" class="nav-ico">Oa</span><span class="nav-txt">API</span></a>
+<a class="" href="../demo_cleanup/"><span aria-hidden="true" class="nav-ico">Cl</span><span class="nav-txt">Cleanup</span></a>
+<a class="" href="../demo_settings/"><span aria-hidden="true" class="nav-ico">Se</span><span class="nav-txt">Settings</span></a>
+<a class="on" href="../demo_admin_panel/"><span aria-hidden="true" class="nav-ico">Da</span><span class="nav-txt">Dashboard</span></a>
+</nav>
+<form class="logout">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn ghost w100" disabled="True" title="Disabled in the static demo">Log out</button>
+</form>
+</aside>
+<main>
+<div class="topbar">
+<div class="crumbs mono">dashboard</div>
+<form class="killform">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn danger" disabled="True" title="Emergency stop: the scheduler and every run stop immediately. To pause ONE team instead, use the Squad control on the Patrol page">STOP ALL</button>
+</form>
+</div><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<div class="deck-head">
+<h1 class="grad-text">COMMAND DECK</h1>
+<div aria-label="kernel flags" class="deck-flags">
+<span class="chip-flag off" title="Kill switch state — STOP ALL in the topbar engages it">PRIDE ON</span>
+<span class="chip-flag ok" title="The grazing scheduler (AIA_SCHEDULER)">SCHED ON</span>
+<span class="chip-flag ok" title="The plugin system (AIA_PLUGINS)">PLUGINS ON</span>
+<span class="chip-flag ok" title="Squads paused on the Patrol page">SQUADS PAUSED: 0</span>
+</div>
+</div>
+<div class="deck">
+<div class="tile" title="The pride: one master AIA herds the AIKI hunters and NEURO brains">
+<div class="t-top"><span class="t-l">PRIDE</span>
+<span aria-hidden="true" class="led on"></span></div>
+<div class="t-k mono">1</div>
+<div class="t-sub muted">master AIA · the herd follows</div>
+</div>
+<a class="tile" href="../demo_aiki/" title="AIKI hunters — the action agents">
+<div class="t-top"><span class="t-l">AIKI HUNTERS</span></div>
+<div class="t-k mono">2</div>
+<div class="t-sub muted">active hunters</div>
+</a>
+<a class="tile" href="../demo_aiki/" title="NEURO brains — the reasoning agents">
+<div class="t-top"><span class="t-l">NEURO BRAINS</span></div>
+<div class="t-k mono">1</div>
+<div class="t-sub muted">active brains</div>
+</a>
+<div class="tile" title="Run results over the last 24 hours">
+<div class="t-top"><span class="t-l">RUNS · 24H</span></div>
+<div class="t-k mono">2<span class="t-dim">/0</span></div>
+<div aria-hidden="true" class="t-bar"><span style="width: 100%"></span></div>
+<div class="t-sub muted">ok/fail of 2 · 100% ok</div>
+</div>
+<div class="tile" title="Human-in-the-loop: approvals waiting for the owner + runs parked in waiting">
+<div class="t-top"><span class="t-l">HITL QUEUE</span></div>
+<div class="t-k mono">0</div>
+<div class="t-sub muted">0 approval(s) · 0 waiting</div>
+</div>
+<div class="tile" title="Token spend over the rolling 7 days">
+<div class="t-top"><span class="t-l">TOKENS · 7D</span></div>
+<div class="t-k mono">0</div>
+<div class="t-sub muted">0 tokens · rolling 7d</div>
+</div>
+<div class="tile t2" id="tile-events">
+<div class="t-top"><span class="t-l">EVENT BELL</span></div>
+<div class="tile-body"><ul class="ev-list">
+<li><span class="mono small muted">2026-12-18 22:42:20</span><span class="badge blue">info</span><span class="ev-msg" title="Aiki-Bravo completed 'Evening monitoring'">Aiki-Bravo completed 'Evening monitoring'</span></li>
+<li><span class="mono small muted">2026-12-18 22:42:20</span><span class="badge blue">info</span><span class="ev-msg" title="[Aiki-Bravo] Evening patrol report: all calm in the pride.">[Aiki-Bravo] Evening patrol report: all calm in the pride.</span></li>
+<li><span class="mono small muted">2026-12-18 22:42:20</span><span class="badge blue">info</span><span class="ev-msg" title="Aiki-Alpha completed 'Morning visit'">Aiki-Alpha completed 'Morning visit'</span></li>
+<li><span class="mono small muted">2026-12-18 22:40:40</span><span class="badge red">error</span><span class="ev-msg" title="Aiki-Bravo failed task 'Evening monitoring': tree evaluated to FAIL (see trace) — ReadTimeout: timed out">Aiki-Bravo failed task 'Evening monitoring': tree evaluated to FAIL (see trace) — ReadTimeout: timed out</span></li>
+<li><span class="mono small muted">2026-12-18 22:40:20</span><span class="badge red">error</span><span class="ev-msg" title="Aiki-Alpha failed task 'Morning visit': tree evaluated to FAIL (see trace) — ReadTimeout: timed out">Aiki-Alpha failed task 'Morning visit': tree evaluated to FAIL (see trace) — ReadTimeout: timed out</span></li>
+</ul>
+</div>
+</div>
+<div class="tile t2" id="tile-orders">
+<div class="t-top"><span class="t-l">ORDER TO AIA</span></div>
+<div class="tile-body"><form class="row-form">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<textarea disabled="True" name="text" placeholder="e.g. Walk every AIKI tomorrow morning, one action each, monitoring first" rows="2" title="Disabled in the static demo"></textarea>
+<button class="btn go" disabled="True" title="Disabled in the static demo">Record order</button>
+</form>
+<p class="muted small">No orders yet — give the master AIA its next mission.</p>
+</div>
+</div>
+<div class="tile t2" id="tile-runs">
+<div class="t-top"><span class="t-l">RECENT RUNS</span></div>
+<div class="tile-body"><table>
+<thead><tr><th>When</th><th>Agent</th><th>Status</th><th>Duration</th><th></th></tr></thead>
+<tbody>
+<tr>
+<td class="mono">2026-12-18 22:42:20</td>
+<td>Aiki-Bravo</td>
+<td><span class="badge green">ok</span></td>
+<td class="mono">8 ms</td>
+<td><a class="mono small" href="#" title="Detail page — not part of the static demo">trace</a></td>
+</tr>
+<tr>
+<td class="mono">2026-12-18 22:42:20</td>
+<td>Aiki-Alpha</td>
+<td><span class="badge green">ok</span></td>
+<td class="mono">327 ms</td>
+<td><a class="mono small" href="#" title="Detail page — not part of the static demo">trace</a></td>
+</tr>
+</tbody>
+</table>
+<div class="t-foot"><a class="small" href="../demo_runs/">Full journal →</a></div></div>
+</div>
+<div class="tile t2" id="tile-plugins">
+<div class="t-top"><span class="t-l">PLUGIN FLEET</span></div>
+<div class="tile-body"><div class="fleet-line">
+<span class="badge green">61 loaded</span>
+<span class="badge green">61/61 enabled</span>
+</div>
+<div class="chip-grid">
+<span class="pchip st-loaded" title="behavioral-anomaly-detector v1.0.0 — loaded"><span class="pchip-led"></span>behavioral-anomaly-detector</span>
+<span class="pchip st-loaded" title="bluesky-publisher v1.0.0 — loaded"><span class="pchip-led"></span>bluesky-publisher</span>
+<span class="pchip st-loaded" title="brand-mention-listener v1.0.0 — loaded"><span class="pchip-led"></span>brand-mention-listener</span>
+<span class="pchip st-loaded" title="compliance-evidence-chain v1.0.0 — loaded"><span class="pchip-led"></span>compliance-evidence-chain</span>
+<span class="pchip st-loaded" title="devto-publisher v1.0.0 — loaded"><span class="pchip-led"></span>devto-publisher</span>
+<span class="pchip st-loaded" title="diagnostics-station v1.0.0 — loaded"><span class="pchip-led"></span>diagnostics-station</span>
+<span class="pchip st-loaded" title="discord-approval v1.1.0 — loaded"><span class="pchip-led"></span>discord-approval</span>
+<span class="pchip st-loaded" title="discord-comments v1.0.0 — loaded"><span class="pchip-led"></span>discord-comments</span>
+<span class="pchip st-loaded" title="discord-publisher v1.0.0 — loaded"><span class="pchip-led"></span>discord-publisher</span>
+<span class="pchip st-loaded" title="discourse-bridge v1.0.0 — loaded"><span class="pchip-led"></span>discourse-bridge</span>
+<span class="pchip st-loaded" title="discourse-lead-tracker v1.0.0 — loaded"><span class="pchip-led"></span>discourse-lead-tracker</span>
+<span class="pchip st-loaded" title="dlp-redaction v1.0.0 — loaded"><span class="pchip-led"></span>dlp-redaction</span>
+<span class="pchip st-loaded" title="email-link v1.0.0 — loaded"><span class="pchip-led"></span>email-link</span>
+<span class="pchip st-loaded" title="example-hello v1.1.0 — loaded"><span class="pchip-led"></span>example-hello</span>
+<span class="pchip st-loaded" title="files-io v1.0.0 — loaded"><span class="pchip-led"></span>files-io</span>
+<span class="pchip st-loaded" title="ghost-publisher v1.0.0 — loaded"><span class="pchip-led"></span>ghost-publisher</span>
+<span class="pchip st-loaded" title="hashnode-publisher v1.0.0 — loaded"><span class="pchip-led"></span>hashnode-publisher</span>
+<span class="pchip st-loaded" title="hashtag-tracker v1.0.0 — loaded"><span class="pchip-led"></span>hashtag-tracker</span>
+<span class="pchip st-loaded" title="linkedin-publisher v1.0.0 — loaded"><span class="pchip-led"></span>linkedin-publisher</span>
+<span class="pchip st-loaded" title="mastodon-publisher v1.0.0 — loaded"><span class="pchip-led"></span>mastodon-publisher</span>
+<span class="pchip st-loaded" title="max-adapter v1.0.0 — loaded"><span class="pchip-led"></span>max-adapter</span>
+<span class="pchip st-loaded" title="mcp-bridge v1.1.0 — loaded"><span class="pchip-led"></span>mcp-bridge</span>
+<span class="pchip st-loaded" title="medium-publisher v1.0.0 — loaded"><span class="pchip-led"></span>medium-publisher</span>
+<span class="pchip st-loaded" title="memory-guard v1.0.0 — loaded"><span class="pchip-led"></span>memory-guard</span>
+<a class="pchip more" href="../demo_plugins/">+37 more →</a>
+</div>
+<div class="t-foot"><a class="small" href="../demo_plugins/">Plugin control →</a></div></div>
+</div>
+<div class="tile t2" id="tile-schedule">
+<div class="t-top"><span class="t-l">NEXT WINDOWS</span></div>
+<div class="tile-body"><table>
+<thead><tr><th>Agent</th><th>Endpoint</th><th>Window · today</th><th>State</th></tr></thead>
+<tbody>
+<tr>
+<td class="mono">Aiki-Alpha</td>
+<td>Local AIA Health</td>
+<td class="mono">window closed · 1/1</td>
+<td><span class="badge grey">DONE TODAY</span></td>
+</tr>
+<tr>
+<td class="mono">Aiki-Bravo</td>
+<td>Local AIA Health</td>
+<td class="mono">window closed · 1/1</td>
+<td><span class="badge grey">DONE TODAY</span></td>
+</tr>
+</tbody>
+</table>
+<div class="t-foot"><a class="small" href="../demo_watch/">Patrol — full schedule →</a></div></div>
+</div>
+<div class="tile t4" id="tile-system">
+<div class="t-top"><span class="t-l">SYSTEM READOUT</span></div>
+<div class="tile-body"><div class="sys-grid">
+<div class="kv"><span>Kernel</span><b class="mono">v1.3.1</b></div>
+<div class="kv"><span>Uptime</span><b class="mono">9m</b></div>
+<div class="kv"><span>Database</span><b class="mono">680.0 KB</b></div>
+<div class="kv"><span>Providers</span><b class="mono wrap">none configured</b></div>
+<div class="kv"><span>Scheduler</span><b class="badge green">ON</b></div>
+<div class="kv"><span>HTTPS-only</span><b class="badge amber">OFF</b></div>
+<div class="kv"><span>IP allowlist</span><b class="badge amber">OFF</b></div>
+<div class="kv"><span>Auto-quarantine</span><b class="badge green">ON · streak 3</b></div>
+<div class="kv"><span>Retention</span><b class="mono">runs 30d · trash 7d</b></div>
+<div class="kv"><span>Backups</span><b class="mono">0 · last —</b></div>
+</div>
+<div class="t-foot"><a class="small" href="../demo_settings/">Settings →</a></div></div>
+</div>
+</div>
+<div class="card" id="federation">
+<h2>Federation <span class="muted small">— membership of this node</span></h2>
+<p>Federation: <b>Local only</b></p>
+<p class="muted small">No federation membership. IDs are generated locally and immutable.</p>
+<p class="mono small wrap"><span class="badge grey">tga_EU7HNA5O</span>
+<span class="muted">instance:</span> 8036e0f6-****-a22e</p>
+<form class="row-form" style="gap:6px">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<input disabled="True" maxlength="64" name="name" placeholder="Federation name (optional — generated by default)" style="min-width:280px" title="Leave empty to use the generated name (TarelGo Federation tgf_…). Rename is allowed exactly ONCE after the create."/>
+<button class="btn go tiny" disabled="True" title="Create the federation: this node's tga_ becomes federation_core_tga forever. The owner alone holds this right. Network opens with TARELGO_FEDERATION_MODE=core — see the Federation page.">Create federation</button>
+</form>
+</div>
+<footer class="footer">
+<span>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a></span>
+<span class="mono">tarelgo.com · v1.3.1</span>
+</footer>
+</main>
+</div>
+
+</body></html>

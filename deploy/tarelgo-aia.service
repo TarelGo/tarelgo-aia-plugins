@@ -1,0 +1,59 @@
+# TarelGo AIA — systemd unit (no Docker needed)
+# Install:
+#   sudo cp deploy/tarelgo-aia.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now tarelgo-aia
+# Edit User, WorkingDirectory and EnvironmentFile paths for your server.
+
+[Unit]
+Description=TarelGo AIA — Autonomous Intelligence Agents orchestrator
+After=network.target
+
+[Service]
+Type=simple
+# Adjust to the user that owns the project directory:
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/tarelgo-aia
+EnvironmentFile=/opt/tarelgo-aia/.env
+# v0.9.4 hardening: --proxy-headers lets uvicorn trust X-Forwarded-For ONLY
+# from --forwarded-allow-ips (the local nginx hop), so the login rate
+# limiter, the optional IP allowlist and the audit log see the REAL client
+# address instead of 127.0.0.1 for everyone. Never enable proxy headers
+# without a tight forwarded-allow-ips list — a spoofed X-Forwarded-For
+# would defeat the rate limiter.
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/tarelgo-aia/.venv/bin/uvicorn aia.web.app:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/tarelgo-aia/data
+# v0.9.4 hardening: the orchestrator needs no devices, no kernel knobs and
+# no capabilities — a compromised service user gets a much smaller box.
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+LockPersonality=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallFilter=@system-service
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+RemoveIPC=true
+UMask=0077
+
+# Low-RAM profile: the whole stack stays under ~200 MB
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

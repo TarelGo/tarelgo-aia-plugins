@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Federation &amp; Hub · TarelGo AIA demo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/style.css" rel="stylesheet"/>
+
+
+<style>                      .htmx-indicator{opacity:0}                      .htmx-request .htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                      .htmx-request.htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                    </style></head>
+<body data-tips="on">
+<div class="layout demo">
+<aside class="sidebar">
+<a class="brand" href="../demo_admin_panel/" title="TarelGo AIA — open Dashboard">
+<img alt="TarelGo AIA" class="brand-ico" height="32" src="../assets/mark-32.png" width="32"/>
+<span class="brand-text">
+<span class="brand-name grad-text">TarelGo <span>AIA</span></span>
+<span class="brand-sub mono" data-epoch="1797634175" id="srv-clock" title="Server clock (UTC) — every log, journal and run timestamp is written with it">v1.3.1 · <span class="demo-pill">DEMO</span></span>
+</span>
+</a>
+<nav>
+<a class="" href="../demo_connects/"><span aria-hidden="true" class="nav-ico">Co</span><span class="nav-txt">Connects</span></a>
+<a class="" href="../demo_tasks/"><span aria-hidden="true" class="nav-ico">Ta</span><span class="nav-txt">Tasks</span></a>
+<a class="" href="../demo_aiki/"><span aria-hidden="true" class="nav-ico">Pr</span><span class="nav-txt">Pride</span></a>
+<a class="" href="../demo_watch/"><span aria-hidden="true" class="nav-ico">Pa</span><span class="nav-txt">Patrol</span></a>
+<a class="" href="../demo_runs/"><span aria-hidden="true" class="nav-ico">Jo</span><span class="nav-txt">Journal</span></a>
+<a class="" href="../demo_events/"><span aria-hidden="true" class="nav-ico">Ev</span><span class="nav-txt">Events</span> <span class="bell mono">365</span></a>
+<a class="" href="../demo_chat/"><span aria-hidden="true" class="nav-ico">Ch</span><span class="nav-txt">Chat</span></a>
+<a class="" href="../demo_plugins/"><span aria-hidden="true" class="nav-ico">Pl</span><span class="nav-txt">Plugins</span></a>
+<a class="" href="../demo_forge/"><span aria-hidden="true" class="nav-ico">Fo</span><span class="nav-txt">Forge</span></a>
+<a class="" href="../demo_skills/"><span aria-hidden="true" class="nav-ico">Sk</span><span class="nav-txt">Skills</span></a>
+<a class="on" href="../demo_federation/"><span aria-hidden="true" class="nav-ico">Fe</span><span class="nav-txt">Federation</span></a>
+<a class="" href="../demo_api/"><span aria-hidden="true" class="nav-ico">Oa</span><span class="nav-txt">API</span></a>
+<a class="" href="../demo_cleanup/"><span aria-hidden="true" class="nav-ico">Cl</span><span class="nav-txt">Cleanup</span></a>
+<a class="" href="../demo_settings/"><span aria-hidden="true" class="nav-ico">Se</span><span class="nav-txt">Settings</span></a>
+<a class="" href="../demo_admin_panel/"><span aria-hidden="true" class="nav-ico">Da</span><span class="nav-txt">Dashboard</span></a>
+</nav>
+<form class="logout">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn ghost w100" disabled="True" title="Disabled in the static demo">Log out</button>
+</form>
+</aside>
+<main>
+<div class="topbar">
+<div class="crumbs mono"></div>
+<form class="killform">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn danger" disabled="True" title="Emergency stop: the scheduler and every run stop immediately. To pause ONE team instead, use the Squad control on the Patrol page">STOP ALL</button>
+</form>
+</div><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<style>
+  .tg-card{border:1px solid var(--line,#2a2f3a);border-radius:10px;padding:16px 18px;margin:0 0 16px;background:var(--card,#171b23)}
+  .tg-card h3{margin:0 0 10px;font-size:15px;letter-spacing:.02em}
+  .tg-badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-left:8px}
+  .tg-core{background:#1d7a46;color:#eafff2}.tg-member{background:#3157a6;color:#eaf1ff}
+  .tg-external{background:#6b5d1f;color:#fffbe8}.tg-local{background:#3a4150;color:#e8ecf3}
+  .tg-ok{color:#42d98c}.tg-bad{color:#ff7a76}.tg-muted{color:#8b94a7;font-size:13px}
+  .tg-kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:14px}
+  .tg-kv code{word-break:break-all}
+  .tg-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .tg-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .tg-form input{padding:7px 10px;border-radius:8px;border:1px solid var(--line,#2a2f3a);background:var(--bg,#10131a);color:inherit;min-width:230px}
+  table.tg-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .tg-table th,.tg-table td{padding:7px 10px;border-bottom:1px solid var(--line,#2a2f3a);text-align:left}
+  .tg-st{padding:1px 8px;border-radius:999px;font-size:12px}
+  .st-active{background:#1d7a46;color:#eafff2}.st-probation{background:#8a6d1b;color:#fff8df}
+  .st-degraded{background:#7a4b1d;color:#ffeadd}.st-revoked,.st-left{background:#3a4150;color:#c9d0dc}
+  .st-candidate{background:#3157a6;color:#eaf1ff}
+</style>
+<div class="tg-card">
+<h3>Federation Membership
+    <span class="tg-badge tg-local">Local only</span>
+</h3>
+<p class="tg-muted" style="margin:4px 0 10px">No federation membership. IDs are generated locally and immutable.</p>
+<div class="tg-kv">
+<span>Your node tga_</span><span><code>tga_EU7HNA5O</code></span>
+<span>Mode</span><span>preview (TARELGO_FEDERATION_MODE)</span>
+</div>
+<div class="tg-actions">
+<form class="tg-form">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<input disabled="True" name="name" placeholder="Federation name (optional — generated otherwise)" title="Disabled in the static demo"/>
+<button class="btn" disabled="True" title="Disabled in the static demo">Create federation</button>
+</form>
+<span class="tg-muted">Joining is disabled: TARELGO_FEDERATION_MODE=preview (set core) or TARELGO_HUB_ENABLED=0.</span>
+</div>
+<p class="tg-muted" style="margin-top:8px">The owner of an aia-service copy creates a federation; any other owner may join it through the Hub. IDs never change — only the Architector (creator.key + UID + confirm) can reset identity.</p>
+</div>
+<div class="tg-card">
+<h3>Identity <span class="tg-muted">(immutable, backup before touching anything)</span></h3>
+<div class="tg-kv">
+<span>tga_</span><span><code>tga_EU7HNA5O</code></span>
+<span>tgf_</span><span><code>not joined</code></span>
+<span>instance_id</span><span><code>8036e0f6-****-a22e</code></span>
+<span>Fingerprint</span><span><code>SHA256:73:EE:7F:72:1F:E4:FC:CA:96:26:A7:D7:48:5E:04:5B:B9:59:40:12:0D:09:F6:02:A0:6B:C9:57:65:0E:DC:CC</code></span>
+<span>Creator key</span><span>not enrolled — enroll from loopback to enable ID reset</span>
+<span>Ledger</span><span><span class="tg-ok">hash chain OK</span></span>
+<span>Transport</span><span>direct</span>
+</div>
+<div class="tg-actions">
+<form>
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn" disabled="True" title="Disabled in the static demo">Backup identity (encrypted)</button>
+</form>
+</div>
+</div>
+<div class="tg-card">
+<h3>Hub</h3>
+<div class="tg-kv">
+<span>Role</span><span>server — this node IS a TarelGo Hub</span>
+<span>Upstream hub</span><span><code>—</code></span>
+<span>Network doors</span><span><span class="tg-bad">closed</span> (TARELGO_FEDERATION_MODE != core)</span>
+</div>
+</div>
+<div class="tg-card">
+<h3>Ways Hub <span class="tg-muted">(external participants, tgw_ — by invitation only)</span>
+<span class="tg-badge tg-local">doors closed</span>
+</h3>
+<div class="tg-kv">
+<span>Publication</span><span><span class="tg-bad">closed</span> — TARELGO_FEDERATION_MODE != core</span>
+<span>External clients</span><span>0 active / 0 total</span>
+<span>Quota per tgw_</span><span>300 calls/day (persistent) + token bucket (60/min, burst 20)</span>
+<span>Pending invitations</span><span>0</span>
+</div>
+</div>
+<footer class="footer">
+<span>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a></span>
+<span class="mono">tarelgo.com · v1.3.1</span>
+</footer>
+</main>
+</div>
+
+</body></html>

@@ -1,0 +1,21 @@
+{# TarelGo AIA — Command Deck tile body: next grazing windows (v1.0.0).
+   In-window bindings first, then today's upcoming starts, then the
+   closed/missed/rest days — the same truth the Patrol page works from. #}
+{% if sched %}
+<table>
+  <thead><tr><th>Agent</th><th>Endpoint</th><th>Window · today</th><th>State</th></tr></thead>
+  <tbody>
+  {% for r in sched %}
+    <tr>
+      <td class="mono">{{ r.agent }}</td>
+      <td>{{ r.endpoint }}</td>
+      <td class="mono">{{ r.when }} · {{ r.today }}</td>
+      <td><span class="badge {{ r.badge }}">{{ r.label }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted small">No AIKI bindings yet — wire a task to an agent on the Pride page and it will graze here.</p>
+{% endif %}
+<div class="t-foot"><a class="small" href="{{ panel }}/watch">Patrol — full schedule →</a></div>

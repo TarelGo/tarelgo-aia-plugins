@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set nav = 'oauth' %}
+{% block crumbs %}oauth{% endblock %}
+{% block body %}
+<div class="card">
+  <h2>OAuth 2.1 — external agents <span class="badge green">PKCE S256</span></h2>
+  <p class="muted small">The door OTHER AI agents use to drive this instance: authorization code + PKCE,
+  opaque bearer tokens (SHA-256-hashed at rest), refresh rotation with reuse detection (a reused refresh token
+  revokes the whole family), per-client daily caps. Every grant starts with a human consent HERE, inside the panel —
+  an external agent can never self-authorize. Routes: <span class="mono">/oauth/authorize</span> (panel),
+  <span class="mono">/api/oauth/token</span>, <span class="mono">/api/oauth/revoke</span>, doors under <span class="mono">/api/v1/</span>.</p>
+  <p class="small">Active tokens: <span class="mono">{{ tokens.access }} access (TTL {{ tokens.access_ttl_min }}m)</span> ·
+  <span class="mono">{{ tokens.refresh }} refresh ({{ tokens.refresh_ttl_days }}d)</span> · caps: {{ caps.max_tokens_day }} tokens/client/day · {{ caps.max_api_day }} calls/client/day</p>
+</div>
+
+<div class="card">
+  <h2>Registered clients</h2>
+  {% if clients %}
+  <table>
+    <thead><tr><th>Client</th><th>Scopes</th><th>Redirect URIs</th><th></th></tr></thead>
+    <tbody>
+    {% for c in clients %}
+      <tr>
+        <td><span class="mono small">{{ c.client_id }}</span>
+          <div>{{ c.name }} {% if c.disabled %}<span class="badge grey">disabled</span>{% endif %}</div>
+          <div class="muted small">created {{ c.created }}</div></td>
+        <td class="mono small">{{ c.scopes | join('<br>') }}</td>
+        <td class="mono small wrap">{{ c.redirect_uris | join('<br>') }}</td>
+        <td>
+          <form method="post" action="{{ panel }}/oauth/clients/{{ c.client_id }}/delete" class="row-form">
+            <input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn ghost tiny">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted small">No clients yet — register one per external agent/team.</p>{% endif %}
+
+  <h3>Register a client (public PKCE client — no secret, the admin consents every grant)</h3>
+  <form method="post" action="{{ panel }}/oauth/clients">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <label>Name</label><input name="name" placeholder="claude-workstation" style="min-width:260px">
+    <label>Redirect URIs (one per line; https or loopback; <span class="mono">urn:ietf:wg:oauth:2.0:oob</span> shows the code in the panel)</label>
+    <textarea name="redirect_uris" rows="3" class="mono" style="min-width:420px">https://example.com/oauth/callback</textarea>
+    <label>Scopes (each maps to exactly one /api/v1 door)</label>
+    {% for k, d in scopes.items() %}
+    <div class="small"><label style="display:inline"><input type="checkbox" name="scope_{{ k.replace(':', '_') }}"> <span class="mono">{{ k }}</span> — {{ d }}</label></div>
+    {% endfor %}
+    <button class="btn go">Register client</button>
+  </form>
+</div>
+{% endblock %}

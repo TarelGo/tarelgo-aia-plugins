@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% set nav = 'registry' %}
+{% from "_ui.html" import th, th_chk, td_chk, bulkform with context %}
+{% block crumbs %}registry{% endblock %}
+{% block body %}
+<div class="card">
+  <div class="filters">
+    <details class="help-card">
+      <summary class="btn ghost small">What is this?</summary>
+      <div class="muted small">
+        <p><b>Pride</b> is the agent family — an intentional pride, not a herd.
+        Three roles:
+        <b>AIA</b> — Prime, the manager: plans the day and never acts on its own;
+        <b>AIKI</b> — Hunter, the worker: runs scheduled action trees against its <b>bindings</b>
+        (a binding = which connect it may touch, at which hours, how many times a day);
+        <b>NEURO</b> — Advisor, the thinker: talks to providers, has no connects.</p>
+        <p>Creating an agent requires only a <b>Name</b> — role, status and limits
+        have safe defaults. After saving an AIKI, open it and add a <b>binding</b>
+        (connect + schedule) and at least one <b>task</b> (action tree) — without
+        them it has nothing to do.</p>
+        <p><b>Squads</b> (v0.8.0): give several agents the same squad label and
+        one AIA leads teams — pause/release a whole team on the Patrol page
+        (or from chat: /squad forum-swarm off) while the rest keeps working.</p>
+      </div>
+    </details>
+    <form method="get" class="row-form">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search name, tag, category, persona">
+      <select name="breed">
+        <option value="">All roles</option>
+        {% for key, label in breeds.items() %}
+        <option value="{{ key }}" {{ 'selected' if breed==key }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for s in ['active','paused','quarantine','archived'] %}
+        <option value="{{ s }}" {{ 'selected' if status_f==s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <select name="squad" title="v0.8.0: filter by squad — the team label several agents share; a whole squad can be paused on the Patrol page">
+        <option value="">All squads</option>
+        {% for s in squads %}
+        <option value="{{ s }}" {{ 'selected' if squad_f==s }}>{{ s }}{% if s|lower in paused_squads|map('lower') %} (paused){% endif %}</option>
+        {% endfor %}
+      </select>
+      <button class="btn ghost">Filter</button>
+    </form>
+    <div class="grow"></div>
+    <a class="btn go" href="{{ panel }}/agents/new">+ Agent</a>
+    <details class="import">
+      <summary class="btn ghost">Import YAML</summary>
+      <form method="post" action="{{ panel }}/agents/import">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <textarea name="yaml" rows="8" class="mono" placeholder="agent: {name: ..., breed: aiki, ...}"></textarea>
+        <button class="btn go">Import</button>
+      </form>
+    </details>
+  </div>
+  <p class="muted small">Click a column header to sort — the newest agents come first by default.</p>
+
+  {{ bulkform(panel + '/agents/delete-bulk', 'bulk-agents', 'Delete selected',
+              'Move {n} selected agent(s) to trash? Their bindings and tasks go with them.') }}
+  <table>
+    <thead><tr>
+      {{ th_chk('bulk-agents') }}
+      {{ th('Name', 'name', sort, dir) }}
+      {{ th('Role', 'breed', sort, dir) }}
+      {{ th('Status', 'status', sort, dir) }}
+      <th title="v0.8.0: the team label — pause/release the whole team on the Patrol page">Squad</th>
+      <th>Family/Category</th>
+      {{ th('Runs ok/fail', 'runs', sort, dir) }}
+      {{ th('Last seen', 'seen', sort, dir) }}
+      {{ th('Created', 'created', sort, dir) }}
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        {{ td_chk('bulk-agents', r.id) }}
+        <td><a href="{{ panel }}/agents/{{ r.id }}"><b>{{ r.name }}</b></a>
+            <div class="muted small">{{ r.tags }}</div></td>
+        <td><span class="badge {{ 'blue' if r.breed=='aia' else ('green' if r.breed=='aiki' else 'cyan') }}"
+                  title="{{ role_tips[r.breed] }}">{{ breeds[r.breed] }}</span></td>
+        <td><span class="badge {{ 'green' if r.status=='active' else ('amber' if r.status=='paused' else ('red' if r.status=='quarantine' else 'grey')) }}" title="quarantine — set automatically after repeated failures; Clear Quarantine releases the agent and resets the failure counter">{{ r.status }}</span>{% if r.status=='quarantine' and r.fail_count %}<div class="muted small mono" title="Consecutive failures; a successful run also resets it">fails: {{ r.fail_count }}</div>{% endif %}</td>
+        <td class="small">{% if r.squad %}<span class="badge cyan" title="Squad: pause/release the whole team on the Patrol page (or /squad {{ r.squad }} off|on in chat)">{{ r.squad }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="small">{{ r.family or r.category or '—' }}</td>
+        <td class="mono">{{ stats[r.id].ok }}/{{ stats[r.id].fail }}</td>
+        <td class="mono small">{{ r.last_seen or 'never' }}</td>
+        <td class="mono small">{{ r.created_at }}</td>
+        <td class="row-actions">
+          {% if r.status=='quarantine' %}
+          <form method="post" action="{{ panel }}/agents/{{ r.id }}/unquarantine"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn go tiny" title="Release the agent back to active AND reset its consecutive-failure counter — no raw SQLite needed">Clear Quarantine</button></form>
+          {% endif %}
+          <details class="import clone-pop">
+            <summary class="btn ghost tiny" title="Clone this agent — with bindings and tasks. You can set the new name right here.">Clone</summary>
+            <form method="post" action="{{ panel }}/agents/{{ r.id }}/clone">
+              <input type="hidden" name="_csrf" value="{{ csrf }}">
+              <label class="muted small">New agent name</label>
+              <input type="text" name="name" value="{{ r.name }} (clone)" required>
+              <div class="grow"></div>
+              <button class="btn go tiny">Clone</button>
+            </form>
+          </details>
+          <a class="btn ghost tiny" href="{{ panel }}/agents/{{ r.id }}/export">YAML</a>
+          <form method="post" action="{{ panel }}/agents/{{ r.id }}/delete" onsubmit="return confirm('Move {{ r.name }} to trash? Its bindings and tasks go with it.')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn danger tiny">Delete</button></form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10" class="muted">Nobody here yet — create the first agent or import a YAML block.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

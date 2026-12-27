@@ -1,0 +1,35 @@
+{# v1.2.0: Federation Membership block for the main dashboard (TGF §11.1).
+   Zero context required — it self-loads via the session-authenticated
+   /federation/badge.json and links to the Federation page. #}
+<div id="tg-fed-card" class="card" style="border:1px solid var(--line,#2a2f3a);border-radius:10px;padding:14px 16px;margin-bottom:16px">
+  <h3 style="margin:0 0 8px;font-size:15px">Federation <span id="tg-fed-badge"></span></h3>
+  <div id="tg-fed-body" class="tg-muted" style="font-size:14px">Loading…</div>
+</div>
+<script>
+(function () {
+  var BASE = "{{ panel }}";
+  fetch(BASE + "/federation/badge.json", {credentials: "same-origin"})
+    .then(function (r) { return r.json(); })
+    .then(function (s) {
+      var badge = document.getElementById("tg-fed-badge");
+      var body = document.getElementById("tg-fed-body");
+      if (s.state === "joined") {
+        badge.innerHTML = '<span class="tg-badge ' + (s.is_core ? "tg-core" : "tg-member") + '">' +
+          (s.is_core ? "Core" : "Member") + "</span>";
+        body.innerHTML = "<b>" + s.federation_name + "</b> · <code>" + s.tgf + "</code>" +
+          "<br>role: " + s.role + " · status: " + s.status +
+          " · core: <code>" + s.federation_core_tga + "</code>" +
+          " · members: " + s.members_count +
+          (s.rename_locked ? "" : " · rename available (once)") +
+          '<br><a href="' + BASE + '/federation">Open Federation page</a>';
+      } else {
+        badge.innerHTML = '<span class="tg-badge tg-local">Local only</span>';
+        body.innerHTML = "No federation membership. IDs are generated locally and immutable." +
+          ' · <a href="' + BASE + '/federation">Create or join a federation</a>';
+      }
+    })
+    .catch(function () {
+      document.getElementById("tg-fed-body").textContent = "Federation state unavailable.";
+    });
+})();
+</script>

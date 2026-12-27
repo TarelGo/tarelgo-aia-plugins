@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>OAuth · API · TarelGo AIA demo</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="../assets/style.css" rel="stylesheet"/>
+
+
+<style>                      .htmx-indicator{opacity:0}                      .htmx-request .htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                      .htmx-request.htmx-indicator{opacity:1; transition: opacity 200ms ease-in;}                    </style></head>
+<body data-tips="on">
+<div class="layout demo">
+<aside class="sidebar">
+<a class="brand" href="../demo_admin_panel/" title="TarelGo AIA — open Dashboard">
+<img alt="TarelGo AIA" class="brand-ico" height="32" src="../assets/mark-32.png" width="32"/>
+<span class="brand-text">
+<span class="brand-name grad-text">TarelGo <span>AIA</span></span>
+<span class="brand-sub mono" data-epoch="1797634177" id="srv-clock" title="Server clock (UTC) — every log, journal and run timestamp is written with it">v1.3.1 · <span class="demo-pill">DEMO</span></span>
+</span>
+</a>
+<nav>
+<a class="" href="../demo_connects/"><span aria-hidden="true" class="nav-ico">Co</span><span class="nav-txt">Connects</span></a>
+<a class="" href="../demo_tasks/"><span aria-hidden="true" class="nav-ico">Ta</span><span class="nav-txt">Tasks</span></a>
+<a class="" href="../demo_aiki/"><span aria-hidden="true" class="nav-ico">Pr</span><span class="nav-txt">Pride</span></a>
+<a class="" href="../demo_watch/"><span aria-hidden="true" class="nav-ico">Pa</span><span class="nav-txt">Patrol</span></a>
+<a class="" href="../demo_runs/"><span aria-hidden="true" class="nav-ico">Jo</span><span class="nav-txt">Journal</span></a>
+<a class="" href="../demo_events/"><span aria-hidden="true" class="nav-ico">Ev</span><span class="nav-txt">Events</span> <span class="bell mono">365</span></a>
+<a class="" href="../demo_chat/"><span aria-hidden="true" class="nav-ico">Ch</span><span class="nav-txt">Chat</span></a>
+<a class="" href="../demo_plugins/"><span aria-hidden="true" class="nav-ico">Pl</span><span class="nav-txt">Plugins</span></a>
+<a class="" href="../demo_forge/"><span aria-hidden="true" class="nav-ico">Fo</span><span class="nav-txt">Forge</span></a>
+<a class="" href="../demo_skills/"><span aria-hidden="true" class="nav-ico">Sk</span><span class="nav-txt">Skills</span></a>
+<a class="" href="../demo_federation/"><span aria-hidden="true" class="nav-ico">Fe</span><span class="nav-txt">Federation</span></a>
+<a class="on" href="../demo_api/"><span aria-hidden="true" class="nav-ico">Oa</span><span class="nav-txt">API</span></a>
+<a class="" href="../demo_cleanup/"><span aria-hidden="true" class="nav-ico">Cl</span><span class="nav-txt">Cleanup</span></a>
+<a class="" href="../demo_settings/"><span aria-hidden="true" class="nav-ico">Se</span><span class="nav-txt">Settings</span></a>
+<a class="" href="../demo_admin_panel/"><span aria-hidden="true" class="nav-ico">Da</span><span class="nav-txt">Dashboard</span></a>
+</nav>
+<form class="logout">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn ghost w100" disabled="True" title="Disabled in the static demo">Log out</button>
+</form>
+</aside>
+<main>
+<div class="topbar">
+<div class="crumbs mono">oauth</div>
+<form class="killform">
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<button class="btn danger" disabled="True" title="Emergency stop: the scheduler and every run stop immediately. To pause ONE team instead, use the Squad control on the Patrol page">STOP ALL</button>
+</form>
+</div><div class="demo-banner"><b>Static demo</b> — sample data, every action disabled. The real panel ships in the repo and lives on a secret URL. <a href="https://tarelgo.com">tarelgo.com</a></div>
+<div class="card">
+<h2>OAuth 2.1 — external agents <span class="badge green">PKCE S256</span></h2>
+<p class="muted small">The door OTHER AI agents use to drive this instance: authorization code + PKCE,
+  opaque bearer tokens (SHA-256-hashed at rest), refresh rotation with reuse detection (a reused refresh token
+  revokes the whole family), per-client daily caps. Every grant starts with a human consent HERE, inside the panel —
+  an external agent can never self-authorize. Routes: <span class="mono">/oauth/authorize</span> (panel),
+  <span class="mono">/api/oauth/token</span>, <span class="mono">/api/oauth/revoke</span>, doors under <span class="mono">/api/v1/</span>.</p>
+<p class="small">Active tokens: <span class="mono">0 access (TTL 15m)</span> ·
+  <span class="mono">0 refresh (14d)</span> · caps: 20 tokens/client/day · 300 calls/client/day</p>
+</div>
+<div class="card">
+<h2>Registered clients</h2>
+<p class="muted small">No clients yet — register one per external agent/team.</p>
+<h3>Register a client (public PKCE client — no secret, the admin consents every grant)</h3>
+<form>
+<input disabled="True" name="_csrf" title="Disabled in the static demo" type="hidden" value=""/>
+<label>Name</label><input disabled="True" name="name" placeholder="claude-workstation" style="min-width:260px" title="Disabled in the static demo"/>
+<label>Redirect URIs (one per line; https or loopback; <span class="mono">urn:ietf:wg:oauth:2.0:oob</span> shows the code in the panel)</label>
+<textarea class="mono" disabled="True" name="redirect_uris" rows="3" style="min-width:420px" title="Disabled in the static demo">https://example.com/oauth/callback</textarea>
+<label>Scopes (each maps to exactly one /api/v1 door)</label>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_tasks_submit" title="Disabled in the static demo" type="checkbox"/> <span class="mono">tasks:submit</span> — POST /api/v1/tasks — create a real kernel task (same guards as plugins)</label></div>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_tasks_read" title="Disabled in the static demo" type="checkbox"/> <span class="mono">tasks:read</span> — GET /api/v1/tasks/{id}/runs — read runs of one task</label></div>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_approvals_read" title="Disabled in the static demo" type="checkbox"/> <span class="mono">approvals:read</span> — GET /api/v1/approvals — list pending HITL approvals</label></div>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_approvals_resolve" title="Disabled in the static demo" type="checkbox"/> <span class="mono">approvals:resolve</span> — POST /api/v1/approvals/{id}/verdict — apply a human verdict (HITL transport)</label></div>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_skills_read" title="Disabled in the static demo" type="checkbox"/> <span class="mono">skills:read</span> — GET /api/v1/skills — list installed skills and read reviewed bodies</label></div>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_skills_install" title="Disabled in the static demo" type="checkbox"/> <span class="mono">skills:install</span> — POST /api/v1/skills/import — import a signed .tskill artifact (quarantined unless the publisher key is pinned)</label></div>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_plugins_read" title="Disabled in the static demo" type="checkbox"/> <span class="mono">plugins:read</span> — GET /api/v1/plugins — bundled plugin catalog (names, versions, actions, count)</label></div>
+<div class="small"><label style="display:inline"><input disabled="True" name="scope_events_read" title="Disabled in the static demo" type="checkbox"/> <span class="mono">events:read</span> — GET /api/v1/events — last event-bell entries</label></div>
+<button class="btn go" disabled="True" title="Disabled in the static demo">Register client</button>
+</form>
+</div>
+<footer class="footer">
+<span>Powered by <a href="https://tarelgo.com" rel="noopener" target="_blank">TarelGo</a></span>
+<span class="mono">tarelgo.com · v1.3.1</span>
+</footer>
+</main>
+</div>
+
+</body></html>

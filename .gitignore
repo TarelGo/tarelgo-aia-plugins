@@ -1,18 +1,13 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-
-# Secrets & environment — never commit
+# TarelGo AIA — git ignore
 .env
-*.key
-
-# OS noise
-.DS_Store
-Thumbs.db
-
-# Editor noise
-.idea/
-.vscode/
+data/
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+*.log
+backups/

@@ -1,0 +1,28 @@
+{# v1.2.0: Identity block for the Settings page footer (TGF §11.2).
+   Shows tga_/tgf_/masked instance_id/fingerprint + Backup identity button.
+   There is NO Reset ID button — the privileged change runs only through the
+   loopback Architector procedure (creator.key + TARELGO_CREATOR_UID +
+   confirm phrase). Self-loads via /federation/identity.json. #}
+<div id="tg-id-card" class="card" style="border:1px solid var(--line,#2a2f3a);border-radius:10px;padding:14px 16px;margin-top:16px">
+  <h3 style="margin:0 0 8px;font-size:15px">Identity <span class="tg-muted" style="font-size:12px">(TarelGo — immutable, one-time generated)</span></h3>
+  <div id="tg-id-body" class="tg-muted" style="font-size:14px">Loading…</div>
+</div>
+<script>
+(function () {
+  var BASE = "{{ panel }}";
+  fetch(BASE + "/federation/identity.json", {credentials: "same-origin"})
+    .then(function (r) { return r.json(); })
+    .then(function (s) {
+      document.getElementById("tg-id-body").innerHTML =
+        "tga_: <code>" + s.tga + "</code> · tgf_: <code>" + (s.tgf || "not joined") +
+        "</code> · instance_id: <code>" + s.instance_id_masked + "</code>" +
+        "<br>fingerprint: <code>" + s.fingerprint + "</code>" +
+        " · schema: v" + s.schema_version +
+        " · creator key: " + (s.creator_enrolled ? "enrolled" : "not enrolled") +
+        (s.backups && s.backups.length ? " · last backup: " + s.backups[0] : "");
+    })
+    .catch(function () {
+      document.getElementById("tg-id-body").textContent = "Identity unavailable.";
+    });
+})();
+</script>

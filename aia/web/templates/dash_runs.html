@@ -1,0 +1,20 @@
+{# TarelGo AIA — Command Deck tile body: recent runs (v1.0.0). #}
+{% if recent %}
+<table>
+  <thead><tr><th>When</th><th>Agent</th><th>Status</th><th>Duration</th><th></th></tr></thead>
+  <tbody>
+  {% for r in recent %}
+    <tr>
+      <td class="mono">{{ r.started_at }}</td>
+      <td>{{ r.agent_name }}</td>
+      <td><span class="badge {{ 'green' if r.status=='ok' else ('amber' if r.status=='waiting' else 'red') }}">{{ r.status }}</span></td>
+      <td class="mono">{{ r.duration_ms }} ms</td>
+      <td><a class="mono small" href="{{ panel }}/runs/{{ r.id }}">trace</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted small">No runs yet — give the pride time or press Run on a task.</p>
+{% endif %}
+<div class="t-foot"><a class="small" href="{{ panel }}/journal">Full journal →</a></div>
