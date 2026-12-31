@@ -89,6 +89,9 @@ class FakeCtx:
         self.subscribed = []         # event names via on_event
         self.tasks = []              # (agent_id, name, tree)
         self.task_results = []       # queued (ok, detail) answers for tasks_submit
+        self.task_run_results = {}   # task_id -> list of run rows for tasks_status
+        self.task_status_calls = []  # (task_id, limit) polls recorded
+        self.pride_rows = []         # roster rows for pride_list()
         self.logs = []               # (level, message)
         self.http_calls = []         # recorded ctx.http() calls
         self.http_responses = []     # queued {"ok","status","text","error"}
@@ -153,11 +156,34 @@ class FakeCtx:
         return True, (f"approval #{approval_id} "
                       f"{'APPROVED' if approved else 'REJECTED'} by {by}")
 
-    def tasks_submit(self, agent_id, name: str, tree: dict) -> tuple[bool, str]:
+    def tasks_submit(self, agent_id, name: str, tree: dict,
+                     priority: int = 0) -> tuple[bool, str]:
         self.tasks.append((agent_id, name, tree))
         if self.task_results:
             return self.task_results.pop(0)
-        return True, f"task '{name}' submitted"
+        task_id = len(self.tasks)
+        return True, (f"task #{task_id} '{name}' accepted for agent "
+                      f"#{agent_id} — run started")
+
+    def tasks_status(self, task_id, limit: int = 5):
+        """Kernel dict shape: {ok, task, runs} — runs come from the
+        task_run_results map (default: no runs yet, still in flight)."""
+        self.task_status_calls.append((task_id, limit))
+        try:
+            task_id = int(task_id)
+        except (TypeError, ValueError):
+            return {"ok": False, "error": "bad task id"}
+        runs = list(self.task_run_results.get(task_id, []))
+        if limit and len(runs) > int(limit):
+            runs = runs[: int(limit)]
+        return {"ok": True,
+                "task": {"id": task_id, "name": "", "agent_id": 0,
+                         "status": "active"},
+                "runs": runs}
+
+    def pride_list(self) -> list[dict]:
+        """Read-only roster (kernel shape: id, name, breed, status, tags)."""
+        return [dict(r) for r in self.pride_rows]
 
 
     # ------------------------------------------------------------- http
@@ -186,9 +212,6 @@ class FakeCtx:
 
     def approval_result(self, approval_id) -> str:
         return self.approval_results.get(int(approval_id), "missing")
-
-    def tasks_status(self, task_id, limit=5):
-        return []
 
 
 # -------------------------------------------------------------- utilities

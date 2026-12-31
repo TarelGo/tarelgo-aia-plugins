@@ -5,6 +5,123 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.5.0-guardsched] — 2026-12-31
+
+The connector wave 3: two new opt-in **infrastructure** plugins for the
+connector family — `connector-guard` (the fleet watchdog) and
+`connector-scheduler` (the anti-burst posting queue). Both are
+stdlib-only, ship disabled, store no tokens, and ride the sanctioned
+kernel primitives (`tasks_submit` / `tasks_status` / approvals / event
+bus) instead of pretending a plugin-to-plugin action call exists. Kernel
+untouched, plugin-only wave (80 plugins now).
+
+### Added — connector-guard 1.0.0
+
+- **Passive storm detection (always on, zero cost)**: subscribes to the
+  whole fleet's failure vocabulary — `custom.{facebook,instagram,tiktok,
+  reels}.refused`, every webhook `rejected_*` event and the kernel's
+  `plugin.failed` — and counts them per connector in a bounded sliding
+  window. `guard_refusal_storm` (default 10) inside
+  `guard_storm_window_min` (default 60) raises a storm alert; refusals
+  and webhook rejects count into separate alert keys.
+- **Loopback bridge probes**: optional GET health checks of the local
+  bridge sidecars via `guard_bridges_json` (ports 8078–8081 for
+  fb/ig/tt/reels). Non-loopback URLs are refused at load, not probed —
+  the watchdog cannot be aimed at an external host even by editing its
+  config.
+- **Budgeted pool sweeps as REAL kernel tasks**: one single-action tree
+  per known connector (`fb_accounts`, `ig_accounts`, `tt_accounts`,
+  `reels_accounts`, `dolphin_status`) submitted through
+  `ctx.tasks_submit`, collected asynchronously through
+  `ctx.tasks_status`. Daily submission budget
+  (`guard_probe_daily_budget`, default 30) stays under the kernel's
+  `AIA_PLUGIN_TASKS_PER_DAY` (default 50); one in-flight probe per
+  connector; runs may also be kicked on demand (`guard_check` with
+  `probe_pool: true`).
+- **Alerts through three doors**: the event bus
+  (`custom.connector.guard.alert` / `.storm`, always), notify-hub (a
+  kernel task whose tree ends in `notify_send`, when
+  `guard_alert_channel` names a channel — Telegram / Discord / SMTP /
+  Discourse DM), and the append-only `audit.jsonl` (always).
+- **Anti-noise machinery**: stable alert keys with a per-key cooldown
+  (`guard_alert_cooldown_min`, default 60) and a per-connector MUTE
+  (`guard_mute`, minutes 0 = unmute, `all` supported) for fixing
+  windows — muted connectors keep counting events, alerts stay quiet.
+- **The health card**: `guard_overview` / `guard_check` /
+  `guard_watch` (the Patrol tick) return a per-connector matrix —
+  health `ok` / `quiet` / `watch` / `storm` / `degraded` / `down`,
+  event counters, sweep and bridge status, probe budget, warnings —
+  into `{guard}`; `guard_history` tails the audit journal.
+- The agent for kernel tasks is picked from the pride roster (first
+  active AIKI) or pinned by `guard_agent_id`; the whole state survives
+  reloads (`state.json` in the fs jail).
+
+### Added — connector-scheduler 1.0.0
+
+- **The anti-burst posting queue**: `sched_enqueue` stores a posting
+  intent `{platform, action, params, account?, run_at?, priority?,
+  group?, require_approval?, max_attempts?, dedupe_key?}`; a heartbeat
+  `sched_tick` (Patrol trail, or the optional `sched_auto_tick` worker,
+  OFF by default) releases due jobs through the pacing ladder.
+- **The pacing ladder at RELEASE time** (the first rule that says wait
+  defers loudly with the reason on `custom.connector.sched.deferred`):
+  quiet hours (`sched_quiet_hours`, overnight windows work), platform
+  hourly cap (`sched_hourly_cap`, default 6/h), per-account daily cap
+  (`sched_daily_cap`, default 24/day, defers to tomorrow 00:05 local),
+  per-account minimum gap (`sched_min_gap_sec`, default 900 s), plus
+  random jitter (`sched_jitter_sec`, default 45) so releases never look
+  machine-precise.
+- **Every release is a REAL kernel task** (`{"act": "<connector
+  action>", "params": {...}}` via `ctx.tasks_submit`): the kernel
+  validates the tree, enforces the kill switch and quotas, and journals
+  the full run. A kernel refusal (daily task cap, kill switch, inactive
+  agent) defers the job loudly — nothing is lost, nothing double-posts.
+- **Double-post dedupe**: the (platform | account | action | params |
+  dedupe_key) fingerprint refuses an identical PENDING enqueue, skips
+  quietly an identical COMPLETED one inside `sched_dedupe_hours`
+  (default 24), and frees on cancel/failed; a different `dedupe_key`
+  bypasses on purpose.
+- **Optional per-job HITL** (`require_approval: true`): the approval is
+  requested when the job becomes DUE (approvals have a TTL — asking at
+  enqueue would burn it), approved verdicts release the job, rejected
+  or expired (silence) cancel it — silence never approves. `sched_cancel`
+  resolves a waiting approval as REJECTED (`by=connector-scheduler:cancel`).
+- **Retries with backoff** (`sched_max_attempts`, default 3;
+  `sched_retry_backoff_sec`, default 300, growing with the attempt +
+  jitter) then an honest `failed`; queue cap (`sched_queue_max`,
+  default 500) refuses loudly; finished rows prune after
+  `sched_keep_days` (default 14).
+- **The default working set is the connectors' WRITE actions** (fb_post,
+  ig_publish, tt_publish_video/photo, reels_publish, dolphin_start/stop/
+  profile_create, replies/DMs/comments/likes); `sched_allow_actions`
+  widens or narrows it, `*` allows any action name (the kernel still
+  validates every tree at release).
+- Human-friendly `run_at`: empty (as soon as pacing allows), `+30m` /
+  `+2h` / `+1d`, `18:45`, `2027-01-05 09:30`, or a raw epoch.
+- `sched_queue` / `sched_stats` / `sched_cancel {id|group}` close the
+  loop; the queue is SQLite (WAL) in the fs jail — the notify-hub
+  pattern — and every state change lands in `audit.jsonl` stamped
+  `tarelgo:connector-scheduler:v1`.
+
+### Tests
+
+- New `tests/test_connector_wave3.py` (133 standalone checks): storm
+  detection + cooldown + mute, loopback-only bridge probing, budgeted
+  pool sweeps with async finalize, notify routing, the scheduler's
+  enqueue validation, dedupe semantics, the full pacing ladder, kernel
+  task releases and refusals, retry ladders, per-job HITL, cancel by
+  id/group, auto-tick start/stop.
+- `tests/run_all.sh`: 13 suites in the battery (was 12);
+  `tests/fake_ctx.py` gained kernel-shaped `tasks_status`, a run-results
+  map and `pride_list` (additive; every existing suite stays green).
+
+### Repository
+
+- `README.md` (wave-3 section + battery description + changelog line +
+  roadmap rotation), `PLUGINS.md` (catalog 78 → 80), `Makefile` (help
+  text), `SHA256SUMS.txt` (regenerated),
+  `PUSH-TO-PLUGINS-REPO-WAVE3.md` (the push walk for this wave).
+
 ## [1.4.0-igtkreels] — 2026-12-31
 
 The connector wave 2: three new opt-in connectors — `instagram-connector`,
