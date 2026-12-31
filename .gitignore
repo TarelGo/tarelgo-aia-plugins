@@ -1,13 +1,18 @@
-# TarelGo AIA — git ignore
-.env
-data/
-*.db
-*.db-wal
-*.db-shm
+# Python
 __pycache__/
-*.pyc
-venv/
+*.py[cod]
+*.egg-info/
 .venv/
-.pytest_cache/
-*.log
-backups/
+venv/
+
+# Secrets & environment — never commit
+.env
+*.key
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Editor noise
+.idea/
+.vscode/
