@@ -21,6 +21,7 @@ SUITES=(
   tests/test_p2_oauth.py
   tests/test_p2_cross_plugins.py
   tests/test_fb_dolphin_connectors.py
+  tests/test_connector_wave2.py
   tests/test_eval_runner.py
 )
 

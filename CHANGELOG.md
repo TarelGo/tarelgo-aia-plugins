@@ -5,6 +5,125 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0-igtkreels] — 2026-12-31
+
+The connector wave 2: three new opt-in connectors — `instagram-connector`,
+`tiktok-connector`, `reels-connector` — plus `dolphin-connector` 1.1.0
+(namespaced bindings + `AUTOMATION_NOT_ALLOWED`), composed into one
+ecosystem per the TZs: every connector has a per-account direct/dolphin
+transport switch, a local bridge sidecar, fail-closed webhook
+verification and the canonical AgentEvent schema. Kernel untouched,
+plugin-only wave (78 plugins now).
+
+### Added — instagram-connector 1.0.0
+
+- **Official Instagram APIs** with a per-account `login_path`:
+  Instagram Login (`graph.instagram.com` + `api.instagram.com`) or
+  Facebook Login (`graph.facebook.com`). Hosts are FIXED per account —
+  a prompt-injected tree cannot aim tokens anywhere else.
+- **TZ validation rules**: a personal account NEVER runs direct
+  (`PERSONAL_ACCOUNT_REQUIRES_DOLPHIN`, no policy override); the
+  direct-mode pool rule (`direct_accounts_limit`, default 1, +
+  `refuse`/`warn` policy); dolphin without a profile fails loud;
+  a dead bridge returns `DOLPHIN_UNAVAILABLE` + the exact start command.
+- **The strict container flow** for every publish (photo / video / reel /
+  story / carousel): create container -> poll `status_code` until
+  `FINISHED` -> `media_publish`. Polling makes the classic error 9007
+  impossible; quota refusals map to `PUBLISH_LIMIT_24H` (subcode
+  2207042) / `PUBLISH_LIMIT_50` (subcode 51); rejected containers give
+  `CONTAINER_FAILED`, stuck ones `CONTAINER_TIMEOUT`.
+- **Local rate guards** (fs-jail buckets): daily call budget per account
+  (default 4800 — the official ceiling), discovery capped 200/h, DMs
+  paced 2/s, and the official **30-unique-hashtags-per-rolling-7-days**
+  window (`HASHTAG_WINDOW_LIMIT` refuses the 31st NEW tag; repeats are
+  free). Graph throttle codes back off exponentially on READS; WRITES
+  refuse loudly on the first hit (never a double-post retry).
+- **Token lifecycle**: `ig_refresh_token` mints a long-lived token
+  (60 days) and caches it in the fs jail; the cache wins over the secret
+  until it expires.
+- **Fail-closed webhooks** on the ingest door: `X-Hub-Signature-256`
+  verified against the account `app_secret` (missing secret / bad
+  signature -> refused + audited); canonical AgentEvent
+  (`comment.created/updated/removed`, `mention.created`,
+  `live_comment.created`, `story.insight`, `message.received/echo/
+  reaction/postback/seen`, unknown never crashes); per-event task
+  triggering via `ig_tasks_json`; hourly cap + body-hash dedupe.
+- **Bridge sidecar** (`bridge/`, port 8079): proxy-aware Graph calls
+  (host follows the login path), the `hub.challenge` GET handshake,
+  CDP page jobs with an instagram.com-only origin allowlist.
+
+### Added — tiktok-connector 1.0.0
+
+- **Content Posting API** (open.tiktokapis.com, fixed host): video
+  (`/v2/post/publish/video/init/`, PULL_FROM_URL) and photo
+  (`/v2/post/publish/content/init/`, DIRECT_POST, <= 35 images),
+  status fetch with the official fail_reason surfacing
+  (`spam_risk_too_many_posts` = the ~15 posts/24h ceiling).
+- **TZ rule enforced**: likes / follows / comment replies have NO
+  official API endpoints — direct mode refuses them with
+  `ACTION_REQUIRES_DOLPHIN`; dolphin mode runs them as CDP page jobs
+  over tiktok.com from the account's own Dolphin Anty profile
+  (data-e2e anchors; a redesign returns an honest `SELECTOR_NOT_FOUND`).
+- **Unaudited apps are loud**: without `app_audited` every direct post
+  is FORCED to privacy `SELF_ONLY` with a WARNING in the result, the
+  journal and the event bell.
+- **Automatic token lifecycle** (TZ requirement): the 24h access token
+  refreshes automatically from the 365-day refresh token (fs-jail
+  cache + one forced refresh+retry on invalid-token errors);
+  `tt_refresh_token` forces it on demand.
+- **Local per-class rate guards**: publish-init 6/min, reads 20/min,
+  status polls 30/min per access token — refused locally with
+  `RATE_BUDGET_EXCEEDED` before TikTok refuses for real.
+- **Fail-closed webhooks**: `TikTok-Signature` verified per the docs
+  (`t=<ts>,s=` + HMAC-SHA256(client_secret, "<ts>.<body>")) with a
+  replay window (`webhook_max_age_s`); `validation` events refused at
+  the door (the bridge answers the callback challenge); canonical
+  AgentEvent (`post.published`, `post.failed`, `comment.*`,
+  `reaction.*`, `follow.created`, unknown never crashes); at-least-once
+  dedupe; per-event task triggering.
+- **Bridge sidecar** (port 8080): proxy-aware API calls, binary
+  FILE_UPLOAD chunk PUTs (host-verified `open-upload.tiktokapis.com`,
+  one chunk <= 64 MB), tiktok.com-only CDP jobs, and the webhook door
+  that answers the validation challenge in place.
+
+### Added — reels-connector 1.0.0
+
+- **Focused Reels work** per the TZ: `reels_publish` (the strict 3-step
+  container flow — create -> poll -> publish; skipping the poll is the
+  documented top cause of error 9007, so this connector ALWAYS polls),
+  `reels_publishing_limit` reading the **ACTUAL** content_publishing_
+  limit response (no hardcoded 100/50), quota codes 2207042 -> 
+  `PUBLISH_LIMIT_24H` and subcode 51 -> `PUBLISH_LIMIT_50`.
+- **Likes per the TZ**: `/{media-id}/likes` + `/{comment-id}/likes` for
+  Reels, feed posts and carousels — ONLY via the Instagram API with
+  Facebook Login; anything else returns
+  `LIKES_REQUIRE_FACEBOOK_LOGIN`, never a fake result.
+- Comments (read/reply/hide/delete), Reel insights (plays, likes,
+  comments, saved, shares, total_interactions), client-side REELS
+  filtering for `reels_read_reels`, long-lived token refresh (60 days).
+- **Fail-closed webhooks** on `media`/`comments`/`mentions`: a media
+  event counts as `reels.published` only when the payload really says
+  REELS; everything else is journaled as unknown without crashing.
+- **Bridge sidecar** (port 8081): same seam as instagram (host follows
+  the login path, default facebook_login).
+
+### Changed — dolphin-connector 1.1.0
+
+- **NAMESPACED 1:1 bindings** (the TZ additions for Instagram and the
+  other connectors): `dolphin_ensure_account_profile` takes a
+  `namespace` (facebook / instagram / tiktok / reels / ...) so pools
+  never collide on the same account id; the empty namespace keeps the
+  pre-1.1 flat keys, so existing Facebook bindings survive the upgrade.
+- **`dolphin_bindings`** (list, optionally per namespace) and
+  **`dolphin_unbind`** (release a binding without touching the profile)
+  + the `custom.dolphin.binding_removed` event.
+- **`AUTOMATION_NOT_ALLOWED`** as a distinct structured code: a 403 on
+  an automation start (Anty plan without API automation) is no longer
+  a generic `ATTACH_FAILED` — trees can branch on the plan refusal.
+- Port + wsEndpoint continue to come from the start response only —
+  every automation start mints a NEW RANDOM port and nothing is
+  hardcoded.
+
 ## [1.3.3-fbdolphin] — 2026-12-31
 
 The connector wave: two new opt-in plugins, `facebook-connector` and
