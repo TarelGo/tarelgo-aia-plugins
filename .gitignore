@@ -16,3 +16,7 @@ Thumbs.db
 # Editor noise
 .idea/
 .vscode/
+
+# Test battery scratch dirs
+.tmp-*/
+tests/.tmp-*/

@@ -5,6 +5,216 @@ The main kernel changelog lives in
 [TarelGo/tarelgo-aia](https://github.com/TarelGo/tarelgo-aia).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.0-wave4] — 2026-12-31
+
+The connector wave 4: five new opt-in platform connectors —
+`youtube-connector`, `threads-connector`, `x-connector`,
+`pinterest-connector`, `linkedin-connector` — plus two new
+infrastructure plugins, `media-asset-hub` (signed public asset URLs
+behind your nginx) and `account-warming` (human-shaped warm-up ladders
+released through the scheduler). `connector-scheduler` 1.1.0 widens its
+default working set to the five new platforms; `connector-guard` 1.1.0
+adds the five pool probes, the extended failure vocabulary and
+token-expiry horizons driven by the connectors' own pool cards. Kernel
+untouched, plugin-only wave (87 plugins now).
+
+### Added — youtube-connector 1.0.0
+
+- **Official YouTube Data API v3** with the per-account direct/dolphin
+  transport switch. Video bytes ride the BRIDGE (resumable upload init ->
+  stream-fetch `video_url` -> single PUT to Location) — direct mode
+  refuses with `VIDEO_UPLOAD_REQUIRES_BRIDGE` and the exact start
+  command; thumbnails likewise (`THUMBNAIL_REQUIRES_BRIDGE`, official
+  2 MB cap).
+- **Local quota ledger** (project-day units, fs-jail): default 9500 under
+  Google's 10000/project/day ceiling; costs follow Google's published
+  table (videos.insert 1600, thumbnail 50, search 100, comment writes
+  50, plain lists 1) — `QUOTA_BUDGET_EXCEEDED` refuses BEFORE the real
+  quota burns; the ledger settles on the ACTUAL response.
+- **Automatic token ladder**: Google access tokens live ~1 h — the
+  fs-jail cache auto-refreshes from the refresh token and retries ONCE
+  on `invalid_credentials`; `token_expires_at=` rides every pool card.
+- 12 actions: `yt_publish_video` (with `is_shorts`), `yt_set_thumbnail`,
+  `yt_read_channel`, `yt_read_videos` (uploads playlist; `query` runs
+  `search.list` at its 100-unit cost), `yt_read_comments`,
+  `yt_post_comment`, `yt_reply_comment`, `yt_set_moderation`,
+  `yt_metrics`, `yt_refresh_token`, `yt_accounts`, `yt_events_tail`.
+- **Honest PubSubHubbub webhooks**: PubSubHubbub delivers UNSIGNED ATOM
+  feeds, so the trust anchor is the loopback bridge (it answers the GET
+  `hub.challenge` handshake and forwards only verified topics with an
+  `x-yt-bridge` header) + the kernel ingest key. Unsigned deliveries are
+  refused at the door; accepted ones parse into canonical events
+  (unknown never crashes), per-event tasks via `yt_tasks_json`, hourly
+  cap + body-hash dedupe.
+- **Bridge sidecar** (port 8082): proxy-aware googleapis calls, the
+  resumable-upload seam, CDP page jobs with a youtube.com-only origin
+  allowlist.
+
+### Added — threads-connector 1.0.0
+
+- **Meta Threads API** (graph.threads.net pinned — one host) with the
+  same strict container flow as Instagram: create container -> poll
+  `status_code` to `FINISHED` -> `threads_publish`; publishing early
+  refuses locally (`CONTAINER_NOT_FINISHED`), stuck containers give
+  `CONTAINER_TIMEOUT`.
+- **th_quota reads the ACTUAL** `/me/threads_publishing_limit` response —
+  no hardcoded quota claims; the local `th_daily_calls` guard (default
+  2400) is a knob, and Meta's own throttles surface verbatim (writes
+  refuse once — never a double-post retry).
+- 11 actions: `th_publish` (text/image/video/carousel), `th_reply`,
+  `th_read_profile`, `th_read_threads`, `th_read_replies`,
+  `th_read_conversation`, `th_hide`, `th_quota`, `th_refresh_token`
+  (short->long-lived exchange + proactive refresh before expiry),
+  `th_accounts`, `th_events_tail`.
+- **Fail-closed Meta-style webhooks**: `X-Hub-Signature-256` vs the
+  account `app_secret` — no secret / bad signature refuses at the door
+  and is audited; canonical AgentEvents; per-event tasks via
+  `th_tasks_json`; hourly cap + dedupe.
+- **Bridge sidecar** (port 8083): host-pinned proxy-aware calls,
+  hub.challenge handshake, threads.net-only CDP jobs.
+
+### Added — x-connector 1.0.0
+
+- **X API v2 with OAuth 2.0 PKCE** user context: short-lived access
+  tokens auto-refresh from the refresh token (fs-jail cache, one forced
+  refresh+retry on 401, rotation persisted); `x_refresh_token` forces it.
+- **Two engines for every social action, chosen per account**: `api`
+  (official endpoints) or `dolphin` (CDP page jobs over x.com/twitter.com
+  with honest `SELECTOR_NOT_FOUND` on a redesign). An API action without
+  the right scope refuses `ACTION_SCOPE_MISSING`; a social action with
+  neither engine refuses `ACTION_REQUIRES_DOLPHIN`. Media rides the
+  bridge's chunked APPEND seam (`MEDIA_UPLOAD_REQUIRES_BRIDGE` in direct
+  mode).
+- **Tier honesty**: no invented official caps — `x_post_per_24h` /
+  `x_monthly_posts` / `x_read_per_15m` are LOCAL knobs (defaults 50/450/
+  60) with tips pointing at the developer portal; a 429 on a write
+  refuses loudly with the rate-limit headers surfaced (`RATE_LIMITED_WRITE`,
+  never retried).
+- 16 actions, collision-free (`x_post` stays x-publisher's, `x_comment`
+  stays x-commenter's): `x_publish`, `x_media_upload`, `x_reply`,
+  `x_delete_post`, `x_like`, `x_unlike`, `x_retweet`, `x_unretweet`,
+  `x_follow`, `x_unfollow`, `x_read_user`, `x_read_mentions`,
+  `x_metrics`, `x_refresh_token`, `x_accounts`, `x_events_tail`.
+- **Webhooks kept honest**: Account Activity API is enterprise-only — the
+  ingest door verifies `X-Twitter-Webhooks-Signature` fail-closed and the
+  bridge answers the CRC challenge; the README says plainly most users
+  never enable it.
+- **Bridge sidecar** (port 8084): host-locked API routes, https-only
+  media fetches with SSRF refusal, chunked APPEND, CRC challenge,
+  weighted 280-char pre-check (URLs 23, CJK 2).
+
+### Added — pinterest-connector 1.0.0
+
+- **Pinterest API v5** (api.pinterest.com pinned): pins, boards, pin
+  analytics, account read; OAuth refresh_token grant with Basic client
+  auth, auto-refresh ladder and `token_expires_at=` on every pool card.
+- **NO ingest — honestly**: Pinterest has no general webhooks, so the
+  manifest declares none.
+- 10 actions: `pin_create` (image_url PULL both modes; jail images ride
+  the bridge binary POST — direct refuses
+  `IMAGE_SOURCE_REQUIRES_BRIDGE`), `pin_delete`, `pin_read`,
+  `pin_board_create`, `pin_board_list`, `pin_board_pins`, `pin_analytics`
+  (a denied analytics product surfaces `ACCESS_DENIED` verbatim),
+  `pin_account_read`, `pin_refresh_token`, `pin_accounts`.
+- Local guards `pin_per_hour` (30) / `pin_daily` (300) — configurable
+  knobs, no invented official numbers.
+- **Bridge sidecar** (port 8085): proxy-aware calls + binary image POST
+  + pinterest.com-only CDP jobs.
+
+### Added — linkedin-connector 1.0.0
+
+- **LinkedIn versioned REST API** (`LinkedIn-Version` pinned via
+  `li_version`): member AND **organization (B2B page)** posts, profile/
+  posts/comments reads, comment, share statistics (a denied product
+  surfaces `ACCESS_DENIED` — no fake zeros), post delete,
+  `li_organizations` for administered pages.
+- **Token lifecycle**: 60-day member tokens + 365-day refresh tokens;
+  fs-jail cache auto-refreshes inside a 6 h margin, one forced
+  refresh+retry on 401; `token_expires_at=` rides every pool card.
+- Local guards `li_post_per_day` (25) / `li_comment_per_hour` (20) —
+  tunable to the app's approved product; LinkedIn's own throttles surface
+  verbatim, writes never auto-retry.
+- 12 actions: `li_post`, `li_post_org`, `li_post_delete`,
+  `li_organizations`, `li_read_profile`, `li_read_posts`,
+  `li_read_comments`, `li_comment`, `li_metrics`, `li_refresh_token`,
+  `li_accounts`, `li_events_tail`.
+- **Fail-closed webhooks**: `X-LinkedIn-Signature` (HMAC-SHA256 of the
+  raw body vs the account `app_secret`) — no secret / bad signature
+  refuses; canonical AgentEvents; `li_tasks_json` per-event tasks; hourly
+  cap + dedupe.
+- **Bridge sidecar** (port 8086): proxy-aware calls +
+  registerUpload/binary PUT image seam (direct refuses
+  `IMAGE_UPLOAD_REQUIRES_BRIDGE`) + linkedin.com-only CDP jobs.
+
+### Added — media-asset-hub 1.0.0
+
+- **The asset registry for URL-based publishing**: every connector that
+  pulls media from a URL gets one content-addressed library + SIGNED
+  public URLs. `mh_register` (path inside the jail / base64 <= 8 MB /
+  url_ref pointer-only — honestly marked `verified=false`), sha256
+  dedupe with `use_count`, tags, kind/mime.
+- **`mh_sign` mints `{mh.url}`**:
+  `{mh_public_base}/{asset_id}/{token}/{exp}/{filename}` where token =
+  urlsafe HMAC-SHA256 of `asset_id:exp` with the `mh_serve_secret` —
+  expired/tampered/foreign-secret requests refuse 403 at BOTH ends.
+- **`serve.py` sidecar** (stdlib http.server, no deps, port 8087): serves
+  jail blobs behind your nginx (`location /media/` block in the README),
+  no listing, no traversal, CSP sandbox on doc/svg/html, access log with
+  the token elided. `mh_gc` prunes unreferenced blobs older than
+  `mh_gc_days` under a `mh_max_store_mb` cap — signed promises are
+  honored because liveness is arithmetic, not a registry.
+- 8 actions: `mh_register`, `mh_sign`, `mh_list`, `mh_get`, `mh_tag`,
+  `mh_forget`, `mh_gc`, `mh_stats`. Ships disabled, no network
+  permission, stdlib-only.
+
+### Added — account-warming 1.0.0
+
+- **The slow, human-shaped ladder**: `warm_plans_json` plans
+  (platform + days + per-day steps like `tt_like` 3, `tt_follow` 1, the
+  occasional post) — validated on sight (platform known, action
+  schedulable per the scheduler's working set, steps/day <= cap, params
+  <= 8 KB); an unschedulable step is a REFUSAL
+  (`WARM_ACTION_UNSCHEDULABLE`), never a silent skip.
+- **dry-run is the DEFAULT**: `warm_tick` reports today's steps without
+  submitting anything; flipping `warm_dry_run` to 0 is a LOUD, audited
+  decision (`dry_run.disabled` audit line) — then every step becomes a
+  REAL `sched_enqueue` kernel task, so the scheduler paces it, the
+  connectors execute it, the guard watches it.
+- **Safety rails**: one active enrollment per platform+account
+  (`WARM_ALREADY_ACTIVE`), daily step cap (12), guard storms auto-pause
+  the platform's enrollments (reason `guard_storm`), scheduler failure
+  bursts pause them too (>= 3 failed releases/1 h, reason
+  `sched_failures`), posting steps default to HITL — silence never
+  approves; plan snapshots cannot be reshaped by later config edits;
+  paused enrollments keep their reason.
+- 7 actions: `warm_plans`, `warm_apply`, `warm_tick`, `warm_status`,
+  `warm_pause`, `warm_resume`, `warm_stop`. Ships disabled, no network,
+  no secrets, stdlib-only.
+
+### Changed — connector-scheduler 1.1.0
+
+- The default working set grows by the five wave-4 platforms:
+  `youtube` (`yt_publish_video`, `yt_reply_comment`, `yt_post_comment`,
+  `yt_set_moderation`), `threads` (`th_publish`, `th_reply`, `th_hide`),
+  `x` (`x_publish`, `x_reply`, `x_like`, `x_unlike`, `x_retweet`,
+  `x_unretweet`, `x_follow`, `x_unfollow`, `x_delete_post`),
+  `pinterest` (`pin_create`, `pin_delete`), `linkedin` (`li_post`,
+  `li_post_org`, `li_comment`, `li_post_delete`). `sched_allow_actions`
+  still widens or narrows; the whole wave-4 fleet is schedulable out of
+  the box.
+
+### Changed — connector-guard 1.1.0
+
+- **Five new probes**: `yt_accounts`, `th_accounts`, `x_accounts`,
+  `pin_accounts`, `li_accounts` join the pool-sweep map; the failure
+  vocabulary covers the new connectors' `refused` and webhook `rejected`
+  events; the bridge example lists ports 8078-8086.
+- **Token-expiry horizons**: the wave-4 connectors publish
+  `token_expires_at=` in every pool card; the guard parses the marker on
+  every sweep and fires a `token_expiry` alert (same cooldown + mute
+  doors) once the token is inside `guard_expiry_warn_days` (default 7,
+  0 = off) — already-expired markers surface as `EXPIRED`.
+
 ## [1.5.0-guardsched] — 2026-12-31
 
 The connector wave 3: two new opt-in **infrastructure** plugins for the

@@ -659,7 +659,10 @@ check_("run_all.sh carries the wave-3 suite",
        "test_connector_wave3.py" in run_all)
 changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
 check_("CHANGELOG has the 1.5.0-guardsched entry",
-       "1.5.0-guardsched" in changelog[:3000])
+       "1.5.0-guardsched" in changelog)
+check_("CHANGELOG heads with the newest wave (1.6.0-wave4 on top of 1.5.0)",
+       changelog.lstrip().startswith("# Changelog")
+       and changelog.find("1.6.0-wave4") < changelog.find("1.5.0-guardsched"))
 print()
 
 failed = finish(state, "connector wave 3")

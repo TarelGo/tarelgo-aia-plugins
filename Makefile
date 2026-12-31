@@ -9,7 +9,7 @@ PLUGINS_DIR ?= $(HOME)/tarelgo-aia/plugins
 
 help:
         @echo "make install   — copy every plugin folder into AIA_PLUGINS_DIR (default $(PLUGINS_DIR))"
-        @echo "make test      — run the full suite battery (13 suites, no kernel required; the eval-runner suite auto-skips without a kernel)"
+        @echo "make test      — run the full suite battery (14 suites, no kernel required; the eval-runner suite auto-skips without a kernel)"
         @echo "make scan      — fail-closed source scan only (verify_hmac / TLS / allowlist contract)"
 
 install:
