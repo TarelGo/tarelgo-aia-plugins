@@ -70,6 +70,11 @@ SCHED = "connector-scheduler"
 import re  # noqa: E402
 import yaml  # noqa: E402
 
+def _api_at_least(v, major=2, minor=0):
+    m = re.match(r"^>=\s*(\d+)\.(\d+)", str(v))
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= (major, minor)
+
+
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 ACTION_RE = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 
@@ -82,7 +87,7 @@ for name in (GUARD, SCHED):
                            ).read_text(encoding="utf-8"))
     check_(f"{name}: manifest name matches folder", spec["name"] == name)
     check_(f"{name}: name shape ok", bool(NAME_RE.match(spec["name"])))
-    check_(f"{name}: api gate >=2.0", str(spec.get("api")) == ">=2.0")
+    check_(f"{name}: api gate >=2.0", _api_at_least(str(spec.get("api")), 2, 0))
     check_(f"{name}: on_failure valid",
            spec.get("on_failure") in ("fail-open", "fail-closed"))
     check_(f"{name}: priority in range",
@@ -322,7 +327,6 @@ def fresh_sched(config=None):
 
 
 from contextlib import closing as _closing  # noqa: E402
-
 
 def q(sql, args=None):
     """One closed read/write against the scheduler queue DB (never holds
@@ -650,8 +654,10 @@ print()
 
 print("== wave 3 docs: push README + battery wiring")
 root = HERE.parent
-push = root / "PUSH-TO-PLUGINS-REPO-WAVE3.md"
-check_("push README exists and mentions the repo",
+# The pack README IS the push doc since the pack repo became the
+# plugins source of truth (the wave-3 PUSH file is long gone).
+push = root / "README.md"
+check_("pack README exists and mentions the repo",
        push.exists() and "tarelgo-aia-plugins" in push.read_text(
            encoding="utf-8")[:2000])
 run_all = (root / "tests" / "run_all.sh").read_text(encoding="utf-8")

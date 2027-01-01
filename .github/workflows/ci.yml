@@ -1,3 +1,8 @@
+# TarelGo AIA plugins — pack CI (audit gate + standalone battery).
+#
+# The pack repo is the plugins source of truth; the core repo mirrors
+# plugins/ via its sync-plugins workflow.
+
 name: CI
 
 on: [push, pull_request]
@@ -11,7 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml
+          cache: pip
+      - run: pip install pyyaml python-dotenv
       - name: Hard gates — version / copyright / help / tests
         run: python3 tools/audit_plugins.py --ci
       - name: Full report (advisory, non-blocking)
@@ -26,6 +32,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml
+          cache: pip
+      - run: pip install pyyaml python-dotenv
+      - name: Fetch the core checkout (eval-runner + AIA_KERNEL_ROOT)
+        run: |
+          git clone --depth 1 https://github.com/TarelGo/tarelgo-aia.git \
+            "$GITHUB_WORKSPACE/../tarelgo-aia-core"
       - name: Every suite must print ALL GREEN
         run: bash tests/run_all.sh
+        env:
+          AIA_KERNEL_ROOT: ${{ github.workspace }}/../tarelgo-aia-core

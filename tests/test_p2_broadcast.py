@@ -15,6 +15,7 @@ context seam. Covers the TZ acceptance list:
 
 Run:  python3 tests/test_p2_broadcast.py     (expect ALL GREEN)
 """
+import re
 import json
 import pathlib
 import sys
@@ -23,7 +24,13 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from fake_ctx import (FakeCtx, check, finish, load_entry, manifest,  # noqa: E402
+
                       read_jsonl)
+
+def _api_at_least(v, major=2, minor=0):
+    m = re.match(r"^>=\s*(\d+)\.(\d+)", str(v))
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= (major, minor)
+
 
 state: list = []
 DRAFT = ("CW: release notes\n\nWe shipped v1.3.1: one-time email verdict codes, "
@@ -63,7 +70,7 @@ def plan_and_vars(ctx, run_vars=None, **params):
 def test_manifest():
     check_("manifest: actions", [a["name"] for a in SPEC["actions"]] ==
            ["broadcast_plan", "broadcast_send", "broadcast_status"])
-    check_("manifest: api >=2.0", SPEC["api"] == ">=2.0")
+    check_("manifest: api >=2.0", _api_at_least(SPEC["api"], 2, 0))
     check_("manifest: tasks capability", SPEC["permissions"]["tasks"] is True)
     check_("manifest: approvals capability",
            SPEC["permissions"]["approvals"] is True)

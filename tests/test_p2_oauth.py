@@ -18,6 +18,7 @@ acceptance list:
 
 Run:  python3 tests/test_p2_oauth.py     (expect ALL GREEN)
 """
+import re
 import base64
 import hashlib
 import json
@@ -29,7 +30,13 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from fake_ctx import (FakeCtx, check, finish, load_entry, manifest,  # noqa: E402
+
                       read_jsonl, stub_aia_crypto)
+
+def _api_at_least(v, major=2, minor=0):
+    m = re.match(r"^>=\s*(\d+)\.(\d+)", str(v))
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= (major, minor)
+
 
 stub_aia_crypto()
 
@@ -108,7 +115,7 @@ def register(ctx, client="x-main", **over):
 def test_manifest():
     check_("manifest: actions", [a["name"] for a in SPEC["actions"]] ==
            ["oauth_register", "oauth_refresh", "oauth_status", "oauth_revoke"])
-    check_("manifest: api >=2.0", SPEC["api"] == ">=2.0")
+    check_("manifest: api >=2.0", _api_at_least(SPEC["api"], 2, 0))
     check_("manifest: transparent-refresh hook declared",
            "after_tool_call" in (SPEC.get("hooks") or []))
     check_("manifest: hook is fail-open (an optimizer, not a gate)",

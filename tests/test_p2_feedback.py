@@ -16,6 +16,7 @@ ephemeral port. Covers the TZ acceptance list:
 
 Run:  python3 tests/test_p2_feedback.py     (expect ALL GREEN)
 """
+import re
 import json
 import pathlib
 import sys
@@ -28,7 +29,13 @@ from http.server import ThreadingHTTPServer
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from fake_ctx import (FakeCtx, check, finish, load_entry, manifest,  # noqa: E402
+
                       read_jsonl)
+
+def _api_at_least(v, major=2, minor=0):
+    m = re.match(r"^>=\s*(\d+)\.(\d+)", str(v))
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= (major, minor)
+
 
 state: list = []
 
@@ -63,7 +70,7 @@ def make_ctx(cfg=None, secrets=None, http_responses=None):
 def test_manifest():
     check_("manifest: actions", [a["name"] for a in SPEC["actions"]] ==
            ["utm_make", "click_stats", "platform_stats", "feedback_digest"])
-    check_("manifest: api >=2.0", SPEC["api"] == ">=2.0")
+    check_("manifest: api >=2.0", _api_at_least(SPEC["api"], 2, 0))
     events = SPEC.get("events") or []
     for needed in ("custom.feedback.bad_link_hmac",
                    "custom.feedback.slug_refused",

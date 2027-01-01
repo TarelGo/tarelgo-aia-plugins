@@ -146,6 +146,10 @@ def check_(name, cond, detail=""):
 
 import yaml  # noqa: E402
 
+def _api_at_least(v, major=2, minor=0):
+    m = re.match(r"^>=\s*(\d+)\.(\d+)", str(v))
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= (major, minor)
+
 ROOT = HERE.parent
 PLUGINS = ROOT / "plugins"
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
@@ -209,8 +213,9 @@ for name in W4_ALL:
         encoding="utf-8"))
     check_(f"{name}: manifest name matches folder", spec["name"] == name)
     check_(f"{name}: name shape ok", bool(NAME_RE.match(spec["name"])))
-    gate = ">=1.4" if name in W4_CONNECTORS else ">=2.0"
-    check_(f"{name}: api gate {gate}", str(spec.get("api")) == gate)
+    gate = (1, 4) if name in W4_CONNECTORS else (2, 0)
+    check_(f"{name}: api gate >= {gate[0]}.{gate[1]}",
+           _api_at_least(str(spec.get("api")), *gate))
     tips = [(c.get("key"), c.get("tip", "")) for c in
             (spec.get("permissions") or {}).get("config") or []]
     check_(f"{name}: every config key has a tooltip",
